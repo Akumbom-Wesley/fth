@@ -1,0 +1,179 @@
+@import "tailwindcss" source(".");
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Poppins only (ADR 0008): 300 display, 400 body, 600 headings/emphasis.
+   Fontsource ships unicode-range subsets, so browsers fetch only Latin /
+   Latin Extended (French accents) files. */
+@import "@fontsource/poppins/latin-300.css";
+@import "@fontsource/poppins/latin-ext-300.css";
+@import "@fontsource/poppins/latin-400.css";
+@import "@fontsource/poppins/latin-ext-400.css";
+@import "@fontsource/poppins/latin-600.css";
+@import "@fontsource/poppins/latin-ext-600.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * FTH design tokens — source of truth: docs/adr/0008-ui-design-direction.md
+ * Brand tokens are exposed as Tailwind colours (bg-brand, text-ink-muted, …)
+ * and mapped onto shadcn's semantic variables below.
+ */
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-brand: #1b5e3a;
+  --color-brand-hover: #154a2e;
+  --color-brand-tint: #e8f1ec;
+  --color-ink: #111412;
+  --color-ink-muted: #5b635e;
+  --color-line: #e3e6e4;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f5f6f5;
+  --color-stage: #0e1a13;
+
+  --container-prose: 42.5rem; /* ~680px reading width */
+  --container-page: 75rem; /* 1200px max page width */
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75); /* 6px — controls */
+  --radius-lg: var(--radius); /* 8px — cards, images */
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-3xl: calc(var(--radius) * 3);
+  --radius-4xl: calc(var(--radius) * 4);
+}
+
+/* Light-first (ADR 0008). */
+:root {
+  --radius: 0.5rem;
+  --background: var(--color-surface);
+  --foreground: var(--color-ink);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-surface);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-brand);
+  --primary-foreground: #ffffff;
+  --secondary: var(--color-surface-alt);
+  --secondary-foreground: var(--color-ink);
+  --muted: var(--color-surface-alt);
+  --muted-foreground: var(--color-ink-muted);
+  --accent: var(--color-brand-tint);
+  --accent-foreground: var(--color-brand-hover);
+  --destructive: #b42318;
+  --border: var(--color-line);
+  --input: var(--color-line);
+  --ring: var(--color-brand);
+  --chart-1: #1b5e3a;
+  --chart-2: #4f8a68;
+  --chart-3: #8db69c;
+  --chart-4: #5b635e;
+  --chart-5: #a7aeaa;
+  --sidebar: var(--color-surface-alt);
+  --sidebar-foreground: var(--color-ink);
+  --sidebar-primary: var(--color-brand);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--color-brand-tint);
+  --sidebar-accent-foreground: var(--color-brand-hover);
+  --sidebar-border: var(--color-line);
+  --sidebar-ring: var(--color-brand);
+}
+
+/* Dark tokens exist for later (opt-in via .dark); not a design target yet. */
+.dark {
+  --background: #0e1a13;
+  --foreground: #f2f4f3;
+  --card: #15241b;
+  --card-foreground: #f2f4f3;
+  --popover: #15241b;
+  --popover-foreground: #f2f4f3;
+  --primary: #6fbf8f;
+  --primary-foreground: #0e1a13;
+  --secondary: #1d2e24;
+  --secondary-foreground: #f2f4f3;
+  --muted: #1d2e24;
+  --muted-foreground: #a7b3ac;
+  --accent: #1d2e24;
+  --accent-foreground: #f2f4f3;
+  --destructive: #f97066;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.15);
+  --ring: #6fbf8f;
+  --sidebar: #15241b;
+  --sidebar-foreground: #f2f4f3;
+  --sidebar-primary: #6fbf8f;
+  --sidebar-primary-foreground: #0e1a13;
+  --sidebar-accent: #1d2e24;
+  --sidebar-accent-foreground: #f2f4f3;
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-ring: #6fbf8f;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans antialiased;
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      /* biome-ignore lint/complexity/noImportantStyles: reduced-motion must override component animations */
+      animation-duration: 0.01ms !important;
+      /* biome-ignore lint/complexity/noImportantStyles: reduced-motion must override component transitions */
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

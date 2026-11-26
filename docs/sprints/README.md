@@ -1,0 +1,26 @@
+# Sprints
+
+How we work: [ADR 0013](../adr/0013-scrum-delivery.md). One-week sprints. A sprint is done only when its acceptance criteria pass **on the deployed site**, and the next sprint starts only after that.
+
+## Sprint ritual (short, in the sprint file)
+1. **Plan:** goal, backlog items, acceptance criteria.
+2. **Build:** feature branch → preview URL → merge to `main` → production.
+3. **Review:** walk through the acceptance criteria on the deployed URL (phone + desktop, EN + FR) and tick them.
+4. **Retro:** three lines (what went well, what didn't, what we change).
+
+## Definition of Done
+See [ADR 0013](../adr/0013-scrum-delivery.md#decision). In short: criteria pass on the deployed preview; CI green; works at 360 px and on desktop in EN/FR; no new accessibility violations; within the performance budget; security considered; docs and ADRs updated.
+
+## Product backlog (by sprint)
+Maps to the phases in [ARCHITECTURE §14](../ARCHITECTURE.md#14-phased-roadmap). Order and scope are revisited at each sprint review.
+
+| Sprint | Goal | Main items |
+|---|---|---|
+| [S0](sprint-00.md) | **Walking skeleton:** code goes from laptop to a live URL automatically | Repo, scaffold, brand tokens, CI, Cloudflare deploys and previews, D1 connected, health check, security headers |
+| S1 | **Foundations** | EN/FR i18n + language toggle, site shell (header/footer), design-system reference page, logo as SVG, CSP nonce, base schema (Person, TeamMember, AuditLog), team Google sign-in with allow-list, Sentry |
+| S2 | **Common Ground: apply** | Gathering setup (admin), application form (no-JS capable) with cap/waitlist/consent, secret links, applicant status page |
+| S3 | **Common Ground: confirm** | Message templates, WhatsApp send queue, confirmation at T−2 days (cron), waitlist promotion, bulk send |
+| S4 | **Common Ground: venue** | Offline-tolerant check-in, name tags, Sheets nightly export, backups, break-glass export |
+| S5 | **Common Ground: event mode** | Arrival/before-after cards, live polls, moderator view, exit survey, engagement tally |
+| S6 | **Common Ground: after** | 48 h removal requests + publishing gate, per-gathering stats. **Common Ground ready → buy domain (ADR 0011) → open applications** |
+| S7+ | Guest portals, then podcast operations, public site, dashboard, payments | See ARCHITECTURE §14 phases 3–5 |

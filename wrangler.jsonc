@@ -1,0 +1,25 @@
+/**
+ * Cloudflare Worker configuration for FTH.
+ * Docs: https://developers.cloudflare.com/workers/wrangler/configuration/
+ * Decisions: docs/adr/0010-cloudflare-react-router-stack.md
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fth",
+  "compatibility_date": "2026-11-23",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "./workers/app.ts",
+  "vars": {
+    "APP_ENV": "production"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "upload_source_maps": true,
+  // Every non-production branch gets its own preview URL (ADR 0013).
+  "preview_urls": true
+  /**
+   * D1 (database) and R2 (images) bindings are added in Sprint 0 once the
+   * Cloudflare account is connected: `wrangler d1 create fth-db`.
+   */
+}
