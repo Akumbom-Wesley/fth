@@ -23,5 +23,11 @@ export default [
   ]),
 
   // Public site. English at "/", French at "/fr/..." (ADR 0015).
-  route(":lang?", "routes/site-layout.tsx", [index("routes/home.tsx")]),
+  route(":lang?", "routes/site-layout.tsx", [
+    index("routes/home.tsx"),
+    route("common-ground", "routes/common-ground/index.tsx"),
+    route("common-ground/apply", "routes/common-ground/apply.tsx"),
+    route("a/:token", "routes/applicant.tsx"),
+    route("privacy", "routes/privacy.tsx"),
+  ]),
 ] satisfies RouteConfig;

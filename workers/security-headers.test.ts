@@ -17,6 +17,20 @@ describe("private pages", () => {
     expect(isPrivatePath("/fr")).toBe(false);
   });
 
+  it("treats applicants' private links as private, and nothing else under /a", () => {
+    expect(isPrivatePath("/a/abc123")).toBe(true);
+    expect(isPrivatePath("/fr/a/abc123")).toBe(true);
+    expect(isPrivatePath("/about")).toBe(false);
+    expect(isPrivatePath("/fr/about")).toBe(false);
+  });
+
+  it("private links send no referrer", () => {
+    const res = withPrivateHeaders(new Request("https://x/fr/a/abc"), new Response("ok"));
+    expect(res.headers.get("Referrer-Policy")).toBe("no-referrer");
+    const admin = withPrivateHeaders(new Request("https://x/admin"), new Response("ok"));
+    expect(admin.headers.get("Referrer-Policy")).toBeNull();
+  });
+
   it("marks private pages no-store and noindex", () => {
     const res = withPrivateHeaders(new Request("https://x/admin"), new Response("ok"));
     expect(res.headers.get("Cache-Control")).toBe("no-store");

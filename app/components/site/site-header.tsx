@@ -13,7 +13,15 @@ export function SiteHeader() {
         <Link to={localizePath("/", locale)} aria-label={t("site.homeLink")} className="-m-2 p-2">
           <Logo height={28} />
         </Link>
-        <LanguageSwitch />
+        <div className="flex items-center gap-2 sm:gap-6">
+          <Link
+            to={localizePath("/common-ground", locale)}
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-ink-muted transition-colors hover:text-brand"
+          >
+            {t("nav.commonGround")}
+          </Link>
+          <LanguageSwitch />
+        </div>
       </div>
     </header>
   );
