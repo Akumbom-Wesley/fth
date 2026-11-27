@@ -1,0 +1,35 @@
+import { data, Outlet } from "react-router";
+import { SiteFooter } from "~/components/site/site-footer";
+import { SiteHeader } from "~/components/site/site-header";
+import { useT } from "~/i18n";
+import type { Route } from "./+types/site-layout";
+
+/**
+ * Wraps every public page. The optional ":lang" segment is only valid as
+ * "fr"; anything else (for example "/en" or "/xyz") is a 404.
+ */
+export function loader({ params }: Route.LoaderArgs) {
+  if (params.lang !== undefined && params.lang !== "fr") {
+    throw data(null, { status: 404 });
+  }
+  return null;
+}
+
+export default function SiteLayout() {
+  const t = useT();
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:shadow"
+      >
+        {t("site.skipToContent")}
+      </a>
+      <SiteHeader />
+      <main id="main" className="flex flex-1 flex-col">
+        <Outlet />
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}
