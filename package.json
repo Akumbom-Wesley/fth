@@ -18,7 +18,10 @@
     "test:watch": "vitest",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "cf-typegen": "wrangler types",
-    "postinstall": "wrangler types"
+    "postinstall": "wrangler types",
+    "db:migrate:local": "wrangler d1 migrations apply fth-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply fth-db --remote",
+    "db:migrations:list": "wrangler d1 migrations list fth-db --remote"
   },
   "dependencies": {
     "@fontsource/poppins": "^5.2.6",

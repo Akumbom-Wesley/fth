@@ -13,12 +13,12 @@
 | 0.4 | `/healthz` endpoint | Claude | Done |
 | 0.5 | Branded placeholder home page + 404/error page | Claude | Done |
 | 0.6 | Biome lint/format, Vitest, `pnpm check` | Claude | Done |
-| 0.7 | GitHub Actions CI (lint, typecheck, test, build) | Claude | Done (runs once repo is on GitHub) |
+| 0.7 | GitHub Actions CI (lint, typecheck, test, build) | Claude | Done (green on GitHub) |
 | 0.8 | Local git repo + first commit | Claude | Done |
-| 0.9 | Create private GitHub repo and push | **Akumbom** | To do |
+| 0.9 | Create private GitHub repo and push (`Akumbom-Wesley/fth`, personal for now; move to an FTH org later) | Akumbom + Claude | Done |
 | 0.10 | Create Cloudflare account; connect repo with Workers Builds (production on `main`, previews on branches) | **Akumbom** | To do |
 | 0.11 | Create D1 database `fth-db`, add binding + first migration, `/healthz` checks DB | Claude, after 0.10 | To do |
-| 0.12 | Branch protection on `main` (CI must pass) | Akumbom + Claude | To do |
+| 0.12 | Ruleset on `main`: CI must pass, no force-push or deletion (so changes go through branches and PRs) | Claude | Done |
 
 ## Acceptance criteria (check on the deployed URL)
 - [ ] `https://fth.<account>.workers.dev/` shows the FTH placeholder page, in Poppins, with brand green.

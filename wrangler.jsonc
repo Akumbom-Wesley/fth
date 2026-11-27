@@ -17,9 +17,16 @@
   },
   "upload_source_maps": true,
   // Every non-production branch gets its own preview URL (ADR 0013).
-  "preview_urls": true
-  /**
-   * D1 (database) and R2 (images) bindings are added in Sprint 0 once the
-   * Cloudflare account is connected: `wrangler d1 create fth-db`.
-   */
+  "preview_urls": true,
+  // D1 (SQLite) database, region WEUR. Migrations live in ./migrations and
+  // are applied with `pnpm db:migrate:remote` BEFORE merging to main.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fth-db",
+      "database_id": "cb2ddff0-c78c-46aa-8fe6-f0da95c1be07",
+      "migrations_dir": "migrations"
+    }
+  ]
+  // R2 (images) binding arrives with the gallery work.
 }
