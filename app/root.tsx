@@ -61,7 +61,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return (
     <main className="mx-auto max-w-prose px-5 py-24">
       <a href="/" aria-label="Further Than Here, home" className="inline-block">
-        <Logo height={36} />
+        <Logo height={28} />
       </a>
       <h1 className="mt-10 text-3xl font-semibold tracking-tight">{title}</h1>
       <p className="mt-4 text-ink-muted">{details}</p>
