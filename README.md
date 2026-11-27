@@ -24,6 +24,9 @@ pnpm dev          # http://localhost:5173
 | `pnpm lint:fix` | Format and auto-fix lint issues (Biome) |
 | `pnpm test` | Unit tests (Vitest) |
 | `pnpm preview` | Production build served locally |
+| `pnpm team:list --production` | Who can sign in to the team area (`--preview` / `--local` for the other databases) |
+| `pnpm team:add --production --email a@b.com --name "Full Name"` | Let someone sign in |
+| `pnpm team:remove --production --email a@b.com` | Stop someone signing in and end their sessions |
 
 ## Deployment
 Cloudflare Workers Builds deploys automatically:
@@ -32,7 +35,7 @@ Cloudflare Workers Builds deploys automatically:
 
 **Databases:** production uses `fth-db`; every branch preview uses `fth-db-preview`, so previews never see real data. Migrations live in `migrations/`. Deploys apply them automatically: Cloudflare runs `pnpm run deploy:production` on `main` and `pnpm run deploy:preview` on other branches, and both run migrations before uploading. To apply them by hand: `pnpm db:migrate:all`.
 
-No secrets live in this repo. Runtime secrets go in Cloudflare (`wrangler secret put NAME`). Local ones go in `.dev.vars` (git-ignored).
+No secrets live in this repo. Runtime secrets go in Cloudflare (`pnpm wrangler secret put NAME`); previews inherit them. Local ones go in `.dev.vars` (git-ignored). Current secrets: `GOOGLE_CLIENT_SECRET`.
 
 ## Project layout
 ```

@@ -10,7 +10,9 @@
   "compatibility_flags": ["nodejs_compat"],
   "main": "./workers/app.ts",
   "vars": {
-    "APP_ENV": "production"
+    "APP_ENV": "production",
+    // Public Google sign-in client ID. The secret is a Cloudflare secret.
+    "GOOGLE_CLIENT_ID": "521538579159-61oqkin874q7qfpsf8aog93joeg9tqqq.apps.googleusercontent.com"
   },
   "observability": {
     "enabled": true
@@ -19,7 +21,7 @@
   // Every non-production branch gets its own preview URL (ADR 0013).
   "preview_urls": true,
   // D1 (SQLite) database, region WEUR. Migrations live in ./migrations and
-  // are applied with `pnpm db:migrate:remote` BEFORE merging to main.
+  // are applied automatically by the deploy scripts (deploy:production / deploy:preview).
   "d1_databases": [
     {
       "binding": "DB",
@@ -37,7 +39,8 @@
    */
   "previews": {
     "vars": {
-      "APP_ENV": "preview"
+      "APP_ENV": "preview",
+      "GOOGLE_CLIENT_ID": "521538579159-61oqkin874q7qfpsf8aog93joeg9tqqq.apps.googleusercontent.com"
     },
     "d1_databases": [
       {

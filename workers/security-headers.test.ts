@@ -1,5 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { buildCsp, STATIC_SECURITY_HEADERS, withSecurityHeaders } from "./security-headers";
+import {
+  buildCsp,
+  isPrivatePath,
+  STATIC_SECURITY_HEADERS,
+  withPrivateHeaders,
+  withSecurityHeaders,
+} from "./security-headers";
+
+describe("private pages", () => {
+  it("knows which paths are private", () => {
+    expect(isPrivatePath("/admin")).toBe(true);
+    expect(isPrivatePath("/admin/audit")).toBe(true);
+    expect(isPrivatePath("/auth/sign-in")).toBe(true);
+    expect(isPrivatePath("/administrator")).toBe(false);
+    expect(isPrivatePath("/")).toBe(false);
+    expect(isPrivatePath("/fr")).toBe(false);
+  });
+
+  it("marks private pages no-store and noindex", () => {
+    const res = withPrivateHeaders(new Request("https://x/admin"), new Response("ok"));
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(res.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+  });
+
+  it("leaves public pages alone", () => {
+    const res = withPrivateHeaders(new Request("https://x/"), new Response("ok"));
+    expect(res.headers.get("X-Robots-Tag")).toBeNull();
+  });
+});
 
 describe("withSecurityHeaders", () => {
   it("adds every static security header", () => {

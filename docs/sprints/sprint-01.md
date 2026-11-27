@@ -14,11 +14,11 @@
 | 1.4 | **English and French:** all page text in translation files; English at `/`, French at `/fr/...`; `<html lang>` set correctly; a check in CI that every English text has a French version | Claude | Done in PR A |
 | 1.5 | **Language switch** in the header that keeps you on the same page | Claude | Done in PR A |
 | 1.6 | **Site header and footer:** logo top left, language switch, footer with YouTube, email and WhatsApp contact; works one-handed on a 360px phone | Claude | Done in PR A |
-| 1.7 | **Database layer:** Drizzle ORM with the first real tables: `team_members`, `sessions`, `people`, `audit_log` | Claude | To do |
-| 1.8 | **Team sign-in with Google:** `/admin` is private; only emails on the team list can get in; secure session cookie; sign out; works on production and local, and on a preview once its address is added to Google | Claude, Akumbom creates the Google client | To do |
-| 1.9 | **Audit log:** every sign-in, failed sign-in and sign-out is recorded with time and team member | Claude | To do |
-| 1.10 | **Design system page** at `/admin/design` (team only): colours, type, buttons, form fields, so every later screen uses the same parts | Claude | To do |
-| 1.11 | **Adding team members:** a command to add or remove a team email (`pnpm team:add`), so emails never sit in the code | Claude | To do |
+| 1.7 | **Database layer:** Drizzle ORM with the first real tables: `team_members`, `sessions`, `people`, `audit_log` | Claude | Done in PR B (hand-written SQL migrations + Drizzle types, checked against each other in tests) |
+| 1.8 | **Team sign-in with Google:** `/admin` is private; only emails on the team list can get in; secure session cookie; sign out; works on production and local, and on a preview once its address is added to Google | Claude, Akumbom creates the Google client | Built in PR B; needs the client secret and team emails |
+| 1.9 | **Audit log:** every sign-in, failed sign-in and sign-out is recorded with time and team member | Claude | Done in PR B |
+| 1.10 | **Design system page** at `/admin/design` (team only): colours, type, buttons, form fields, so every later screen uses the same parts | Claude | Done in PR B |
+| 1.11 | **Adding team members:** a command to add or remove a team email (`pnpm team:add`), so emails never sit in the code | Claude | Done in PR B (`pnpm team:add`, `team:list`, `team:remove`) |
 
 Not in this sprint: error tracking with Sentry (Cloudflare's built-in logs cover us until real users arrive in S2), the home page design, and any Common Ground screens.
 
@@ -41,9 +41,13 @@ Not in this sprint: error tracking with Sentry (Cloudflare's built-in logs cover
 3. **Send the team's Google email addresses** (the ones they'll sign in with). I add them with the command, so they never go into the code.
 4. **Update two Cloudflare build settings** so migrations run on deploy. I'll give the exact text.
 
-## Decisions to record as ADRs
-- 0014: How team sign-in is built.
-- 0015: French at `/fr/...` addresses.
+## Decisions recorded
+- [0014](../adr/0014-team-sign-in.md): team sign-in, written by hand (Arctic turned out to be unsupported).
+- [0015](../adr/0015-french-urls-and-translations.md): French at `/fr/...` addresses.
+
+## Added during the sprint
+- Buttons and inputs are 44px tall by default (ADR 0008 tap targets).
+- Later: publish the Google sign-in app once we have the domain and a privacy policy (it stays in Testing mode until then).
 
 ## Review
 _(at sprint end)_

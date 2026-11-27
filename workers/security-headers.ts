@@ -33,6 +33,25 @@ export const STATIC_SECURITY_HEADERS: Record<string, string> = {
   "Cross-Origin-Opener-Policy": "same-origin",
 };
 
+/** Team and sign-in pages are never cached or indexed. */
+const PRIVATE_PREFIXES = ["/admin", "/auth"];
+
+export function isPrivatePath(pathname: string): boolean {
+  return PRIVATE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+export function withPrivateHeaders(request: Request, response: Response): Response {
+  if (!isPrivatePath(new URL(request.url).pathname)) return response;
+  const headers = new Headers(response.headers);
+  headers.set("Cache-Control", "no-store");
+  headers.set("X-Robots-Tag", "noindex, nofollow");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export function withSecurityHeaders(
   response: Response,
   { dev = false, nonce }: { dev?: boolean; nonce?: string } = {},
