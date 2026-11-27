@@ -18,6 +18,11 @@ const LABELS: Record<string, string> = {
   "auth.sign_in_failed": "Sign-in failed",
   "team.member_added": "Team member added",
   "team.member_removed": "Team member removed",
+  "gathering.created": "Gathering created",
+  "gathering.updated": "Gathering updated",
+  "applications.viewed": "Viewed applications",
+  "access_link.reissued": "New private link",
+  "application.created": "Application",
 };
 
 /** Who did it, in words. */

@@ -16,6 +16,10 @@ export default [
     index("routes/admin/index.tsx"),
     route("audit", "routes/admin/audit.tsx"),
     route("design", "routes/admin/design.tsx"),
+    route("gatherings", "routes/admin/gatherings/index.tsx"),
+    route("gatherings/new", "routes/admin/gatherings/new.tsx"),
+    route("gatherings/:id", "routes/admin/gatherings/detail.tsx"),
+    route("gatherings/:id/edit", "routes/admin/gatherings/edit.tsx"),
   ]),
 
   // Public site. English at "/", French at "/fr/..." (ADR 0015).

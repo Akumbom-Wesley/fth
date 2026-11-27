@@ -1,0 +1,54 @@
+# Sprint 2: Common Ground, apply
+
+- Dates: 27 Nov to 4 Dec 2026
+- Status: **In progress** (approved 27 Nov 2026)
+- Goal: **the team can set up a gathering, and people can apply for a place on their phone in English or French. Places go first come, first served up to the cap, then to a waitlist. Each applicant gets a private link to check their status.**
+
+Applications do **not** open to the public this sprint. That waits for the domain, the privacy notice being final, and Sprints 3 to 6 (ADR 0011).
+
+## Backlog
+
+| # | Item | Notes |
+|---|---|---|
+| 2.1 | **Database:** `gatherings`, `applications`, `access_links` (migration 0003) | Follows ARCHITECTURE section 4. Applicants are also `people`, matched by phone number |
+| 2.2 | **Admin: set up a gathering** | Title, date and time, venue, number of places, when applications open and close, topic and prompt questions in English and French, status (draft, open, closed) |
+| 2.3 | **Admin: see applications** | Per gathering: seated and waitlisted lists with filming consent and applied time, counts, and a "New link" button. Links are stored hashed, so the team can't see an old link: the button issues a fresh one (shown once) and the old one stops working. Viewing it is recorded in the audit log |
+| 2.4 | **Public Common Ground page** at `/common-ground` (and `/fr/common-ground`) | What Common Ground is, the next gathering, and an Apply button. Shows "applications not open yet", "full, join the waitlist" or "closed" as needed |
+| 2.5 | **Application form** | One short page, English and French. Works even if JavaScript hasn't loaded. Every check happens on the server |
+| 2.6 | **First come, first served** | Seat or waitlist decided in one database step, so two people can never get the last place. Applying twice with the same number does not create a duplicate. For privacy, the form only says the number has already applied and to use the private link (it never shows someone else's status) |
+| 2.7 | **Private applicant link** at `/a/<code>` | Shows status ("You have a place" or "You're number 4 on the waitlist"), the gathering details and what happens next. The code is stored hashed. The page is never indexed or cached |
+| 2.8 | **Privacy notice** at `/privacy` (and `/fr/privacy`) | Plain language: what we collect, why, who sees it, how long we keep it, how to ask for deletion. Linked from the form |
+| 2.9 | **Spam protection** | A hidden trap field and a limit on how many applications one connection can send per hour |
+| 2.10 | **Automated tests** | Unit tests for validation and phone numbers, a concurrency test (many applications at once never exceed the cap), and a browser test of the full apply flow on a phone-sized screen |
+
+## Acceptance criteria (checked on the preview, then production)
+- [ ] A team member can create a gathering in English and French, and edit it.
+- [ ] `/common-ground` shows the gathering and the right state (not open yet, open, full, closed) in both languages.
+- [ ] The form works on a 360px phone, and with JavaScript turned off.
+- [ ] Wrong input gets a clear message next to the field, in the page's language, and nothing typed is lost.
+- [ ] With 3 places, the first 3 applicants get a place and the 4th is told they're number 1 on the waitlist.
+- [ ] Sending 50 applications at the same moment for 10 places gives exactly 10 places.
+- [ ] Applying again with the same number creates no duplicate and reveals nothing about the existing application.
+- [ ] The private link shows the right status, and a wrong or changed link shows a polite "not found".
+- [ ] The team sees every application with its consent choice, and viewing the list is in the audit log.
+- [ ] The privacy notice exists in both languages and is linked from the form.
+- [ ] Public pages stay under the 200 KB first-load budget.
+
+## Decisions (27 Nov 2026)
+- Form asks: name, WhatsApp number, 18 or older, what they do (optional: student, working, looking for work, other), filming consent, ground rules.
+- Phone: Cameroon by default, with a country-code dropdown for any other country. Numbers are checked with `libphonenumber-js` and stored in international format (+237...).
+- Waitlist: up to 20 per gathering. After that the gathering shows as full.
+- Retention: as proposed in ARCHITECTURE section 9.5. This goes into the privacy notice.
+- Spam limit: at most 5 applications per hour from one connection. Connection addresses are stored only as a salted hash.
+
+## Texts Akumbom must approve before applications open
+I'll draft these in plain English and French in the first PR, for you to edit:
+- The filming consent explanation (the fishbowl: inner circle on camera, outer circle off camera, the 48-hour removal window).
+- The ground rules applicants agree to. The concept document lists these as still to be written.
+- The privacy notice.
+
+## Review
+_(at sprint end)_
+
+## Retro
+_(at sprint end)_

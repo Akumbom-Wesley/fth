@@ -10,6 +10,11 @@ export function loader({ context }: Route.LoaderArgs) {
 
 const SECTIONS = [
   {
+    to: "/admin/gatherings",
+    title: "Common Ground gatherings",
+    body: "Set up gatherings and follow applications, places and the waitlist.",
+  },
+  {
     to: "/admin/audit",
     title: "Audit log",
     body: "Who signed in, who was refused, and every change to personal data.",
@@ -26,8 +31,7 @@ export default function AdminHome({ loaderData }: Route.ComponentProps) {
     <div>
       <h1 className="text-3xl font-semibold tracking-tight">Welcome, {loaderData.firstName}</h1>
       <p className="mt-2 max-w-prose text-ink-muted">
-        This is the FTH team area. Common Ground applications and the guest pipeline will appear
-        here as we build them.
+        This is the FTH team area. The guest pipeline will appear here as we build it.
       </p>
       <ul className="mt-8 grid gap-4 sm:grid-cols-2">
         {SECTIONS.map((s) => (
