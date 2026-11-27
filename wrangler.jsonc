@@ -17,9 +17,35 @@
   },
   "upload_source_maps": true,
   // Every non-production branch gets its own preview URL (ADR 0013).
-  "preview_urls": true
+  "preview_urls": true,
+  // D1 (SQLite) database, region WEUR. Migrations live in ./migrations and
+  // are applied with `pnpm db:migrate:remote` BEFORE merging to main.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fth-db",
+      "database_id": "cb2ddff0-c78c-46aa-8fe6-f0da95c1be07",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // R2 (images) binding arrives with the gallery work.
+
   /**
-   * D1 (database) and R2 (images) bindings are added in Sprint 0 once the
-   * Cloudflare account is connected: `wrangler d1 create fth-db`.
+   * Branch previews NEVER touch production data (ADR 0012: security).
+   * They get their own database and APP_ENV. Every binding added above must
+   * get a preview-safe counterpart here, or preview deploys fail by design.
    */
+  "previews": {
+    "vars": {
+      "APP_ENV": "preview"
+    },
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "fth-db-preview",
+        "database_id": "f4d20cc0-5a7f-4be1-86fe-e7f34564a9aa",
+        "migrations_dir": "migrations"
+      }
+    ]
+  }
 }

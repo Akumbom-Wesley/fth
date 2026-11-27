@@ -15,7 +15,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * FTH design tokens — source of truth: docs/adr/0008-ui-design-direction.md
+ * FTH design tokens. Source of truth: docs/adr/0008-ui-design-direction.md
  * Brand tokens are exposed as Tailwind colours (bg-brand, text-ink-muted, …)
  * and mapped onto shadcn's semantic variables below.
  */
@@ -70,8 +70,8 @@
   --color-foreground: var(--foreground);
   --color-background: var(--background);
   --radius-sm: calc(var(--radius) * 0.5);
-  --radius-md: calc(var(--radius) * 0.75); /* 6px — controls */
-  --radius-lg: var(--radius); /* 8px — cards, images */
+  --radius-md: calc(var(--radius) * 0.75); /* 6px: controls */
+  --radius-lg: var(--radius); /* 8px: cards, images */
   --radius-xl: calc(var(--radius) * 1.5);
   --radius-2xl: calc(var(--radius) * 2);
   --radius-3xl: calc(var(--radius) * 3);
