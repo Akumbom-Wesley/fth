@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { randomToken, sha256 } from "~/auth/crypto";
+import { seal } from "~/auth/seal";
 import { type Db, schema } from "~/db";
 import type { Gathering } from "~/db/schema";
 import type { GatheringInput } from "./gathering-form.server";
@@ -100,7 +101,12 @@ export function linkExpiry(startsAt: string): string {
  * Only the hash is stored, so the team can never look up an old link: they
  * issue a fresh one and send it.
  */
-export async function reissueApplicationLink(db: Db, applicationId: string, startsAt: string) {
+export async function reissueApplicationLink(
+  db: Db,
+  applicationId: string,
+  startsAt: string,
+  linkKey?: string,
+) {
   const token = randomToken(32);
   await db.batch([
     db
@@ -116,6 +122,7 @@ export async function reissueApplicationLink(db: Db, applicationId: string, star
     db.insert(schema.accessLinks).values({
       id: crypto.randomUUID(),
       tokenHash: await sha256(token),
+      tokenSealed: await seal(token, linkKey),
       scopeType: "application",
       scopeId: applicationId,
       expiresAt: linkExpiry(startsAt),

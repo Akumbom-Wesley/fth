@@ -51,6 +51,7 @@ function apply(db: DatabaseSync, phone: string) {
     personId: `p${n}`,
     linkId: `l${n}`,
     tokenHash: `h${n}`,
+    tokenSealed: null,
     gatheringId: "g1",
     name: `Person ${n}`,
     phoneE164: phone,

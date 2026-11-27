@@ -1,4 +1,5 @@
 import { randomToken, sha256 } from "~/auth/crypto";
+import { seal } from "~/auth/seal";
 import {
   applyStatements,
   type Outcome,
@@ -22,7 +23,12 @@ const prepare = (db: D1, s: Statement) => db.prepare(s.sql).bind(...s.params);
  */
 export async function submitApplication(
   db: D1,
-  input: ApplyData & { language: "en" | "fr"; ipHash: string | null; startsAt: string },
+  input: ApplyData & {
+    language: "en" | "fr";
+    ipHash: string | null;
+    startsAt: string;
+    linkKey?: string;
+  },
 ): Promise<{ outcome: Outcome; token: string | null }> {
   const token = randomToken(32);
   const applicationId = crypto.randomUUID();
@@ -31,6 +37,7 @@ export async function submitApplication(
     personId: crypto.randomUUID(),
     linkId: crypto.randomUUID(),
     tokenHash: await sha256(token),
+    tokenSealed: await seal(token, input.linkKey),
     gatheringId: input.gatheringId,
     name: input.name,
     phoneE164: input.phoneE164,

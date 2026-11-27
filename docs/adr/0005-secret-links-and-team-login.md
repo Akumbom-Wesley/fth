@@ -1,6 +1,6 @@
 # 0005. Secret links for guests and applicants; real login for team only
 
-- Status: Accepted
+- Status: Accepted, amended by [0016](0016-resendable-private-links.md) (links are also kept encrypted so they can be resent)
 - Date: 2026-11-26
 - Deciders: Akumbom Wesley
 
