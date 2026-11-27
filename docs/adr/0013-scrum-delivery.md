@@ -15,7 +15,7 @@ One engineer, a volunteer team, and a hard event date (Common Ground application
 - Branching: short-lived feature branches, each with a preview deployment; merge to `main` deploys to production.
 - The **Definition of Done** (applies to every backlog item):
   1. Acceptance criteria met on the deployed preview.
-  2. Typecheck, lint and tests pass in CI. New logic has tests, and critical flows have an end-to-end test.
+  2. Typecheck, lint and tests pass in CI. New logic has unit tests. Critical flows are checked by hand on real devices using the "How to test" steps in the PR (changed 27 Nov 2026: no automated browser tests).
   3. Works at 360 px width and on desktop, in EN and FR.
   4. No new accessibility violations (automated check plus a keyboard pass).
   5. Within the performance budget (0012).
