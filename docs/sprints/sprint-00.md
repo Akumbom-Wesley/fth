@@ -1,6 +1,6 @@
 # Sprint 0: Walking skeleton
 
-- Dates: 27 Nov – 4 Dec 2026
+- Dates: 27 Nov to 4 Dec 2026
 - Goal: **a change pushed to GitHub shows up on a live Cloudflare URL automatically, with CI checks, preview URLs per branch, and the database connected.**
 
 ## Backlog
@@ -22,7 +22,7 @@
 | 0.12 | Ruleset on `main`: CI must pass, no force-push or deletion (so changes go through branches and PRs) | Claude | Done |
 
 ## Acceptance criteria (check on the deployed URL)
-- [ ] `https://fth.<account>.workers.dev/` shows the FTH placeholder page, in Poppins, with brand green.
+- [ ] `https://fth.bamenda.workers.dev/` shows the placeholder page with the real FTH logo top left, Poppins, and brand green. Favicon is the FTH logo.
 - [ ] `/healthz` returns `{"status":"ok", …, "db":"ok"}`.
 - [ ] Response headers include CSP, HSTS, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`.
 - [ ] A pushed branch gets its own preview URL; merging to `main` updates production.
