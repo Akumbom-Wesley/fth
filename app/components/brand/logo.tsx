@@ -17,7 +17,7 @@ type LogoProps = {
   className?: string;
 };
 
-export function Logo({ variant = "mark", height = 40, className }: LogoProps) {
+export function Logo({ variant = "mark", height = 28, className }: LogoProps) {
   const logo = LOGOS[variant];
   const width = Math.round((logo.width / logo.height) * height);
   return (

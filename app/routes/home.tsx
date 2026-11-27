@@ -23,7 +23,7 @@ export default function Home() {
     <div className="flex min-h-dvh flex-col">
       <header className="mx-auto flex w-full max-w-page items-center justify-between px-5 py-5 sm:px-8">
         <a href="/" aria-label="Further Than Here, home">
-          <Logo height={40} />
+          <Logo height={28} />
         </a>
         <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
           Bamenda, Cameroon
