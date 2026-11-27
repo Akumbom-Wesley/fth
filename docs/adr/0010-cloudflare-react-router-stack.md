@@ -30,7 +30,7 @@ Options compared:
 | Scheduled jobs | Cloudflare **Cron Triggers** |
 | UI | Tailwind CSS + shadcn/ui (0009) |
 | Validation and forms | Zod + Conform (progressive enhancement) |
-| i18n | Paraglide JS (compiled, tree-shaken); i18next as fallback |
+| i18n | Typed translation files, French at `/fr` (see [0015](0015-french-urls-and-translations.md); Paraglide deferred) |
 | Team auth | Google sign-in with a team email allow-list (Better Auth or a small Arctic-based implementation, decided in Sprint 1) |
 | Google APIs | Direct REST calls with a service-account JWT (no `googleapis` SDK, which is too heavy for Workers) |
 | Errors | Sentry free tier |

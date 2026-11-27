@@ -1,22 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { SECURITY_HEADERS, withSecurityHeaders } from "./security-headers";
+import { buildCsp, STATIC_SECURITY_HEADERS, withSecurityHeaders } from "./security-headers";
 
 describe("withSecurityHeaders", () => {
-  it("adds every security header in production", () => {
-    const res = withSecurityHeaders(new Response("ok"));
-    for (const name of Object.keys(SECURITY_HEADERS)) {
-      expect(res.headers.get(name)).toBe(SECURITY_HEADERS[name]);
+  it("adds every static security header", () => {
+    const res = withSecurityHeaders(new Response("ok"), { nonce: "abc" });
+    for (const name of Object.keys(STATIC_SECURITY_HEADERS)) {
+      expect(res.headers.get(name)).toBe(STATIC_SECURITY_HEADERS[name]);
     }
   });
 
+  it("allows inline scripts only with the request nonce", () => {
+    const csp = withSecurityHeaders(new Response("ok"), { nonce: "abc123" }).headers.get(
+      "Content-Security-Policy",
+    );
+    expect(csp).toContain("script-src 'self' 'nonce-abc123'");
+    expect(csp).not.toMatch(/script-src[^;]*'unsafe-inline'/);
+  });
+
+  it("blocks all inline scripts when there is no nonce", () => {
+    expect(buildCsp()).toContain("script-src 'self';");
+  });
+
   it("forbids framing and plugins", () => {
-    const csp = withSecurityHeaders(new Response("ok")).headers.get("Content-Security-Policy");
+    const csp = buildCsp("x");
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("object-src 'none'");
   });
 
   it("skips CSP and HSTS in dev", () => {
-    const res = withSecurityHeaders(new Response("ok"), { dev: true });
+    const res = withSecurityHeaders(new Response("ok"), { dev: true, nonce: "x" });
     expect(res.headers.get("Content-Security-Policy")).toBeNull();
     expect(res.headers.get("Strict-Transport-Security")).toBeNull();
     expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");

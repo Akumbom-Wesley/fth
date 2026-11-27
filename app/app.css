@@ -22,9 +22,9 @@
 @theme {
   --font-sans: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  --color-brand: #1b5e3a;
-  --color-brand-hover: #154a2e;
-  --color-brand-tint: #e8f1ec;
+  --color-brand: #0d4528; /* matches the logo (decided 27 Nov 2026) */
+  --color-brand-hover: #0a361f;
+  --color-brand-tint: #e7efea;
   --color-ink: #111412;
   --color-ink-muted: #5b635e;
   --color-line: #e3e6e4;
@@ -99,7 +99,7 @@
   --border: var(--color-line);
   --input: var(--color-line);
   --ring: var(--color-brand);
-  --chart-1: #1b5e3a;
+  --chart-1: #0d4528;
   --chart-2: #4f8a68;
   --chart-3: #8db69c;
   --chart-4: #5b635e;

@@ -1,27 +1,29 @@
 /**
  * Security headers applied to every response (ADR 0012: security first).
  *
- * The CSP is strict by default: same-origin only. React Router's hydration
- * script is inline, so script-src allows 'unsafe-inline' for now; Sprint 1
- * replaces that with a per-request nonce.
+ * Scripts: only our own files, plus inline scripts carrying this request's
+ * nonce. Styles still allow inline because of style attributes; that is a much
+ * lower risk than inline scripts.
  */
-const CSP = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://i.ytimg.com",
-  "font-src 'self'",
-  "connect-src 'self'",
-  "frame-src https://www.youtube-nocookie.com",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  "upgrade-insecure-requests",
-].join("; ");
+export function buildCsp(nonce?: string): string {
+  const scriptSrc = nonce ? `script-src 'self' 'nonce-${nonce}'` : "script-src 'self'";
+  return [
+    "default-src 'self'",
+    scriptSrc,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: https://i.ytimg.com",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "frame-src https://www.youtube-nocookie.com",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self' https://accounts.google.com",
+    "frame-ancestors 'none'",
+    "upgrade-insecure-requests",
+  ].join("; ");
+}
 
-export const SECURITY_HEADERS: Record<string, string> = {
-  "Content-Security-Policy": CSP,
+export const STATIC_SECURITY_HEADERS: Record<string, string> = {
   "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
@@ -33,11 +35,15 @@ export const SECURITY_HEADERS: Record<string, string> = {
 
 export function withSecurityHeaders(
   response: Response,
-  { dev = false }: { dev?: boolean } = {},
+  { dev = false, nonce }: { dev?: boolean; nonce?: string } = {},
 ): Response {
-  // Vite's dev server injects inline scripts and websockets; skip CSP locally.
   const headers = new Headers(response.headers);
-  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+  const all: Record<string, string> = {
+    "Content-Security-Policy": buildCsp(nonce),
+    ...STATIC_SECURITY_HEADERS,
+  };
+  for (const [name, value] of Object.entries(all)) {
+    // Vite's dev server injects its own inline scripts; skip CSP and HSTS locally.
     if (dev && (name === "Content-Security-Policy" || name === "Strict-Transport-Security")) {
       continue;
     }

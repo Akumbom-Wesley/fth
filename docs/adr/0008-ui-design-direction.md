@@ -30,9 +30,9 @@ Other constraints:
 ### Starting tokens (to refine in a design pass)
 | Token | Value | Use |
 |---|---|---|
-| `brand` | `#1B5E3A` | Primary buttons, links, focus ring, brand marks (7.7:1 on white) |
-| `brand-hover` | about `#154A2E` | Hover/pressed |
-| `brand-tint` | about `#E8F1EC` | Selected states, subtle highlight backgrounds |
+| `brand` | `#0D4528` | Primary buttons, links, focus ring, brand marks. Matches the logo (changed from #1B5E3A on 27 Nov 2026). About 11:1 on white. |
+| `brand-hover` | `#0A361F` | Hover/pressed |
+| `brand-tint` | `#E7EFEA` | Selected states, subtle highlight backgrounds |
 | `ink` | about `#111412` | Primary text |
 | `ink-muted` | about `#5B635E` | Secondary text and meta lines (must keep ≥ 4.5:1) |
 | `line` | about `#E3E6E4` | Hairline borders and dividers |

@@ -1,15 +1,21 @@
 import {
   isRouteErrorResponse,
+  Link,
   Links,
   Meta,
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
+  useRouteLoaderData,
 } from "react-router";
 
 import type { Route } from "./+types/root";
 import "./app.css";
-import { Logo } from "./components/brand/logo";
+import { SiteFooter } from "./components/site/site-footer";
+import { SiteHeader } from "./components/site/site-header";
+import { localeFromPath, localizePath, useLocale, useT } from "./i18n";
+import { nonceContext } from "./lib/nonce";
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.ico", sizes: "32x32 48x48" },
@@ -18,20 +24,27 @@ export const links: Route.LinksFunction = () => [
   { rel: "manifest", href: "/site.webmanifest" },
 ];
 
+/** Hands this request's CSP nonce to the inline scripts below. */
+export function loader({ context }: Route.LoaderArgs) {
+  return { nonce: context.get(nonceContext) };
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
+  const nonce = useRouteLoaderData<typeof loader>("root")?.nonce || undefined;
+  const lang = localeFromPath(useLocation().pathname);
   return (
-    <html lang="en">
+    <html lang={lang}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#1B5E3A" />
+        <meta name="theme-color" content="#0D4528" />
         <Meta />
         <Links />
       </head>
       <body>
         {children}
-        <ScrollRestoration />
-        <Scripts />
+        <ScrollRestoration nonce={nonce} />
+        <Scripts nonce={nonce} />
       </body>
     </html>
   );
@@ -42,37 +55,32 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let title = "Something went wrong";
-  let details = "Sorry, something broke on our side. Please try again in a moment.";
-  let stack: string | undefined;
-
-  if (isRouteErrorResponse(error)) {
-    if (error.status === 404) {
-      title = "Page not found";
-      details = "We couldn't find that page. It may have moved, or the link may be wrong.";
-    } else {
-      details = error.statusText || details;
-    }
-  } else if (import.meta.env.DEV && error instanceof Error) {
-    details = error.message;
-    stack = error.stack;
-  }
+  const t = useT();
+  const locale = useLocale();
+  const notFound = isRouteErrorResponse(error) && error.status === 404;
+  const title = notFound ? t("error.notFoundTitle") : t("error.genericTitle");
+  const details = notFound ? t("error.notFoundBody") : t("error.genericBody");
+  const stack = import.meta.env.DEV && error instanceof Error ? error.stack : undefined;
 
   return (
-    <main className="mx-auto max-w-prose px-5 py-24">
-      <a href="/" aria-label="Further Than Here, home" className="inline-block">
-        <Logo height={28} />
-      </a>
-      <h1 className="mt-10 text-3xl font-semibold tracking-tight">{title}</h1>
-      <p className="mt-4 text-ink-muted">{details}</p>
-      <a href="/" className="mt-8 inline-block font-semibold text-brand hover:underline">
-        Back to home
-      </a>
-      {stack && (
-        <pre className="mt-8 w-full overflow-x-auto rounded-lg bg-surface-alt p-4 text-xs">
-          <code>{stack}</code>
-        </pre>
-      )}
-    </main>
+    <div className="flex min-h-dvh flex-col">
+      <SiteHeader />
+      <main id="main" className="mx-auto w-full max-w-prose flex-1 px-5 py-24">
+        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+        <p className="mt-4 text-ink-muted">{details}</p>
+        <Link
+          to={localizePath("/", locale)}
+          className="mt-8 inline-block font-semibold text-brand hover:underline"
+        >
+          {t("error.backHome")}
+        </Link>
+        {stack && (
+          <pre className="mt-8 w-full overflow-x-auto rounded-lg bg-surface-alt p-4 text-xs">
+            <code>{stack}</code>
+          </pre>
+        )}
+      </main>
+      <SiteFooter />
+    </div>
   );
 }
