@@ -11,7 +11,7 @@
     "build": "react-router build",
     "preview": "pnpm build && vite preview",
     "deploy": "pnpm build && wrangler deploy",
-    "typecheck": "wrangler types && react-router typegen && tsc -b",
+    "typecheck": "wrangler types && react-router typegen && tsc -b && tsc -p tsconfig.test.json",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "test": "vitest run",
@@ -24,12 +24,16 @@
     "db:migrate:preview": "wrangler d1 migrations apply fth-db-preview --remote -c wrangler.preview-db.jsonc",
     "db:migrate:all": "pnpm db:migrate:preview && pnpm db:migrate:remote",
     "deploy:production": "pnpm db:migrate:remote && wrangler deploy",
-    "deploy:preview": "pnpm db:migrate:preview && wrangler versions upload"
+    "deploy:preview": "pnpm db:migrate:preview && wrangler versions upload",
+    "team:list": "node scripts/team.mjs list",
+    "team:add": "node scripts/team.mjs add",
+    "team:remove": "node scripts/team.mjs remove"
   },
   "dependencies": {
     "@fontsource/poppins": "^5.2.6",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "drizzle-orm": "^0.45.4",
     "isbot": "^5.1.36",
     "lucide-react": "^1.81.0",
     "radix-ui": "^1.8.1",

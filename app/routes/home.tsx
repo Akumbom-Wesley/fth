@@ -24,13 +24,13 @@ export default function Home() {
       </h1>
       <p className="mt-6 max-w-prose text-lg text-ink-muted">{t("home.intro")}</p>
       <div className="mt-10 flex flex-wrap gap-3">
-        <Button asChild size="lg" className="h-11 px-5 text-base">
+        <Button asChild size="lg">
           <a href={CONTACT.youtube} rel="noopener noreferrer">
             {t("home.watch")}
             <ArrowUpRight data-icon="inline-end" />
           </a>
         </Button>
-        <Button asChild size="lg" variant="outline" className="h-11 px-5 text-base">
+        <Button asChild size="lg" variant="outline">
           <a href={`mailto:${CONTACT.email}`}>{t("home.email")}</a>
         </Button>
       </div>

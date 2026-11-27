@@ -1,7 +1,22 @@
-import { index, type RouteConfig, route } from "@react-router/dev/routes";
+import { index, prefix, type RouteConfig, route } from "@react-router/dev/routes";
 
 export default [
   route("healthz", "routes/healthz.ts"),
+
+  // Team sign-in (English only; team area).
+  ...prefix("auth", [
+    route("sign-in", "routes/auth/sign-in.tsx"),
+    route("google", "routes/auth/google.ts"),
+    route("google/callback", "routes/auth/google-callback.ts"),
+    route("sign-out", "routes/auth/sign-out.ts"),
+  ]),
+
+  // Team area. Every route inside is protected by the layout's middleware.
+  route("admin", "routes/admin/layout.tsx", [
+    index("routes/admin/index.tsx"),
+    route("audit", "routes/admin/audit.tsx"),
+    route("design", "routes/admin/design.tsx"),
+  ]),
 
   // Public site. English at "/", French at "/fr/..." (ADR 0015).
   route(":lang?", "routes/site-layout.tsx", [index("routes/home.tsx")]),

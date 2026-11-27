@@ -24,4 +24,5 @@ Short records of significant decisions: what we decided, why, and what it costs 
 | [0011](0011-custom-domain-before-launch.md) | Buy a custom domain before real links go out (amends 0003) | Accepted |
 | [0012](0012-quality-priorities.md) | Quality priorities: security, speed, reliability, UX, professional UI | Accepted |
 | [0013](0013-scrum-delivery.md) | Scrum sprints, each validated on the deployed site | Accepted |
+| [0014](0014-team-sign-in.md) | Team sign-in: Google written by hand, database sessions, audit log | Accepted |
 | [0015](0015-french-urls-and-translations.md) | French at `/fr` addresses, typed translation files | Accepted |

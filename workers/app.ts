@@ -1,6 +1,6 @@
 import { createRequestHandler, RouterContextProvider } from "react-router";
 import { createNonce, nonceContext } from "../app/lib/nonce";
-import { withSecurityHeaders } from "./security-headers";
+import { withPrivateHeaders, withSecurityHeaders } from "./security-headers";
 
 const requestHandler = createRequestHandler(
   () => import("virtual:react-router/server-build"),
@@ -13,7 +13,8 @@ export default {
     const context = new RouterContextProvider();
     context.set(nonceContext, nonce);
 
-    const response = await requestHandler(request, context);
+    let response = await requestHandler(request, context);
+    response = withPrivateHeaders(request, response);
     return withSecurityHeaders(response, { dev: import.meta.env.DEV, nonce });
   },
 } satisfies ExportedHandler<Env>;
