@@ -16,7 +16,16 @@ const LABELS: Record<string, string> = {
   "auth.sign_out": "Signed out",
   "auth.sign_in_refused": "Sign-in refused",
   "auth.sign_in_failed": "Sign-in failed",
+  "team.member_added": "Team member added",
+  "team.member_removed": "Team member removed",
 };
+
+/** Who did it, in words. */
+function actorLabel(actorType: string, memberName: string | null): string {
+  if (memberName) return memberName;
+  if (actorType === "system") return "Team command";
+  return "Not signed in";
+}
 
 export async function loader() {
   const db = getDb();
@@ -25,6 +34,7 @@ export async function loader() {
       id: schema.auditLog.id,
       at: schema.auditLog.at,
       action: schema.auditLog.action,
+      actorType: schema.auditLog.actorType,
       details: schema.auditLog.details,
       memberName: schema.teamMembers.name,
     })
@@ -88,7 +98,7 @@ export default function AuditLog({ loaderData }: Route.ComponentProps) {
                       {LABELS[r.action] ?? r.action}
                     </Badge>
                   </TableCell>
-                  <TableCell>{r.memberName ?? "Not signed in"}</TableCell>
+                  <TableCell>{actorLabel(r.actorType, r.memberName)}</TableCell>
                   <TableCell className="text-ink-muted">{describe(r.details)}</TableCell>
                 </TableRow>
               ))}
