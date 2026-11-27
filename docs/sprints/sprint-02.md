@@ -19,7 +19,7 @@ Applications do **not** open to the public this sprint. That waits for the domai
 | 2.7 | **Private applicant link** at `/a/<code>` | Shows status ("You have a place" or "You're number 4 on the waitlist"), the gathering details and what happens next. The code is stored hashed. The page is never indexed or cached |
 | 2.8 | **Privacy notice** at `/privacy` (and `/fr/privacy`) | Plain language: what we collect, why, who sees it, how long we keep it, how to ask for deletion. Linked from the form |
 | 2.9 | **Spam protection** | A hidden trap field and a limit on how many applications one connection can send per hour |
-| 2.10 | **Automated tests** | Unit tests for validation and phone numbers, a concurrency test (many applications at once never exceed the cap), and a browser test of the full apply flow on a phone-sized screen |
+| 2.10 | **Tests** | Unit tests in CI for validation, phone numbers and seat allocation (50 applications for 10 places gives exactly 10). No automated browser tests: each PR lists test steps and the host tests on their own phone and laptop |
 
 ## Acceptance criteria (checked on the preview, then production)
 - [ ] A team member can create a gathering in English and French, and edit it.
@@ -38,6 +38,8 @@ Applications do **not** open to the public this sprint. That waits for the domai
 - Form asks: name, WhatsApp number, 18 or older, what they do (optional: student, working, looking for work, other), filming consent, ground rules.
 - Phone: Cameroon by default, with a country-code dropdown for any other country. Numbers are checked with `libphonenumber-js` and stored in international format (+237...).
 - Waitlist: up to 20 per gathering. After that the gathering shows as full.
+- Testing: no automated browser tests. Each PR ends with "How to test" steps, and the host checks them on their own devices. Unit tests in CI stay.
+- Database migrations now run in the build step (`scripts/build.mjs`), which Cloudflare runs for every branch. Preview builds had stopped running our deploy command, so the preview database missed migration 0003.
 - Retention: as proposed in ARCHITECTURE section 9.5. This goes into the privacy notice.
 - Spam limit: at most 5 applications per hour from one connection. Connection addresses are stored only as a salted hash.
 

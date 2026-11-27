@@ -34,7 +34,7 @@ Options compared:
 | Team auth | Google sign-in with a team email allow-list (Better Auth or a small Arctic-based implementation, decided in Sprint 1) |
 | Google APIs | Direct REST calls with a service-account JWT (no `googleapis` SDK, which is too heavy for Workers) |
 | Errors | Sentry free tier |
-| Tests | Vitest (unit/integration), Playwright (end-to-end on key flows) |
+| Tests | Vitest (unit/integration). End-to-end checks are done by hand on real devices (changed 27 Nov 2026, see ADR 0013) |
 | Code and CI/CD | GitHub (private repo), GitHub Actions for checks, Cloudflare Workers Builds for deploys and preview URLs |
 | Package manager | pnpm |
 
