@@ -23,12 +23,14 @@ const LABELS: Record<string, string> = {
   "applications.viewed": "Viewed applications",
   "access_link.reissued": "New private link",
   "application.created": "Application",
+  "application.submitted": "Application received",
 };
 
 /** Who did it, in words. */
 function actorLabel(actorType: string, memberName: string | null): string {
   if (memberName) return memberName;
   if (actorType === "system") return "Team command";
+  if (actorType === "anonymous") return "Member of the public";
   return "Not signed in";
 }
 

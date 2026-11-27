@@ -33,16 +33,26 @@ export const STATIC_SECURITY_HEADERS: Record<string, string> = {
   "Cross-Origin-Opener-Policy": "same-origin",
 };
 
-/** Team and sign-in pages are never cached or indexed. */
-const PRIVATE_PREFIXES = ["/admin", "/auth"];
+/**
+ * Team pages, sign-in and applicants' private links (/a/<code>, /fr/a/<code>)
+ * are never cached or indexed. Private links also send no referrer, so the
+ * code can't leak to another site.
+ */
+const PRIVATE_PREFIXES = ["/admin", "/auth", "/a", "/fr/a"];
+const NO_REFERRER_PREFIXES = ["/a", "/fr/a"];
+
+const underAny = (pathname: string, prefixes: string[]) =>
+  prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
 export function isPrivatePath(pathname: string): boolean {
-  return PRIVATE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  return underAny(pathname, PRIVATE_PREFIXES);
 }
 
 export function withPrivateHeaders(request: Request, response: Response): Response {
-  if (!isPrivatePath(new URL(request.url).pathname)) return response;
+  const { pathname } = new URL(request.url);
+  if (!isPrivatePath(pathname)) return response;
   const headers = new Headers(response.headers);
+  if (underAny(pathname, NO_REFERRER_PREFIXES)) headers.set("Referrer-Policy", "no-referrer");
   headers.set("Cache-Control", "no-store");
   headers.set("X-Robots-Tag", "noindex, nofollow");
   return new Response(response.body, {
