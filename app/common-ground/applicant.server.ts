@@ -56,6 +56,7 @@ export async function submitApplication(
 export type ApplicantView = {
   applicationId: string;
   name: string;
+  phoneE164: string | null;
   status: "seated" | "waitlisted" | "cancelled";
   position: number | null;
   filmingConsent: boolean;
@@ -82,11 +83,12 @@ export async function findByToken(
   const hash = await sha256(token);
   const row = await db
     .prepare(
-      `SELECT l.id AS link_id, l.expires_at, a.id, a.name, a.status, a.filming_consent,
+      `SELECT l.id AS link_id, l.expires_at, a.id, a.name, a.status, a.filming_consent, p.phone_e164,
               g.number, g.title_en, g.title_fr, g.venue, g.starts_at
        FROM access_links l
        JOIN applications a ON a.id = l.scope_id
        JOIN gatherings g ON g.id = a.gathering_id
+       JOIN people p ON p.id = a.person_id
        WHERE l.token_hash = ? AND l.scope_type = 'application' AND l.revoked_at IS NULL`,
     )
     .bind(hash)
@@ -97,6 +99,7 @@ export async function findByToken(
       name: string;
       status: ApplicantView["status"];
       filming_consent: number;
+      phone_e164: string | null;
       number: number;
       title_en: string;
       title_fr: string;
@@ -119,6 +122,7 @@ export async function findByToken(
   return {
     applicationId: row.id,
     name: row.name,
+    phoneE164: row.phone_e164,
     status: row.status,
     position,
     filmingConsent: row.filming_consent === 1,

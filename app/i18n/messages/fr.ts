@@ -131,7 +131,9 @@ export const fr: Messages = {
   "status.cancelledBody": "S'il s'agit d'une erreur, écrivez à l'équipe sur WhatsApp.",
   "status.saveTitle": "Gardez ce lien",
   "status.saveBody":
-    "Cette page est votre lien privé. Ajoutez-la à vos favoris, ou envoyez-la-vous sur WhatsApp, pour voir votre statut plus tard. Merci de ne pas la partager.",
+    "Cette page est votre lien privé. Ajoutez-la à vos favoris, ou envoyez-la-vous sur WhatsApp avec le bouton ci-dessous, pour voir votre statut plus tard. Merci de ne pas la partager.",
+  "status.selfSend": "M'envoyer ce lien sur WhatsApp",
+  "status.selfMessage": "Mon lien privé pour FTH Common Ground #{number} : {link}",
   "status.details": "La rencontre",
   "status.filming": "Tournage",
   "status.filmingYes": "D'accord pour le cercle intérieur, devant la caméra",

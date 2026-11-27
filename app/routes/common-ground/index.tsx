@@ -33,7 +33,7 @@ export default function CommonGround({ loaderData }: Route.ComponentProps) {
         <p className="mt-6 max-w-prose text-lg text-ink-muted">{t("cg.intro")}</p>
       </section>
 
-      <div className="mt-14 grid gap-10 lg:grid-cols-[3fr_2fr] lg:gap-16">
+      <div className="mt-14 grid gap-10 lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-16">
         <section
           aria-labelledby="next"
           className="rounded-xl border border-line bg-surface p-6 sm:p-8"
