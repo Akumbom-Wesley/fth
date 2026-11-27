@@ -18,8 +18,8 @@ Maps to the phases in [ARCHITECTURE §14](../ARCHITECTURE.md#14-phased-roadmap).
 |---|---|---|
 | [S0](sprint-00.md) | **Walking skeleton** (closed 27 Nov 2026): code goes from laptop to a live URL automatically | Repo, scaffold, brand tokens, real logo, CI, Cloudflare deploys and previews, production and preview databases, health check, security headers |
 | [S1](sprint-01.md) | **Foundations** (closed 27 Nov 2026) | Carry-overs from S0 (CSP nonce, brand green, automatic migrations), EN/FR i18n + language toggle, site shell (header/footer), design-system reference page, base schema (Person, TeamMember, AuditLog), team Google sign-in with allow-list, Sentry |
-| S2 | **Common Ground: apply** | Gathering setup (admin), application form (no-JS capable) with cap/waitlist/consent, secret links, applicant status page |
-| S3 | **Common Ground: confirm** | Message templates, WhatsApp send queue, confirmation at T−2 days (cron), waitlist promotion, bulk send |
+| [S2](sprint-02.md) | **Common Ground: apply** (closed 27 Nov 2026) | Gathering setup (admin), application form (no-JS capable) with cap/waitlist/consent, secret links, applicant status page |
+| S3 | **Common Ground: confirm** | Message templates, WhatsApp send queue, confirmation at T−2 days (cron), waitlist promotion, bulk send, sending private links from the team area (one or many) |
 | S4 | **Common Ground: venue** | Offline-tolerant check-in, name tags, Sheets nightly export, backups, break-glass export |
 | S5 | **Common Ground: event mode** | Arrival/before-after cards, live polls, moderator view, exit survey, engagement tally |
 | S6 | **Common Ground: after** | 48 h removal requests + publishing gate, per-gathering stats. **Common Ground ready → buy domain (ADR 0011) → open applications** |

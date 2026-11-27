@@ -2,10 +2,11 @@ import { env } from "cloudflare:workers";
 import { data } from "react-router";
 import { findByToken } from "~/common-ground/applicant.server";
 import { localeOf } from "~/common-ground/public.server";
+import { selfSendUrl } from "~/common-ground/self-send";
 import { formatBamendaDateTime } from "~/common-ground/time";
 import { GatheringFacts } from "~/components/common-ground/gathering-facts";
 import { Button } from "~/components/ui/button";
-import { useT } from "~/i18n";
+import { getTranslator, useT } from "~/i18n";
 import { CONTACT } from "~/lib/contact";
 import { pageMeta } from "~/lib/meta";
 import type { Route } from "./+types/applicant";
@@ -17,17 +18,21 @@ import type { Route } from "./+types/applicant";
 export const meta = ({ location }: Route.MetaArgs) =>
   pageMeta(location.pathname, "status.metaTitle", undefined, { noindex: true });
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ params, request }: Route.LoaderArgs) {
   const locale = localeOf(params.lang);
   const view = await findByToken(env.DB, params.token);
   if (!view) return data({ found: false as const }, { status: 404 });
   const g = view.gathering;
+  const { origin, pathname } = new URL(request.url);
+  const t = getTranslator(locale);
+  const message = t("status.selfMessage", { number: g.number, link: `${origin}${pathname}` });
   return {
     found: true as const,
     name: view.name,
     status: view.status,
     position: view.position,
     filmingConsent: view.filmingConsent,
+    selfSendUrl: view.phoneE164 ? selfSendUrl(view.phoneE164, message) : null,
     gathering: {
       number: g.number,
       title: locale === "fr" ? g.titleFr : g.titleEn,
@@ -90,6 +95,13 @@ export default function Applicant({ loaderData }: Route.ComponentProps) {
           {t("status.saveTitle")}
         </h2>
         <p className="mt-1 text-sm text-ink-muted">{t("status.saveBody")}</p>
+        {loaderData.selfSendUrl && (
+          <Button asChild className="mt-4 w-full sm:w-auto">
+            <a href={loaderData.selfSendUrl} rel="noopener noreferrer">
+              {t("status.selfSend")}
+            </a>
+          </Button>
+        )}
       </section>
 
       <section

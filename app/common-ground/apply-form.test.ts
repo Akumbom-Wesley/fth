@@ -79,3 +79,12 @@ describe("application form", () => {
     expect(parseApplyForm(form({ website: "http://spam.example" })).kind).toBe("trap");
   });
 });
+
+describe("send this link to myself", () => {
+  it("opens WhatsApp on their own number with the link typed in", async () => {
+    const { selfSendUrl } = await import("./self-send");
+    expect(selfSendUrl("+237677123456", "My link: https://x/a/abc?y=1&z")).toBe(
+      "https://wa.me/237677123456?text=My%20link%3A%20https%3A%2F%2Fx%2Fa%2Fabc%3Fy%3D1%26z",
+    );
+  });
+});

@@ -125,7 +125,9 @@ export const en = {
   "status.cancelledBody": "If this is a mistake, message the team on WhatsApp.",
   "status.saveTitle": "Keep this link",
   "status.saveBody":
-    "This page is your private link. Bookmark it, or send it to yourself on WhatsApp, so you can check your status later. Please don't share it.",
+    "This page is your private link. Bookmark it, or send it to yourself on WhatsApp with the button below, so you can check your status later. Please don't share it.",
+  "status.selfSend": "Send this link to myself on WhatsApp",
+  "status.selfMessage": "My private link for FTH Common Ground #{number}: {link}",
   "status.details": "The gathering",
   "status.filming": "Filming",
   "status.filmingYes": "Happy to sit in the inner circle, on camera",
