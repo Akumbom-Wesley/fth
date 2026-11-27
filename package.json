@@ -23,11 +23,13 @@
     "db:migrate:remote": "wrangler d1 migrations apply fth-db --remote",
     "db:migrate:preview": "wrangler d1 migrations apply fth-db-preview --remote -c wrangler.preview-db.jsonc",
     "db:migrate:all": "pnpm db:migrate:preview && pnpm db:migrate:remote",
-    "deploy:production": "pnpm db:migrate:remote && wrangler deploy",
-    "deploy:preview": "pnpm db:migrate:preview && wrangler versions upload",
+    "deploy:production": "node scripts/deploy.mjs",
+    "deploy:preview": "node scripts/deploy.mjs",
     "team:list": "node scripts/team.mjs list",
     "team:add": "node scripts/team.mjs add",
-    "team:remove": "node scripts/team.mjs remove"
+    "team:remove": "node scripts/team.mjs remove",
+    "deploy:ci": "node scripts/deploy.mjs",
+    "deploy:plan": "node scripts/deploy.mjs --dry-run"
   },
   "dependencies": {
     "@fontsource/poppins": "^5.2.6",
