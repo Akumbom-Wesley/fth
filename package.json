@@ -21,7 +21,8 @@
     "postinstall": "wrangler types",
     "db:migrate:local": "wrangler d1 migrations apply fth-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply fth-db --remote",
-    "db:migrations:list": "wrangler d1 migrations list fth-db --remote"
+    "db:migrate:preview": "wrangler d1 migrations apply fth-db-preview --remote -c wrangler.preview-db.jsonc",
+    "db:migrate:all": "pnpm db:migrate:preview && pnpm db:migrate:remote"
   },
   "dependencies": {
     "@fontsource/poppins": "^5.2.6",

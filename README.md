@@ -30,6 +30,8 @@ Cloudflare Workers Builds deploys automatically:
 - push to `main` → production
 - push to any other branch → its own preview URL
 
+**Databases:** production uses `fth-db`; every branch preview uses `fth-db-preview`, so previews never see real data. Migrations live in `migrations/`. Apply them to both databases **before merging**: `pnpm db:migrate:all`.
+
 No secrets live in this repo. Runtime secrets go in Cloudflare (`wrangler secret put NAME`). Local ones go in `.dev.vars` (git-ignored).
 
 ## Project layout
