@@ -1,8 +1,12 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { env } from "cloudflare:workers";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Star } from "lucide-react";
 import { data, Link, redirect } from "react-router";
 import { localeOf } from "~/common-ground/public.server";
+import { ipHash } from "~/common-ground/spam.server";
 import { FollowLinks } from "~/components/podcast/follow-links";
+import { ListenerReviewForm, ReviewCard, Stars } from "~/components/podcast/reviews";
 import { VideoPlayer } from "~/components/podcast/video-player";
+import { SectionHeading } from "~/components/site/blocks";
 import { getDb } from "~/db";
 import { localizePath, useLocale, useT } from "~/i18n";
 import { pageMeta, siteOrigin } from "~/lib/meta";
@@ -10,6 +14,8 @@ import { revealDelay } from "~/lib/use-reveal";
 import { neighbours, publishedEpisodeByNumber } from "~/podcast/episodes.server";
 import { guestPublicBits } from "~/podcast/guests.server";
 import { toPublicEpisode } from "~/podcast/public.server";
+import { averageRating, parseReviewForm } from "~/podcast/reviews";
+import { episodeReviews, saveListenerReview, tooManyReviewsFrom } from "~/podcast/reviews.server";
 import { episodeLabel, numberFromSlug } from "~/podcast/slug";
 import { watchUrl } from "~/podcast/youtube";
 import type { Route } from "./+types/episode";
@@ -39,11 +45,44 @@ export async function loader({ params }: Route.LoaderArgs) {
   const { prev, next } = await neighbours(db, number);
   const nav = (n: typeof prev) =>
     n ? { slug: n.slug, title: n.title, label: episodeLabel(n.number) } : null;
-  const guest = row.guestId ? await guestPublicBits(db, row.guestId) : null;
-  return { episode: toPublicEpisode(row, locale), guest, prev: nav(prev), next: nav(next) };
+  const [guest, reviews] = await Promise.all([
+    row.guestId ? guestPublicBits(db, row.guestId) : null,
+    episodeReviews(db, row.id),
+  ]);
+  return {
+    episode: toPublicEpisode(row, locale),
+    guest,
+    prev: nav(prev),
+    next: nav(next),
+    reviews,
+    average: averageRating(reviews.map((r) => r.rating)),
+  };
 }
 
-export default function Episode({ loaderData }: Route.ComponentProps) {
+/** A listener's review. Saved as pending; the team approves it first. */
+export async function action({ params, request }: Route.ActionArgs) {
+  const locale = localeOf(params.lang);
+  const number = numberFromSlug(params.slug);
+  const db = getDb();
+  const row = number === null ? null : await publishedEpisodeByNumber(db, number);
+  if (!row) throw data(null, { status: 404 });
+  const parsed = parseReviewForm(await request.formData(), "listener");
+  if (parsed.kind === "trap") return { sent: true as const };
+  if (parsed.kind === "invalid") {
+    return data({ errors: parsed.errors, values: parsed.values }, { status: 400 });
+  }
+  const hash = await ipHash(env.DB, request.headers.get("CF-Connecting-IP"));
+  if (await tooManyReviewsFrom(db, hash)) {
+    return data(
+      { errors: { body: "reviews.errTooMany" as const }, values: {} as Record<string, string> },
+      { status: 429 },
+    );
+  }
+  await saveListenerReview(db, row.id, parsed.data, locale, hash);
+  return { sent: true as const };
+}
+
+export default function Episode({ loaderData, actionData }: Route.ComponentProps) {
   const t = useT();
   const locale = useLocale();
   const { episode: e, guest, prev, next } = loaderData;
@@ -138,6 +177,53 @@ export default function Episode({ loaderData }: Route.ComponentProps) {
           )}
         </aside>
       </div>
+
+      <section
+        id="reviews"
+        aria-labelledby="reviews-title"
+        className="mx-auto w-full max-w-5xl border-t border-line px-5 py-12 sm:px-8 sm:py-14"
+      >
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <SectionHeading
+            id="reviews-title"
+            label={t("reviews.label")}
+            title={t("reviews.title")}
+          />
+          <p className="reveal flex items-center gap-2 text-sm text-ink-muted">
+            {loaderData.average !== null ? (
+              <>
+                <Stars rating={loaderData.average} />
+                {t("reviews.average", {
+                  rating: loaderData.average,
+                  count: loaderData.reviews.length,
+                })}
+              </>
+            ) : (
+              t("reviews.none")
+            )}
+          </p>
+        </div>
+        {loaderData.reviews.length > 0 && (
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+            {loaderData.reviews.map((r, i) => (
+              <li key={r.id} className="reveal" style={revealDelay((i % 2) * 80)}>
+                <ReviewCard r={r} />
+              </li>
+            ))}
+          </ul>
+        )}
+        <details className="reveal group mt-8" open={Boolean(actionData)}>
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-sm px-5 font-semibold ring-1 ring-line ring-inset transition-colors hover:ring-ink group-open:mb-4 [&::-webkit-details-marker]:hidden">
+            <Star className="size-4" aria-hidden="true" />
+            {t("reviews.leave")}
+          </summary>
+          <ListenerReviewForm
+            errors={(actionData && "errors" in actionData && actionData.errors) || {}}
+            values={(actionData && "values" in actionData && actionData.values) || undefined}
+            sent={Boolean(actionData && "sent" in actionData && actionData.sent)}
+          />
+        </details>
+      </section>
 
       {(prev || next) && (
         <nav

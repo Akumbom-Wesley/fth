@@ -117,6 +117,18 @@ export function GuestPipeline({ p, errors }: { p: PipelineData; errors: Record<s
           >
             Send the request
           </Button>
+          {(p.status === "recorded" || p.status === "released") && (
+            <Button
+              type="submit"
+              name="intent"
+              value="review"
+              size="sm"
+              variant="outline"
+              disabled={busy || !p.phone || p.waiting}
+            >
+              Ask for a review
+            </Button>
+          )}
           {p.waiting && (
             <Button asChild size="sm" variant="outline">
               <Link to="/admin/queue">Open the send queue</Link>

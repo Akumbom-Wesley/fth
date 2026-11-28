@@ -34,9 +34,14 @@ export async function loader({ request }: Route.LoaderArgs) {
   let linkMissing = false;
   let vars: Record<string, string> = {};
   if (m.body.includes("{link}")) {
-    const code = m.applicationId ? await currentLinkCode(db, m.applicationId, linkKey()) : null;
-    if (code) {
-      vars = { link: privateLinkUrl(new URL(request.url).origin, m.language, code) };
+    const scope = m.applicationId
+      ? ({ type: "application", id: m.applicationId } as const)
+      : m.guestId
+        ? ({ type: "guest", id: m.guestId } as const)
+        : null;
+    const code = scope ? await currentLinkCode(db, scope, linkKey()) : null;
+    if (code && scope) {
+      vars = { link: privateLinkUrl(new URL(request.url).origin, m.language, code, scope.type) };
     } else {
       linkMissing = true;
     }

@@ -336,6 +336,39 @@ export const youtubeVideos = sqliteTable("youtube_videos", {
 
 export type Episode = typeof episodes.$inferSelect;
 export type Guest = typeof guests.$inferSelect;
+export const reviews = sqliteTable(
+  "reviews",
+  {
+    id: text("id").primaryKey(),
+    source: text("source", { enum: ["guest", "listener"] }).notNull(),
+    episodeId: text("episode_id").references(() => episodes.id, { onDelete: "set null" }),
+    guestId: text("guest_id").references(() => guests.id, { onDelete: "cascade" }),
+    displayName: text("display_name").notNull(),
+    rating: integer("rating").notNull(),
+    body: text("body").notNull().default(""),
+    privateNote: text("private_note").notNull().default(""),
+    showPhoto: integer("show_photo", { mode: "boolean" }).notNull().default(false),
+    language: text("language", { enum: ["en", "fr"] })
+      .notNull()
+      .default("en"),
+    status: text("status", { enum: ["pending", "approved", "hidden"] })
+      .notNull()
+      .default("pending"),
+    featured: integer("featured", { mode: "boolean" }).notNull().default(false),
+    ipHash: text("ip_hash"),
+    decidedBy: text("decided_by").references(() => teamMembers.id),
+    decidedAt: text("decided_at"),
+    createdAt: text("created_at").notNull().default(now),
+    updatedAt: text("updated_at").notNull().default(now),
+  },
+  (t) => [
+    index("reviews_status_idx").on(t.status, t.createdAt),
+    index("reviews_episode_idx").on(t.episodeId, t.status),
+    index("reviews_ip_idx").on(t.ipHash, t.createdAt),
+    uniqueIndex("reviews_guest_episode_idx").on(t.guestId, t.episodeId),
+  ],
+);
+
 export type MessageTemplate = typeof messageTemplates.$inferSelect;
 export type OutboundMessage = typeof outboundMessages.$inferSelect;
 export type TeamMember = typeof teamMembers.$inferSelect;

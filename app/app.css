@@ -278,6 +278,23 @@
   );
 }
 
+/*
+ * Star picker (reviews): stars are laid out 1 to 5 but written 5 to 1 in the
+ * page, so "this star and every one after it" fills up to the chosen one.
+ */
+.star-picker label:has(input:focus-visible) svg {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: different states (focus, hover, chosen); order doesn't matter */
+.star-picker label:hover svg,
+.star-picker label:hover ~ label svg,
+.star-picker label:has(input:checked) svg,
+.star-picker label:has(input:checked) ~ label svg {
+  fill: var(--color-amber-400);
+  color: var(--color-amber-400);
+}
+
 /* Anyone who asks their phone for less motion gets none. */
 @media (prefers-reduced-motion: reduce) {
   .animate-rise,

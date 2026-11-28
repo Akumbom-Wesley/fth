@@ -1,4 +1,5 @@
 import { data, Form, redirect, useNavigation } from "react-router";
+import { linkKey } from "~/auth/link-key.server";
 import { teamMemberContext } from "~/auth/session.server";
 import { normalizePhone } from "~/common-ground/phone.server";
 import { GuestPipeline, type PipelineData } from "~/components/admin/guest-pipeline";
@@ -19,6 +20,7 @@ import {
   setStage,
   updateContact,
 } from "~/podcast/pipeline.server";
+import { ensureGuestLink } from "~/podcast/reviews.server";
 import type { Route } from "./+types/edit";
 
 export const meta = () => [{ title: "Edit guest | Team" }];
@@ -46,6 +48,7 @@ const when = (iso: string) =>
 function describeEvent(event: string) {
   if (event === "created") return "Added to the pipeline";
   if (event === "request_queued") return "Request queued";
+  if (event === "review_requested") return "Review requested";
   if (event.startsWith("status:")) {
     const s = event.slice(7);
     return `Moved to ${isStage(s) ? STAGE_NAME[s] : s}`;
@@ -148,6 +151,21 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     if (isStage(stage)) await setStage(db, found.guest.id, stage, member.id);
     await audit("guest.pipeline_updated");
     return { notice: "Pipeline details saved." };
+  }
+  if (intent === "review") {
+    await ensureGuestLink(db, found.guest.id, linkKey());
+    const result = await queueGuestRequests(db, {
+      guestIds: [found.guest.id],
+      templateKey: "guest_review_request",
+      createdBy: member.id,
+      batchLabel: `Review request, ${found.guest.name}`,
+      keepStage: true,
+    });
+    if (result.queued === 0) {
+      return { notice: "Not queued: add their WhatsApp number, or a message is already waiting." };
+    }
+    await audit("guest.review_requested");
+    throw redirect("/admin/queue");
   }
   if (intent === "request") {
     const pipe = await guestPipeline(db, found.guest.id);

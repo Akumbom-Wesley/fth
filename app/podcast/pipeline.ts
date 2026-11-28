@@ -24,16 +24,23 @@ export const STAGE_NAME: Record<Stage, string> = {
   released: "Released",
 };
 
-/** Board columns. Declined and no reply share one column. */
+/**
+ * Board columns: only the essentials (Akumbom, 28 Nov 2026). The detailed
+ * stage still exists and shows on the card. Dropping a card in a column
+ * gives it that column's first stage.
+ */
 export const COLUMNS: { title: string; stages: Stage[] }[] = [
-  { title: "Prospects", stages: ["prospect"] },
-  { title: "Request sent", stages: ["request_sent"] },
-  { title: "Accepted", stages: ["accepted"] },
-  { title: "Scheduled", stages: ["scheduled"] },
-  { title: "Recorded", stages: ["recorded"] },
-  { title: "Released", stages: ["released"] },
-  { title: "Declined or no reply", stages: ["declined", "no_reply"] },
+  { title: "To ask", stages: ["prospect"] },
+  { title: "Asked", stages: ["request_sent", "no_reply"] },
+  { title: "Booked", stages: ["accepted", "scheduled"] },
+  { title: "Done", stages: ["recorded", "released"] },
 ];
+
+/** Off the board unless asked for. */
+export const DECLINED_COLUMN: { title: string; stages: Stage[] } = {
+  title: "Declined",
+  stages: ["declined"],
+};
 
 /** A request is open while we wait for an answer or a recording. */
 export const OPEN_STAGES: Stage[] = ["request_sent", "accepted", "scheduled"];

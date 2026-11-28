@@ -10,8 +10,11 @@ import {
   Menu,
   MessageSquareText,
   Palette,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   Send,
+  Star,
   UsersRound,
   Video,
   X,
@@ -23,6 +26,7 @@ import { Logo } from "~/components/brand/logo";
 import { getDb } from "~/db";
 import { cn } from "~/lib/utils";
 import { queueCounts } from "~/messages/queue.server";
+import { reviewCounts } from "~/podcast/reviews.server";
 import type { Route } from "./+types/layout";
 
 /**
@@ -43,10 +47,14 @@ export const meta: Route.MetaFunction = () => [
 
 export async function loader({ context }: Route.LoaderArgs) {
   const member = context.get(teamMemberContext);
-  const { waiting } = await queueCounts(getDb());
+  const [{ waiting }, { pending: reviewsPending }] = await Promise.all([
+    queueCounts(getDb()),
+    reviewCounts(getDb()),
+  ]);
   return {
     member: member ? { name: member.name, email: member.email } : null,
     waiting,
+    reviewsPending,
   };
 }
 
@@ -65,6 +73,7 @@ const MENU: { title?: string; items: Item[] }[] = [
     items: [
       { to: "/admin/episodes", label: "Episodes", icon: Video },
       { to: "/admin/guests", label: "Guests", icon: UsersRound },
+      { to: "/admin/reviews", label: "Reviews", icon: Star },
     ],
   },
   {
@@ -123,10 +132,12 @@ function BackButton() {
 
 function SideMenu({
   waiting,
+  reviewsPending = 0,
   member,
   onNavigate,
 }: {
   waiting: number;
+  reviewsPending?: number;
   member: { name: string; email: string } | null;
   onNavigate?: () => void;
 }) {
@@ -164,6 +175,11 @@ function SideMenu({
                   >
                     <item.icon className="size-4 shrink-0" />
                     <span className="flex-1">{item.label}</span>
+                    {item.to === "/admin/reviews" && reviewsPending > 0 && (
+                      <span className="rounded-full bg-amber-500 px-2 text-xs font-semibold text-white">
+                        {reviewsPending}
+                      </span>
+                    )}
                     {item.to === "/admin/queue" && waiting > 0 && (
                       <span className="rounded-full bg-brand px-2 text-xs font-semibold text-white">
                         {waiting}
@@ -297,10 +313,29 @@ function crumbsFor(pathname: string) {
 }
 
 export default function AdminLayout({ loaderData }: Route.ComponentProps) {
-  const { member, waiting } = loaderData;
+  const { member, waiting, reviewsPending } = loaderData;
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   const crumbs = crumbsFor(pathname);
+
+  // Desktop: the side menu can be folded away. Remembered on this device.
+  const [pinned, setPinned] = useState(true);
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem("fth-team-menu") === "closed") setPinned(false);
+    } catch {
+      // Storage blocked: keep the menu open.
+    }
+  }, []);
+  const toggleMenu = () =>
+    setPinned((was) => {
+      try {
+        window.localStorage.setItem("fth-team-menu", was ? "closed" : "open");
+      } catch {
+        // Storage blocked: the choice lasts until the page is reloaded.
+      }
+      return !was;
+    });
 
   // Close the drawer after moving to another page.
   // biome-ignore lint/correctness/useExhaustiveDependencies: run on every page change
@@ -309,12 +344,41 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
   return (
     <div className="min-h-dvh bg-surface-alt">
       {/* Desktop: the menu is always there */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-surface lg:block">
-        <SideMenu waiting={waiting} member={member} />
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-surface",
+          pinned && "lg:block",
+        )}
+      >
+        <SideMenu waiting={waiting} reviewsPending={reviewsPending} member={member} />
       </aside>
 
       {/* The permanent top bar: where you are, what's waiting, the website, you */}
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur sm:px-6 lg:ml-64 lg:px-8">
+      <header
+        className={cn(
+          "sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur sm:px-6 lg:px-8",
+          pinned && "lg:ml-64",
+        )}
+      >
+        <button
+          type="button"
+          onClick={toggleMenu}
+          aria-label={pinned ? "Close the menu" : "Open the menu"}
+          aria-expanded={pinned}
+          title={pinned ? "Close the menu" : "Open the menu"}
+          className="hidden size-9 shrink-0 items-center justify-center rounded-md text-ink-muted hover:bg-surface-alt hover:text-ink lg:flex"
+        >
+          {pinned ? (
+            <PanelLeftClose className="size-5" aria-hidden="true" />
+          ) : (
+            <PanelLeftOpen className="size-5" aria-hidden="true" />
+          )}
+        </button>
+        {!pinned && (
+          <span className="hidden lg:block">
+            <Logo height={22} />
+          </span>
+        )}
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -387,12 +451,17 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
             >
               <X className="size-5" aria-hidden="true" />
             </button>
-            <SideMenu waiting={waiting} member={member} onNavigate={() => setOpen(false)} />
+            <SideMenu
+              waiting={waiting}
+              reviewsPending={reviewsPending}
+              member={member}
+              onNavigate={() => setOpen(false)}
+            />
           </aside>
         </div>
       )}
 
-      <main id="main" className="lg:pl-64">
+      <main id="main" className={cn(pinned && "lg:pl-64")}>
         <div className="mx-auto w-full max-w-[100rem] px-5 py-6 sm:px-8 sm:py-8">
           <BackButton />
           <Outlet />

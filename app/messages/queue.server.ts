@@ -145,6 +145,7 @@ export async function nextMessage(db: Db) {
       body: schema.outboundMessages.body,
       language: schema.outboundMessages.language,
       applicationId: schema.outboundMessages.applicationId,
+      guestId: schema.outboundMessages.guestId,
       templateLabel: schema.messageTemplates.label,
       batchLabel: schema.messageBatches.label,
       name: schema.people.name,
@@ -228,7 +229,7 @@ export async function markDone(
  */
 export async function currentLinkCode(
   db: Db,
-  applicationId: string,
+  scope: { type: "application" | "guest"; id: string },
   key: string | undefined,
   now = new Date(),
 ): Promise<string | null> {
@@ -240,8 +241,8 @@ export async function currentLinkCode(
     .from(schema.accessLinks)
     .where(
       and(
-        eq(schema.accessLinks.scopeType, "application"),
-        eq(schema.accessLinks.scopeId, applicationId),
+        eq(schema.accessLinks.scopeType, scope.type),
+        eq(schema.accessLinks.scopeId, scope.id),
         isNull(schema.accessLinks.revokedAt),
       ),
     )
@@ -253,6 +254,11 @@ export async function currentLinkCode(
   return unseal(link.sealed, key);
 }
 
-export function privateLinkUrl(origin: string, language: "en" | "fr", code: string) {
-  return `${origin}${language === "fr" ? "/fr" : ""}/a/${code}`;
+export function privateLinkUrl(
+  origin: string,
+  language: "en" | "fr",
+  code: string,
+  kind: "application" | "guest" = "application",
+) {
+  return `${origin}${language === "fr" ? "/fr" : ""}/${kind === "guest" ? "r" : "a"}/${code}`;
 }

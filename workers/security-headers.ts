@@ -38,8 +38,8 @@ export const STATIC_SECURITY_HEADERS: Record<string, string> = {
  * are never cached or indexed. Private links also send no referrer, so the
  * code can't leak to another site.
  */
-const PRIVATE_PREFIXES = ["/admin", "/auth", "/a", "/fr/a"];
-const NO_REFERRER_PREFIXES = ["/a", "/fr/a"];
+const PRIVATE_PREFIXES = ["/admin", "/auth", "/a", "/fr/a", "/r", "/fr/r"];
+const NO_REFERRER_PREFIXES = ["/a", "/fr/a", "/r", "/fr/r"];
 
 const underAny = (pathname: string, prefixes: string[]) =>
   prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));
