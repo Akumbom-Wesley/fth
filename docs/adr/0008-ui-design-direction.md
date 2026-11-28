@@ -25,7 +25,7 @@ Other constraints:
 4. **Flat and precise.** Hairline borders instead of shadows, small consistent radii, aligned to a strict spacing grid.
 5. **Light-first.** White and very light grey surfaces read best outdoors and in sunlight, and match the brand. A dark "stage" band (green-black) is allowed for hero or episode moments, echoing the studio. Dark mode is supported through tokens but isn't the main design target.
 6. **Mobile is the real design.** Design at 360 px wide first and scale up. A single column on phones, the primary action within thumb reach, and nothing that needs hover.
-7. **Fast is part of the look.** Real text instead of text in images, few fonts, small images (ARCHITECTURE §12 budget). Motion is CSS only, never a JavaScript animation library.
+7. **Study the references, not low data.** (Changed 28 Nov 2026, Akumbom: "forget about designing for low connectivity or offline... i gave you websites to study and mimic.") Public pages follow acquired.fm (light site, full-height dark hero with an artwork wall, Play in the page, large episode cards) and SoundCloud (artwork supplies the colour, flat, square 4 px corners, very light huge headlines). Full-resolution images and rich motion are fine. Real text instead of text in images. Motion is CSS only, never a JavaScript animation library.
 
 ### Starting tokens (to refine in a design pass)
 | Token | Value | Use |
