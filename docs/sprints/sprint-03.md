@@ -32,7 +32,10 @@
 ## Decisions (27 Nov 2026)
 - **Private links are also kept encrypted** so the team can resend the same link (ADR 0016). `LINK_KEY` is a Cloudflare secret.
 - **No answer to "please confirm"** by the day before at 18:00: each gathering has a setting, release automatically or hold for the team to decide. Default: hold.
-- **Waitlist offers last 12 hours.**
+- **Waitlist offers last 12 hours**, or until the gathering starts if that is sooner.
+- **One fixed test address** (28 Nov 2026): every branch preview is also published at https://test-fth.bamenda.workers.dev, which is registered with Google sign-in once. Only the latest branch is there at a time.
+- **How the states are stored** (28 Nov 2026): the application status stays seated, waitlisted or cancelled, so the seat allocation from Sprint 2 keeps working. Confirmation, offers and the reason someone left are extra columns (migration 0005). A place on offer counts as taken, so a new applicant can't take it.
+- **Production runs the hourly check on its own.** Previews don't run scheduled jobs, so the gathering page has "Run the hourly check now" for testing.
 
 ## Carried in from Sprint 2
 - Approve the draft ground rules, filming consent and privacy notice before applications open.

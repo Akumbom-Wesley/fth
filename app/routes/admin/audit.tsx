@@ -26,6 +26,12 @@ const LABELS: Record<string, string> = {
   "application.submitted": "Application received",
   "messages.queued": "Messages queued",
   "template.updated": "Message edited",
+  "application.viewed": "Viewed an application",
+  "application.cancelled": "Cancelled an application",
+  "application.confirmed": "Marked confirmed",
+  "application.offered": "Offered a place",
+  "gathering.confirmations_started": "Asked everyone to confirm",
+  "gathering.hourly_check": "Hourly check",
 };
 
 /** Who did it, in words. */

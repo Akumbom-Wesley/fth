@@ -101,6 +101,33 @@ export function GatheringForm({
         </div>
       </Section>
 
+      <Section title="Confirming places">
+        <p className="-mt-2 text-sm text-ink-muted">
+          Two days before, everyone with a place is asked to confirm. The deadline is the day before
+          at 18:00.
+        </p>
+        <Field
+          id="noAnswerPolicy"
+          label="If someone doesn't answer by the deadline"
+          error={errors.noAnswerPolicy}
+        >
+          {(a) => (
+            <select
+              {...a}
+              name="noAnswerPolicy"
+              defaultValue={v("noAnswerPolicy") || "hold"}
+              className="h-11 w-full rounded-md border border-input bg-surface px-3 text-base"
+            >
+              <option value="hold">Hold their place. The team decides.</option>
+              <option value="release">Give their place to the waitlist automatically.</option>
+            </select>
+          )}
+        </Field>
+        {text("whatsappGroupUrl", "WhatsApp group link", {
+          help: "Sent to people once they confirm. For example https://chat.whatsapp.com/...",
+        })}
+      </Section>
+
       <Section title="Status">
         <Field
           id="status"

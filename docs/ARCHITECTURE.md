@@ -124,7 +124,8 @@ Entity names are conceptual and storage-agnostic. `*` marks personal data.
 - The applicant taps **Confirm** or **Can't come** on their secret-link page.
 - Can't come → `released`, and the next waitlisted applicant is promoted to `offered` with a response deadline (proposed: 12 h). They confirm or decline the same way.
 - No response by the confirmation deadline (proposed: event − 1 day at 18:00) → the team chooses per gathering between "auto-release" and "hold". Promotion of the next person waitlisted continues until the gathering is full or the waitlist runs out.
-- State machine:
+- **Built in Sprint 3** (see docs/sprints/sprint-03.md): offers last 12 hours, the no-answer rule is a per-gathering setting (default hold), and the hourly check is a Cloudflare scheduled job. Status stays seated / waitlisted / cancelled, with confirmation, offer and reason as extra columns.
+- State machine (concept):
 
 ```
 applied → seated → awaiting_confirmation → confirmed → checked_in

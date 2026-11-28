@@ -123,6 +123,39 @@ export const en = {
     "If someone can't come, we offer their place to the next person on the waitlist and message them on WhatsApp.",
   "status.cancelled": "This application was cancelled.",
   "status.cancelledBody": "If this is a mistake, message the team on WhatsApp.",
+  "status.asked": "Please confirm you're coming.",
+  "status.askedBody":
+    "Tell us now, so that if you can't come, someone on the waitlist can have your place.",
+  "status.coming": "I'm coming",
+  "status.cantCome": "I can't come",
+  "status.confirmed": "You're confirmed. See you there!",
+  "status.confirmedBody": "Thanks for letting us know.",
+  "status.groupLink": "Join the gathering's WhatsApp group",
+  "status.offer": "A place has opened for you!",
+  "status.offerBody":
+    "Accept it by {time}. After that, it goes to the next person on the waitlist.",
+  "status.accept": "Accept the place",
+  "status.decline": "No thanks",
+  "status.giveUp": "I can no longer come",
+  "status.leaveWaitlist": "Leave the waitlist",
+  "status.sureTitle": "Are you sure?",
+  "status.sureGiveUp":
+    "Your place will go to someone on the waitlist, and you won't be able to get it back.",
+  "status.sureDecline": "The place will be offered to the next person on the waitlist.",
+  "status.sureLeave": "You'll be taken off the waitlist for this gathering.",
+  "status.yesSure": "Yes, I'm sure",
+  "status.goBack": "Go back",
+  "status.failed":
+    "That didn't go through, maybe because something changed. Here is your latest status.",
+  "status.endedCantCome": "You've told us you can't come.",
+  "status.endedDeclined": "You said no to the place.",
+  "status.endedThanks": "Thanks for letting us know. We hope to see you at a future gathering.",
+  "status.endedExpired": "The offer has ended.",
+  "status.endedExpiredBody":
+    "We didn't hear back in time, so the place went to the next person. We hope to see you at a future gathering.",
+  "status.endedNoAnswer": "Your place has been released.",
+  "status.endedNoAnswerBody":
+    "We didn't hear back by the deadline, so your place went to someone on the waitlist. If this is a mistake, message the team on WhatsApp.",
   "status.saveTitle": "Keep this link",
   "status.saveBody":
     "This page is your private link. Bookmark it, or send it to yourself on WhatsApp with the button below, so you can check your status later. Please don't share it.",

@@ -52,7 +52,8 @@ export async function queueForApplications(
     gatheringId: string;
     applicationIds: string[];
     templateKey: string;
-    createdBy: string;
+    /** Null when the system queued it (for example the hourly check). */
+    createdBy: string | null;
     batchLabel: string;
   },
 ): Promise<{ queued: number; alreadyQueued: number; batchId: string | null }> {
@@ -113,6 +114,9 @@ export async function queueForApplications(
         number: g.number,
         date: formatBamendaDateTime(g.startsAt, a.language),
         venue: g.venue,
+        group:
+          g.whatsappGroupUrl ||
+          (a.language === "fr" ? "nous vous l'enverrons bientôt" : "we'll send it soon"),
       }),
       batchId,
       createdBy: opts.createdBy,

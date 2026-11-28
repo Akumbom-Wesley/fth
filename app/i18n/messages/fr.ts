@@ -129,6 +129,40 @@ export const fr: Messages = {
     "Si quelqu'un ne peut pas venir, nous proposons sa place à la personne suivante sur la liste d'attente et lui écrivons sur WhatsApp.",
   "status.cancelled": "Cette inscription a été annulée.",
   "status.cancelledBody": "S'il s'agit d'une erreur, écrivez à l'équipe sur WhatsApp.",
+  "status.asked": "Merci de confirmer votre venue.",
+  "status.askedBody":
+    "Dites-le-nous maintenant, pour que, si vous ne pouvez pas venir, quelqu'un sur la liste d'attente puisse avoir votre place.",
+  "status.coming": "Je viens",
+  "status.cantCome": "Je ne peux pas venir",
+  "status.confirmed": "Votre place est confirmée. À bientôt !",
+  "status.confirmedBody": "Merci de nous avoir prévenus.",
+  "status.groupLink": "Rejoindre le groupe WhatsApp de la rencontre",
+  "status.offer": "Une place s'est libérée pour vous !",
+  "status.offerBody":
+    "Acceptez-la avant le {time}. Ensuite, elle ira à la personne suivante sur la liste d'attente.",
+  "status.accept": "Accepter la place",
+  "status.decline": "Non merci",
+  "status.giveUp": "Je ne peux plus venir",
+  "status.leaveWaitlist": "Quitter la liste d'attente",
+  "status.sureTitle": "En êtes-vous sûr ?",
+  "status.sureGiveUp":
+    "Votre place ira à quelqu'un sur la liste d'attente, et vous ne pourrez pas la récupérer.",
+  "status.sureDecline": "La place sera proposée à la personne suivante sur la liste d'attente.",
+  "status.sureLeave": "Vous serez retiré de la liste d'attente pour cette rencontre.",
+  "status.yesSure": "Oui, j'en suis sûr",
+  "status.goBack": "Retour",
+  "status.failed":
+    "Cela n'a pas fonctionné, peut-être parce que quelque chose a changé. Voici votre statut actuel.",
+  "status.endedCantCome": "Vous nous avez dit que vous ne pouvez pas venir.",
+  "status.endedDeclined": "Vous avez refusé la place.",
+  "status.endedThanks":
+    "Merci de nous avoir prévenus. Nous espérons vous voir à une prochaine rencontre.",
+  "status.endedExpired": "L'offre est terminée.",
+  "status.endedExpiredBody":
+    "Nous n'avons pas eu de réponse à temps, donc la place est allée à la personne suivante. Nous espérons vous voir à une prochaine rencontre.",
+  "status.endedNoAnswer": "Votre place a été libérée.",
+  "status.endedNoAnswerBody":
+    "Nous n'avons pas eu de réponse avant la date limite, donc votre place est allée à quelqu'un sur la liste d'attente. S'il s'agit d'une erreur, écrivez à l'équipe sur WhatsApp.",
   "status.saveTitle": "Gardez ce lien",
   "status.saveBody":
     "Cette page est votre lien privé. Ajoutez-la à vos favoris, ou envoyez-la-vous sur WhatsApp avec le bouton ci-dessous, pour voir votre statut plus tard. Merci de ne pas la partager.",

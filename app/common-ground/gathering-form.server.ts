@@ -41,6 +41,14 @@ export const gatheringSchema = z
     applicationsOpenAt: bamendaTime("Applications open"),
     applicationsCloseAt: bamendaTime("Applications close"),
     status: z.enum(["draft", "published", "cancelled"], { message: "Choose a status." }),
+    noAnswerPolicy: z.preprocess(
+      (v) => (v === "" ? "hold" : v),
+      z.enum(["hold", "release"], { message: "Choose what happens." }),
+    ),
+    whatsappGroupUrl: text(300, "WhatsApp group link").refine(
+      (v) => v === "" || /^https:\/\/\S+$/.test(v),
+      "Use the full link, starting with https://",
+    ),
   })
   .superRefine((g, ctx) => {
     if (g.applicationsOpenAt >= g.applicationsCloseAt) {
