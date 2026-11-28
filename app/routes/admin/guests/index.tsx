@@ -65,15 +65,15 @@ export default function GuestBoard({ loaderData }: Route.ComponentProps) {
         </div>
       </div>
 
-      <div className="-mx-5 mt-8 overflow-x-auto px-5 pb-4 sm:-mx-8 sm:px-8">
-        <div className="flex snap-x gap-4">
+      <div className="mt-8">
+        <div className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {COLUMNS.map((col) => {
             const inCol = guests.filter((g) => col.stages.includes(g.status));
             return (
               <section
                 key={col.title}
                 aria-label={col.title}
-                className="w-72 shrink-0 snap-start rounded-lg bg-surface p-3 ring-1 ring-line"
+                className="min-w-0 rounded-lg bg-surface p-3 ring-1 ring-line"
               >
                 <h2 className="flex items-center justify-between px-1 pb-3 text-sm font-semibold">
                   {col.title}
@@ -82,7 +82,7 @@ export default function GuestBoard({ loaderData }: Route.ComponentProps) {
                   </span>
                 </h2>
                 {inCol.length === 0 ? (
-                  <p className="rounded-md border border-dashed border-line p-4 text-center text-xs text-ink-muted">
+                  <p className="rounded-md border border-dashed border-line px-3 py-3 text-center text-xs text-ink-muted">
                     Nobody here
                   </p>
                 ) : (
