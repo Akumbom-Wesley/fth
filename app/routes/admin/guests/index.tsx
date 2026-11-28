@@ -1,14 +1,27 @@
-import { data, Form, Link, redirect, useNavigation } from "react-router";
+import { MoreHorizontal } from "lucide-react";
+import { useState } from "react";
+import { data, Link, redirect, useFetcher } from "react-router";
 import { teamMemberContext } from "~/auth/session.server";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { getDb } from "~/db";
 import { logAudit, requestIp } from "~/lib/audit.server";
-import { COLUMNS, isStage, STAGE_NAME, STAGES } from "~/podcast/pipeline";
+import { cn } from "~/lib/utils";
+import { COLUMNS, isStage, STAGE_NAME, STAGES, type Stage } from "~/podcast/pipeline";
 import { boardGuests, setStage } from "~/podcast/pipeline.server";
 import type { Route } from "./+types/index";
 
 export const meta = () => [{ title: "Guests | Team" }];
+
+/** Status dot per column, as on a GitHub project board. Admin only (ADR 0008). */
+const DOT: Record<string, string> = {
+  Prospects: "bg-zinc-400",
+  "Request sent": "bg-sky-500",
+  Accepted: "bg-emerald-500",
+  Scheduled: "bg-violet-500",
+  Recorded: "bg-amber-500",
+  Released: "bg-brand",
+  "Declined or no reply": "bg-rose-400",
+};
 
 const day = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(
@@ -41,112 +54,150 @@ export async function action({ request, context }: Route.ActionArgs) {
   return { ok: true };
 }
 
+type Card = Route.ComponentProps["loaderData"]["guests"][number];
+
+/** One guest: photo, name, one detail line. The ⋯ menu moves it without dragging. */
+function GuestCard({ g, onMove }: { g: Card; onMove: (id: string, stage: Stage) => void }) {
+  const detail =
+    g.status === "scheduled" && g.recordingDate
+      ? `Records ${day(g.recordingDate)}`
+      : g.status === "request_sent" && g.proposedDate
+        ? `Proposed ${day(g.proposedDate)}`
+        : [g.role, g.organisation].filter(Boolean).join(", ");
+  return (
+    <li
+      draggable
+      onDragStart={(e) => {
+        e.dataTransfer.setData("text/plain", g.id);
+        e.dataTransfer.effectAllowed = "move";
+      }}
+      className="group relative cursor-grab rounded-md border border-line bg-surface px-3 py-2.5 shadow-xs transition-shadow hover:shadow-sm active:cursor-grabbing"
+    >
+      <div className="flex items-start gap-2.5">
+        {g.photo ? (
+          <img src={g.photo} alt="" className="mt-0.5 size-6 shrink-0 rounded-full object-cover" />
+        ) : (
+          <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-alt text-[11px] font-semibold text-ink-muted">
+            {g.name.slice(0, 1)}
+          </span>
+        )}
+        <div className="min-w-0 flex-1 pr-6">
+          <Link
+            to={`/admin/guests/${g.id}`}
+            className="block truncate text-sm font-semibold hover:text-brand hover:underline"
+          >
+            {g.name}
+          </Link>
+          {detail && <p className="truncate text-xs text-ink-muted">{detail}</p>}
+          {g.waiting > 0 && <p className="mt-1 text-xs font-medium text-sky-700">In send queue</p>}
+        </div>
+      </div>
+      <details className="absolute top-1.5 right-1.5">
+        <summary
+          aria-label={`Move ${g.name}`}
+          className="flex size-7 cursor-pointer list-none items-center justify-center rounded-md text-ink-muted opacity-70 hover:bg-surface-alt hover:opacity-100 [&::-webkit-details-marker]:hidden"
+        >
+          <MoreHorizontal className="size-4" aria-hidden="true" />
+        </summary>
+        <ul className="absolute right-0 z-20 mt-1 w-44 rounded-md border border-line bg-surface p-1 text-sm shadow-lg">
+          <li className="px-2 py-1 text-xs font-semibold text-ink-muted">Move to</li>
+          {STAGES.filter((s) => s !== g.status).map((s) => (
+            <li key={s}>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.currentTarget.closest("details")?.removeAttribute("open");
+                  onMove(g.id, s);
+                }}
+                className="w-full rounded px-2 py-1.5 text-left hover:bg-surface-alt"
+              >
+                {STAGE_NAME[s]}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </li>
+  );
+}
+
 export default function GuestBoard({ loaderData }: Route.ComponentProps) {
-  const { guests } = loaderData;
-  const busy = useNavigation().state !== "idle";
+  const fetcher = useFetcher();
+  const [over, setOver] = useState<string | null>(null);
+
+  // Show a move straight away, before the server answers.
+  const pendingId = fetcher.formData?.get("id");
+  const pendingStage = fetcher.formData?.get("stage");
+  const guests = loaderData.guests.map((g) =>
+    g.id === pendingId && typeof pendingStage === "string" && isStage(pendingStage)
+      ? { ...g, status: pendingStage }
+      : g,
+  );
+  const move = (id: string, stage: Stage) => fetcher.submit({ id, stage }, { method: "post" });
 
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Guests</h1>
-          <p className="mt-2 max-w-prose text-ink-muted">
-            Everyone from first idea to released episode. Open a guest for their contact details,
-            requests, profile, photo and links.
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight">Guests</h1>
         <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline">
+          <Button asChild size="sm" variant="outline">
             <Link to="/admin/guests/bulk">Bulk requests</Link>
           </Button>
-          <Button asChild>
+          <Button asChild size="sm">
             <Link to="/admin/guests/new">Add a prospect</Link>
           </Button>
         </div>
       </div>
 
-      <div className="mt-8">
-        <div className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="-mx-5 mt-5 overflow-x-auto px-5 pb-3 sm:-mx-8 sm:px-8">
+        <div className="flex min-h-[calc(100dvh-12rem)] snap-x gap-3">
           {COLUMNS.map((col) => {
-            const inCol = guests.filter((g) => col.stages.includes(g.status));
+            const cards = guests.filter((g) => col.stages.includes(g.status));
             return (
               <section
                 key={col.title}
                 aria-label={col.title}
-                className="min-w-0 rounded-lg bg-surface p-3 ring-1 ring-line"
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setOver(col.title);
+                }}
+                onDragLeave={() => setOver((o) => (o === col.title ? null : o))}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setOver(null);
+                  const id = e.dataTransfer.getData("text/plain");
+                  const g = guests.find((x) => x.id === id);
+                  if (g && !col.stages.includes(g.status)) move(id, col.stages[0]);
+                }}
+                className={cn(
+                  "flex w-[78vw] shrink-0 snap-start flex-col rounded-lg border bg-surface-alt transition-colors sm:w-64 xl:w-auto xl:min-w-0 xl:flex-1 xl:shrink",
+                  over === col.title ? "border-brand bg-brand-tint/40" : "border-line",
+                )}
               >
-                <h2 className="flex items-center justify-between px-1 pb-3 text-sm font-semibold">
+                <h2 className="flex min-w-0 items-center gap-2 px-3 pt-3 pb-2 text-sm font-semibold">
+                  <span
+                    className={cn("size-2.5 rounded-full", DOT[col.title])}
+                    aria-hidden="true"
+                  />
                   {col.title}
-                  <span className="rounded-full bg-surface-alt px-2 text-xs text-ink-muted">
-                    {inCol.length}
+                  <span className="ml-auto rounded-full bg-line/70 px-2 text-xs font-medium text-ink-muted">
+                    {cards.length}
                   </span>
                 </h2>
-                {inCol.length === 0 ? (
-                  <p className="rounded-md border border-dashed border-line px-3 py-3 text-center text-xs text-ink-muted">
-                    Nobody here
-                  </p>
-                ) : (
-                  <ul className="grid gap-2">
-                    {inCol.map((g) => (
-                      <li key={g.id} className="rounded-md border border-line bg-surface p-3">
-                        <Link
-                          to={`/admin/guests/${g.id}`}
-                          className="flex items-center gap-3 hover:text-brand"
-                        >
-                          {g.photo ? (
-                            <img src={g.photo} alt="" className="size-10 rounded-sm object-cover" />
-                          ) : (
-                            <span className="flex size-10 items-center justify-center rounded-sm bg-surface-alt font-semibold text-ink-muted">
-                              {g.name.slice(0, 1)}
-                            </span>
-                          )}
-                          <span className="min-w-0">
-                            <span className="block truncate font-semibold">{g.name}</span>
-                            <span className="block truncate text-xs text-ink-muted">
-                              {[g.role, g.organisation].filter(Boolean).join(", ") || "No role yet"}
-                            </span>
-                          </span>
-                        </Link>
-                        <div className="mt-2 flex flex-wrap gap-1.5">
-                          {col.stages.length > 1 && (
-                            <Badge variant="outline">{STAGE_NAME[g.status]}</Badge>
-                          )}
-                          {!g.phone && <Badge variant="outline">No number</Badge>}
-                          {g.waiting > 0 && <Badge variant="secondary">In send queue</Badge>}
-                          {g.status === "scheduled" && g.recordingDate && (
-                            <Badge>Records {day(g.recordingDate)}</Badge>
-                          )}
-                          {g.status === "request_sent" && g.proposedDate && (
-                            <Badge variant="secondary">Proposed {day(g.proposedDate)}</Badge>
-                          )}
-                        </div>
-                        <Form method="post" className="mt-3 flex gap-2">
-                          <input type="hidden" name="id" value={g.id} />
-                          <select
-                            name="stage"
-                            defaultValue={g.status}
-                            aria-label={`Move ${g.name} to`}
-                            className="h-9 min-w-0 flex-1 rounded-md border border-input bg-surface px-2 text-sm"
-                          >
-                            {STAGES.map((s) => (
-                              <option key={s} value={s}>
-                                {STAGE_NAME[s]}
-                              </option>
-                            ))}
-                          </select>
-                          <Button type="submit" size="sm" variant="outline" disabled={busy}>
-                            Move
-                          </Button>
-                        </Form>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                <ul className="flex flex-1 flex-col gap-2 px-2 pb-2">
+                  {cards.map((g) => (
+                    <GuestCard key={g.id} g={g} onMove={move} />
+                  ))}
+                </ul>
               </section>
             );
           })}
         </div>
       </div>
+      <p className="mt-2 text-xs text-ink-muted">
+        Drag a card to move it, or use its ⋯ menu. Open a guest for contact details, requests and
+        their profile.
+      </p>
     </div>
   );
 }

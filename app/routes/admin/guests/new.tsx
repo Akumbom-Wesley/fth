@@ -1,4 +1,4 @@
-import { Form, Link, redirect, useNavigation } from "react-router";
+import { Form, redirect, useNavigation } from "react-router";
 import { teamMemberContext } from "~/auth/session.server";
 import { normalizePhone } from "~/common-ground/phone.server";
 import { Field } from "~/components/forms/field";
@@ -68,10 +68,7 @@ export default function NewProspect({ actionData }: Route.ComponentProps) {
   const busy = useNavigation().state !== "idle";
   return (
     <div className="max-w-2xl">
-      <Link to="/admin/guests" className="text-sm font-semibold text-brand hover:underline">
-        All guests
-      </Link>
-      <h1 className="mt-3 mb-8 text-3xl font-semibold tracking-tight">Add a prospect</h1>
+      <h1 className="mb-8 text-3xl font-semibold tracking-tight">Add a prospect</h1>
       <Form
         method="post"
         className="grid gap-6 rounded-lg border border-line bg-surface p-6"

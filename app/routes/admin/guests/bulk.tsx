@@ -95,10 +95,7 @@ export default function BulkRequests({ actionData }: Route.ComponentProps) {
 
   return (
     <div className="max-w-3xl">
-      <Link to="/admin/guests" className="text-sm font-semibold text-brand hover:underline">
-        All guests
-      </Link>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight">Bulk requests</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Bulk requests</h1>
       <p className="mt-2 text-ink-muted">
         Send the guest request to many people at once. Each person gets their own message, by name,
         in their language, through the{" "}

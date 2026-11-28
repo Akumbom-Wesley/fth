@@ -1,4 +1,4 @@
-import { data, Form, Link, redirect, useNavigation } from "react-router";
+import { data, Form, redirect, useNavigation } from "react-router";
 import { teamMemberContext } from "~/auth/session.server";
 import { Field } from "~/components/forms/field";
 import { Alert, AlertDescription } from "~/components/ui/alert";
@@ -66,10 +66,7 @@ export default function EditMessage({ loaderData, actionData }: Route.ComponentP
 
   return (
     <div className="max-w-2xl">
-      <Link to="/admin/messages" className="text-sm font-semibold text-brand hover:underline">
-        All messages
-      </Link>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight">{t.label}</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">{t.label}</h1>
 
       {(errors.bodyEn || errors.bodyFr) && (
         <Alert variant="destructive" className="mt-6">

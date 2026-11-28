@@ -1,4 +1,4 @@
-import { data, Form, Link, redirect, useNavigation } from "react-router";
+import { data, Form, redirect, useNavigation } from "react-router";
 import { teamMemberContext } from "~/auth/session.server";
 import { normalizePhone } from "~/common-ground/phone.server";
 import { GuestPipeline, type PipelineData } from "~/components/admin/guest-pipeline";
@@ -239,10 +239,7 @@ export default function EditGuest({ loaderData, actionData }: Route.ComponentPro
 
   return (
     <div className="max-w-3xl">
-      <Link to="/admin/guests" className="text-sm font-semibold text-brand hover:underline">
-        All guests
-      </Link>
-      <div className="mt-3 mb-8 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">{loaderData.values.name}</h1>
         {loaderData.slug && (
           <a

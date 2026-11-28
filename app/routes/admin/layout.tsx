@@ -1,8 +1,25 @@
-import { Form, NavLink, Outlet } from "react-router";
+import {
+  ArrowLeft,
+  CalendarDays,
+  ClipboardList,
+  LayoutDashboard,
+  LogOut,
+  Mail,
+  Menu,
+  MessageSquareText,
+  Palette,
+  Send,
+  UsersRound,
+  Video,
+  X,
+} from "lucide-react";
+import { type ComponentType, useEffect, useState } from "react";
+import { Form, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { requireTeamMember, teamMemberContext } from "~/auth/session.server";
 import { Logo } from "~/components/brand/logo";
-import { Button } from "~/components/ui/button";
+import { getDb } from "~/db";
 import { cn } from "~/lib/utils";
+import { queueCounts } from "~/messages/queue.server";
 import type { Route } from "./+types/layout";
 
 /**
@@ -21,71 +38,223 @@ export const meta: Route.MetaFunction = () => [
   { name: "robots", content: "noindex, nofollow" },
 ];
 
-export function loader({ context }: Route.LoaderArgs) {
+export async function loader({ context }: Route.LoaderArgs) {
   const member = context.get(teamMemberContext);
-  return { member: member ? { name: member.name, email: member.email } : null };
+  const { waiting } = await queueCounts(getDb());
+  return {
+    member: member ? { name: member.name, email: member.email } : null,
+    waiting,
+  };
 }
 
-const NAV = [
-  { to: "/admin", label: "Overview", end: true },
-  { to: "/admin/episodes", label: "Episodes", end: false },
-  { to: "/admin/guests", label: "Guests", end: false },
-  { to: "/admin/gatherings", label: "Gatherings", end: false },
-  { to: "/admin/queue", label: "Send queue", end: false },
-  { to: "/admin/messages", label: "Messages", end: false },
-  { to: "/admin/audit", label: "Audit log", end: false },
-  { to: "/admin/design", label: "Design system", end: false },
+type Item = {
+  to: string;
+  label: string;
+  icon: ComponentType<{ className?: string }>;
+  end?: boolean;
+};
+
+/** The side menu, in groups. */
+const MENU: { title?: string; items: Item[] }[] = [
+  { items: [{ to: "/admin", label: "Overview", icon: LayoutDashboard, end: true }] },
+  {
+    title: "Podcast",
+    items: [
+      { to: "/admin/episodes", label: "Episodes", icon: Video },
+      { to: "/admin/guests", label: "Guests", icon: UsersRound },
+    ],
+  },
+  {
+    title: "Common Ground",
+    items: [{ to: "/admin/gatherings", label: "Gatherings", icon: CalendarDays }],
+  },
+  {
+    title: "WhatsApp",
+    items: [
+      { to: "/admin/queue", label: "Send queue", icon: Send },
+      { to: "/admin/messages", label: "Messages", icon: MessageSquareText },
+    ],
+  },
+  {
+    title: "Admin",
+    items: [
+      { to: "/admin/audit", label: "Audit log", icon: ClipboardList },
+      { to: "/admin/design", label: "Design system", icon: Palette },
+    ],
+  },
 ];
 
-export default function AdminLayout({ loaderData }: Route.ComponentProps) {
-  const { member } = loaderData;
+/**
+ * Where "Back" goes when there is no earlier page in this tab (for example a
+ * link opened from WhatsApp): one level up.
+ */
+function parentPath(pathname: string): string {
+  const parts = pathname.replace(/\/+$/, "").split("/");
+  parts.pop();
+  const up = parts.join("/") || "/admin";
+  if (up === "/admin/applications") return "/admin/gatherings";
+  return up;
+}
+
+function BackButton() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  // Main menu pages are the top of their section: nothing to go back to.
+  const top = MENU.flatMap((g) => g.items.map((i) => i.to));
+  if (top.includes(pathname.replace(/\/+$/, "") || "/admin")) return null;
   return (
-    <div className="flex min-h-dvh flex-col bg-surface-alt">
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex h-16 w-full max-w-page items-center justify-between gap-4 px-5 sm:px-8">
-          <div className="flex items-center gap-3">
-            <Logo height={28} />
-            <span className="rounded-full bg-brand-tint px-2.5 py-0.5 text-xs font-semibold text-brand">
-              Team
-            </span>
+    <button
+      type="button"
+      onClick={() => {
+        const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+        if (idx > 0) navigate(-1);
+        else navigate(parentPath(pathname));
+      }}
+      className="mb-5 inline-flex min-h-9 items-center gap-1.5 rounded-md pr-2 text-sm font-semibold text-ink-muted transition-colors hover:text-ink"
+    >
+      <ArrowLeft className="size-4" aria-hidden="true" />
+      Back
+    </button>
+  );
+}
+
+function SideMenu({
+  waiting,
+  member,
+  onNavigate,
+}: {
+  waiting: number;
+  member: { name: string; email: string } | null;
+  onNavigate?: () => void;
+}) {
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex h-16 items-center gap-3 border-b border-line px-5">
+        <Logo height={24} />
+        <span className="rounded-full bg-brand-tint px-2 py-0.5 text-[11px] font-semibold text-brand">
+          Team
+        </span>
+      </div>
+      <nav aria-label="Team area" className="flex-1 overflow-y-auto px-3 py-4">
+        {MENU.map((group, gi) => (
+          <div key={group.title ?? gi} className={gi > 0 ? "mt-5" : ""}>
+            {group.title && (
+              <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
+                {group.title}
+              </p>
+            )}
+            <ul className="grid gap-0.5">
+              {group.items.map((item) => (
+                <li key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    end={item.end}
+                    onClick={onNavigate}
+                    className={({ isActive }) =>
+                      cn(
+                        "flex min-h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors",
+                        isActive
+                          ? "bg-brand-tint text-brand"
+                          : "text-ink-muted hover:bg-surface-alt hover:text-ink",
+                      )
+                    }
+                  >
+                    <item.icon className="size-4 shrink-0" />
+                    <span className="flex-1">{item.label}</span>
+                    {item.to === "/admin/queue" && waiting > 0 && (
+                      <span className="rounded-full bg-brand px-2 text-xs font-semibold text-white">
+                        {waiting}
+                      </span>
+                    )}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-ink-muted sm:inline">{member?.name}</span>
-            <Form method="post" action="/auth/sign-out">
-              <Button type="submit" variant="outline" size="sm">
-                Sign out
-              </Button>
-            </Form>
-          </div>
-        </div>
-        <nav
-          aria-label="Team area"
-          className="mx-auto w-full max-w-page overflow-x-auto px-3 sm:px-6"
+        ))}
+      </nav>
+      <div className="border-t border-line p-3">
+        <p className="truncate px-3 text-sm font-semibold">{member?.name}</p>
+        <p className="truncate px-3 text-xs text-ink-muted">{member?.email}</p>
+        <Form method="post" action="/auth/sign-out" className="mt-2">
+          <button
+            type="submit"
+            className="flex min-h-10 w-full items-center gap-3 rounded-md px-3 text-sm font-medium text-ink-muted hover:bg-surface-alt hover:text-ink"
+          >
+            <LogOut className="size-4" aria-hidden="true" />
+            Sign out
+          </button>
+        </Form>
+      </div>
+    </div>
+  );
+}
+
+export default function AdminLayout({ loaderData }: Route.ComponentProps) {
+  const { member, waiting } = loaderData;
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  // Close the drawer after moving to another page.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: run on every page change
+  useEffect(() => setOpen(false), [pathname]);
+
+  return (
+    <div className="min-h-dvh bg-surface-alt">
+      {/* Desktop: the menu is always there */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-surface lg:block">
+        <SideMenu waiting={waiting} member={member} />
+      </aside>
+
+      {/* Phones and tablets: a top bar and a drawer */}
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-surface px-4 lg:hidden">
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="Open the menu"
+          aria-expanded={open}
+          className="flex size-10 items-center justify-center rounded-md hover:bg-surface-alt"
         >
-          <ul className="flex gap-1">
-            {NAV.map((item) => (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    cn(
-                      "inline-flex min-h-11 items-center whitespace-nowrap border-b-2 px-2 text-sm font-semibold transition-colors",
-                      isActive
-                        ? "border-brand text-ink"
-                        : "border-transparent text-ink-muted hover:text-ink",
-                    )
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
+          <Menu className="size-5" aria-hidden="true" />
+        </button>
+        <Logo height={22} />
+        {waiting > 0 && (
+          <NavLink
+            to="/admin/queue"
+            className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white"
+          >
+            <Mail className="size-3.5" aria-hidden="true" />
+            {waiting} to send
+          </NavLink>
+        )}
       </header>
-      <main id="main" className="mx-auto w-full max-w-page flex-1 px-5 py-10 sm:px-8">
-        <Outlet />
+      {open && (
+        <div className="fixed inset-0 z-40 lg:hidden">
+          <button
+            type="button"
+            aria-label="Close the menu"
+            onClick={() => setOpen(false)}
+            className="absolute inset-0 bg-stage/50"
+          />
+          <aside className="absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-surface shadow-xl">
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Close the menu"
+              className="absolute top-3 right-3 z-10 flex size-10 items-center justify-center rounded-md hover:bg-surface-alt"
+            >
+              <X className="size-5" aria-hidden="true" />
+            </button>
+            <SideMenu waiting={waiting} member={member} onNavigate={() => setOpen(false)} />
+          </aside>
+        </div>
+      )}
+
+      <main id="main" className="lg:pl-64">
+        <div className="mx-auto w-full max-w-[100rem] px-5 py-6 sm:px-8 sm:py-8">
+          <BackButton />
+          <Outlet />
+        </div>
       </main>
     </div>
   );

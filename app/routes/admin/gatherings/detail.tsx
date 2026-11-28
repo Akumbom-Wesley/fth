@@ -206,10 +206,7 @@ export default function GatheringDetail({ loaderData, actionData }: Route.Compon
 
   return (
     <div>
-      <Link to="/admin/gatherings" className="text-sm font-semibold text-brand hover:underline">
-        All gatherings
-      </Link>
-      <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
             Common Ground #{g.number}
