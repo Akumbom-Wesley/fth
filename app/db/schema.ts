@@ -200,8 +200,10 @@ export const outboundMessages = sqliteTable(
     openedAt: text("opened_at"),
     doneAt: text("done_at"),
     doneBy: text("done_by").references(() => teamMembers.id),
+    guestId: text("guest_id").references(() => guests.id, { onDelete: "cascade" }),
   },
   (t) => [
+    index("outbound_messages_guest_idx").on(t.guestId),
     index("outbound_messages_status_idx").on(t.status, t.createdAt),
     index("outbound_messages_batch_idx").on(t.batchId),
     index("outbound_messages_application_idx").on(t.applicationId),
@@ -238,8 +240,46 @@ export const guests = sqliteTable(
     organisation: text("organisation").notNull().default(""),
     photoKey: text("photo_key"),
     photoUpdatedAt: text("photo_updated_at"),
+    status: text("status", {
+      enum: [
+        "prospect",
+        "request_sent",
+        "accepted",
+        "declined",
+        "no_reply",
+        "scheduled",
+        "recorded",
+        "released",
+      ],
+    })
+      .notNull()
+      .default("prospect"),
+    email: text("email").notNull().default(""),
+    language: text("language", { enum: ["en", "fr"] })
+      .notNull()
+      .default("en"),
+    notes: text("notes").notNull().default(""),
+    proposedDate: text("proposed_date"),
+    recordingDate: text("recording_date"),
   },
-  (t) => [uniqueIndex("guests_slug_idx").on(t.slug)],
+  (t) => [
+    uniqueIndex("guests_slug_idx").on(t.slug),
+    index("guests_status_idx").on(t.status, t.updatedAt),
+  ],
+);
+
+export const guestEvents = sqliteTable(
+  "guest_events",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    guestId: text("guest_id")
+      .notNull()
+      .references(() => guests.id, { onDelete: "cascade" }),
+    at: text("at").notNull().default(now),
+    event: text("event").notNull(),
+    actorId: text("actor_id").references(() => teamMembers.id),
+  },
+  (t) => [index("guest_events_guest_idx").on(t.guestId, t.at)],
 );
 
 export const guestLinks = sqliteTable(

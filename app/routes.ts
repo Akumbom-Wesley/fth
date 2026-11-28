@@ -28,6 +28,8 @@ export default [
     route("episodes/new", "routes/admin/episodes/new.tsx"),
     route("episodes/:id/edit", "routes/admin/episodes/edit.tsx"),
     route("guests", "routes/admin/guests/index.tsx"),
+    route("guests/new", "routes/admin/guests/new.tsx"),
+    route("guests/bulk", "routes/admin/guests/bulk.tsx"),
     route("guests/:id", "routes/admin/guests/edit.tsx"),
     route("queue", "routes/admin/queue.tsx"),
     route("messages", "routes/admin/messages/index.tsx"),

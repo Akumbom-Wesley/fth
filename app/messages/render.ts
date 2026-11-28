@@ -6,7 +6,7 @@
 export const PLACEHOLDERS: Record<string, string> = {
   name: "The person's name",
   number: "Gathering number, e.g. 1",
-  date: "Gathering date and time, in their language",
+  date: "Gathering date and time, or the proposed recording date for guest requests",
   venue: "Venue",
   link: "Their private link",
   group: "The gathering's WhatsApp group link",

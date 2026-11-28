@@ -304,9 +304,12 @@ export async function saveEpisode(
           .update(schema.guests)
           .set({ ...guest, updatedAt: nowIso() })
           .where(eq(schema.guests.id, guestId))
-      : db
-          .insert(schema.guests)
-          .values({ id: guestId, ...guest, slug: await uniqueGuestSlug(db, data.guestName) }),
+      : db.insert(schema.guests).values({
+          id: guestId,
+          ...guest,
+          slug: await uniqueGuestSlug(db, data.guestName),
+          status: data.status === "published" ? "released" : "recorded",
+        }),
     opts.id
       ? db
           .update(schema.episodes)
