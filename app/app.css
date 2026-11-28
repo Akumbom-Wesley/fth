@@ -286,6 +286,7 @@
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
+/* biome-ignore lint/style/noDescendingSpecificity: different states (focus, hover, chosen); order doesn't matter */
 .star-picker label:hover svg,
 .star-picker label:hover ~ label svg,
 .star-picker label:has(input:checked) svg,
