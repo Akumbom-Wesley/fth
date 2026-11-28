@@ -25,10 +25,9 @@ export const fr: Messages = {
   "home.eyebrow": "Un podcast de Bamenda",
   "home.intro":
     "De longues conversations sincères avec des Camerounais qui sont plus loin sur le chemin : fondateurs, bâtisseurs, artistes et leaders. Écoutez-les assez longtemps, et vous commencez à penser comme eux.",
-  "home.watchLatest": "Regarder le dernier épisode",
   "home.allEpisodes": "Tous les épisodes",
   "home.latest": "Dernier épisode",
-  "home.recent": "Autres conversations",
+  "home.guestsLabel": "Nos invités",
   "home.missionLabel": "Notre mission",
   "home.cgBody":
     "Notre rencontre en personne à Bamenda, où des jeunes parlent franchement d'une vraie question.",

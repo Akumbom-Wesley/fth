@@ -12,10 +12,16 @@ export function VideoPlayer({
   videoId,
   title,
   thumb,
+  thumbHd,
+  pulse = false,
 }: {
   videoId: string;
   title: string;
   thumb: string;
+  /** A sharper picture for wide screens. */
+  thumbHd?: string;
+  /** A slow pulse around the play button, for the home page. */
+  pulse?: boolean;
 }) {
   const t = useT();
   const [playing, setPlaying] = useState(false);
@@ -48,14 +54,23 @@ export function VideoPlayer({
     >
       <img
         src={thumb}
+        srcSet={thumbHd ? `${thumb} 640w, ${thumbHd} 1280w` : undefined}
+        sizes={thumbHd ? "(min-width: 1024px) 1000px, 100vw" : undefined}
         alt=""
         width={640}
         height={360}
         fetchPriority="high"
-        className="size-full object-cover opacity-90 transition-opacity duration-200 group-hover:opacity-100"
+        className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
       />
+      <span className="absolute inset-0 bg-stage/10 transition-colors duration-300 group-hover:bg-stage/0" />
       <span className="absolute inset-0 flex items-center justify-center">
-        <span className="flex size-16 items-center justify-center rounded-full bg-brand text-white shadow-lg transition-transform duration-200 group-hover:scale-105 sm:size-20 motion-reduce:transition-none">
+        {pulse && (
+          <span
+            aria-hidden="true"
+            className="absolute size-16 animate-pulse-ring rounded-full bg-brand-glow sm:size-20"
+          />
+        )}
+        <span className="relative flex size-16 items-center justify-center rounded-full bg-brand text-white shadow-lg transition-transform duration-200 group-hover:scale-105 sm:size-20 motion-reduce:transition-none">
           <Play className="ml-1 size-7 fill-current sm:size-8" aria-hidden="true" />
         </span>
       </span>

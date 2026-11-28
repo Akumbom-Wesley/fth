@@ -1,7 +1,7 @@
 import type { Locale } from "~/i18n";
 import type { EpisodeRow } from "./episodes.server";
 import { episodeLabel } from "./slug";
-import { thumbnailUrl } from "./youtube";
+import { thumbnailHdUrl, thumbnailUrl } from "./youtube";
 
 /** What the public sees of an episode, in one language. */
 export type PublicEpisode = {
@@ -16,6 +16,7 @@ export type PublicEpisode = {
   videoId: string;
   thumb: string;
   thumbLarge: string;
+  thumbHd: string;
   released: string;
 };
 
@@ -38,6 +39,7 @@ export function toPublicEpisode(e: EpisodeRow, locale: Locale): PublicEpisode {
     videoId,
     thumb: thumbnailUrl(videoId),
     thumbLarge: thumbnailUrl(videoId, "large"),
+    thumbHd: thumbnailHdUrl(videoId),
     released: e.releasedOn
       ? new Intl.DateTimeFormat(fr ? "fr-FR" : "en-GB", {
           day: "numeric",

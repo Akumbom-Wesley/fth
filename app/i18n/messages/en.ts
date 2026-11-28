@@ -24,10 +24,9 @@ export const en = {
   "home.eyebrow": "A podcast from Bamenda",
   "home.intro":
     "Honest, long conversations with people from Cameroon who are further along the road: founders, builders, artists and leaders. Listen long enough, and you start to model the way they think.",
-  "home.watchLatest": "Watch the latest episode",
   "home.allEpisodes": "All episodes",
   "home.latest": "Latest episode",
-  "home.recent": "More conversations",
+  "home.guestsLabel": "Guests so far",
   "home.missionLabel": "Our mission",
   "home.cgBody":
     "Our in-person gathering in Bamenda, where young people talk honestly about one real question.",

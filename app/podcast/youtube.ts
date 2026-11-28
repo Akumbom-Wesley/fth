@@ -107,6 +107,9 @@ export function suggestFromVideo(v: Pick<FeedVideo, "title" | "description" | "p
 /** Small (480 px, about 17 KB) for cards; large (640 px, about 55 KB) for the player. */
 export const thumbnailUrl = (videoId: string, size: "small" | "large" = "small") =>
   `https://i.ytimg.com/vi/${videoId}/${size === "large" ? "sddefault" : "hqdefault"}.jpg`;
+/** 1280 px (about 120 KB): only for the big player on wide screens, via srcset. */
+export const thumbnailHdUrl = (videoId: string) =>
+  `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`;
 export const watchUrl = (videoId: string) => `https://www.youtube.com/watch?v=${videoId}`;
 export const embedUrl = (videoId: string) =>
   `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`;
