@@ -1,11 +1,11 @@
 import { PRIVACY_UPDATED } from "~/common-ground/texts";
 import { useLocale, useT } from "~/i18n";
 import { CONTACT } from "~/lib/contact";
-import { pageMeta } from "~/lib/meta";
+import { pageMeta, siteOrigin } from "~/lib/meta";
 import type { Route } from "./+types/privacy";
 
-export const meta = ({ location }: Route.MetaArgs) =>
-  pageMeta(location.pathname, "privacy.metaTitle");
+export const meta = ({ location, matches }: Route.MetaArgs) =>
+  pageMeta(location.pathname, "privacy.metaTitle", undefined, { origin: siteOrigin(matches) });
 
 const SECTIONS = [
   ["privacy.collectTitle", "privacy.collectBody"],

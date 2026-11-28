@@ -6,11 +6,13 @@ import { Button } from "~/components/ui/button";
 import { getDb } from "~/db";
 import { localizePath, useLocale, useT } from "~/i18n";
 import { CONTACT } from "~/lib/contact";
-import { pageMeta } from "~/lib/meta";
+import { pageMeta, siteOrigin } from "~/lib/meta";
 import type { Route } from "./+types/index";
 
-export const meta = ({ location }: Route.MetaArgs) =>
-  pageMeta(location.pathname, "cg.metaTitle", "cg.metaDescription");
+export const meta = ({ location, matches }: Route.MetaArgs) =>
+  pageMeta(location.pathname, "cg.metaTitle", "cg.metaDescription", {
+    origin: siteOrigin(matches),
+  });
 
 export async function loader({ params }: Route.LoaderArgs) {
   return { gathering: await publicGathering(getDb(), localeOf(params.lang)) };

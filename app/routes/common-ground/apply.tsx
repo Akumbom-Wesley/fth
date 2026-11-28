@@ -23,12 +23,14 @@ import { getDb } from "~/db";
 import { localizePath, type MessageKey, useLocale, useT } from "~/i18n";
 import { logAudit } from "~/lib/audit.server";
 import { CONTACT } from "~/lib/contact";
-import { pageMeta } from "~/lib/meta";
+import { pageMeta, siteOrigin } from "~/lib/meta";
 import { cn } from "~/lib/utils";
 import type { Route } from "./+types/apply";
 
-export const meta = ({ location }: Route.MetaArgs) =>
-  pageMeta(location.pathname, "apply.metaTitle", "cg.metaDescription");
+export const meta = ({ location, matches }: Route.MetaArgs) =>
+  pageMeta(location.pathname, "apply.metaTitle", "cg.metaDescription", {
+    origin: siteOrigin(matches),
+  });
 
 export async function loader({ params }: Route.LoaderArgs) {
   const locale = localeOf(params.lang);

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <link rel="self" href="http://www.youtube.com/feeds/videos.xml?playlist_id=UULFJrJ_BbEMLNDL-KbP42B9eA"/>
+ <id>yt:playlist:UULFJrJ_BbEMLNDL-KbP42B9eA</id>
+ <yt:playlistId>UULFJrJ_BbEMLNDL-KbP42B9eA</yt:playlistId>
+ <yt:channelId>UCJrJ_BbEMLNDL-KbP42B9eA</yt:channelId>
+ <title>Videos</title>
+ <author>
+  <name>Further Than Here</name>
+  <uri>https://www.youtube.com/channel/UCJrJ_BbEMLNDL-KbP42B9eA</uri>
+ </author>
+ <published>2026-09-07T19:52:40+00:00</published>
+ <entry>
+  <id>yt:video:worabFtisfQ</id>
+  <yt:videoId>worabFtisfQ</yt:videoId>
+  <yt:channelId>UCJrJ_BbEMLNDL-KbP42B9eA</yt:channelId>
+  <title>The Making of a Founder | Che Dilan Achidi</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=worabFtisfQ"/>
+  <author>
+   <name>Further Than Here</name>
+   <uri>https://www.youtube.com/channel/UCJrJ_BbEMLNDL-KbP42B9eA</uri>
+  </author>
+  <published>2026-11-27T17:00:33+00:00</published>
+  <updated>2026-11-27T17:00:35+00:00</updated>
+  <media:group>
+   <media:title>The Making of a Founder | Che Dilan Achidi</media:title>
+   <media:content url="https://www.youtube.com/v/worabFtisfQ?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i4.ytimg.com/vi/worabFtisfQ/hqdefault.jpg" width="480" height="360"/>
+   <media:description>What does it take to go from teaching in a classroom to building a foundation that serves thousands of students?
+
+In this episode of Further Than Here, Che Dilan Achidi, Founder of AFRIQ (Academic Foundation for Rising Intellectuals in Africa), talks about the season that shaped him, leaving one organisation to build his own, and what it takes to grow a foundation that reached over 4,000 students in its first year. This year alone, AFRIQ students recorded 181 concours passes.
+
+Preparing for concours or need creative services? Find out more about AFRIQ: afriqcm.com
+
+Listen. Model. Grow.
+
+#FurtherThanHere #AFRIQ #Education #Bamenda #Concours</media:description>
+   <media:community>
+    <media:starRating count="75" average="5.00" min="1" max="5"/>
+    <media:statistics views="304"/>
+   </media:community>
+  </media:group>
+ </entry>
+</feed>

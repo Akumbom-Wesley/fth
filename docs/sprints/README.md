@@ -12,15 +12,19 @@ How we work: [ADR 0013](../adr/0013-scrum-delivery.md). One-week sprints. A spri
 See [ADR 0013](../adr/0013-scrum-delivery.md#decision). In short: criteria pass on the deployed preview; CI green; works at 360 px and on desktop in EN/FR; no new accessibility violations; within the performance budget; security considered; docs and ADRs updated.
 
 ## Product backlog (by sprint)
-Maps to the phases in [ARCHITECTURE §14](../ARCHITECTURE.md#14-phased-roadmap). Order and scope are revisited at each sprint review.
+Maps to the phases in [ARCHITECTURE §14](../ARCHITECTURE.md#14-phased-roadmap). Order and scope are revisited at each sprint review. **Changed 28 Nov 2026:** the podcast side (S4 to S7) now comes before the rest of Common Ground, at Akumbom's request. Sprint 3 is built and merged; its review resumes when we return to Common Ground.
 
 | Sprint | Goal | Main items |
 |---|---|---|
 | [S0](sprint-00.md) | **Walking skeleton** (closed 27 Nov 2026): code goes from laptop to a live URL automatically | Repo, scaffold, brand tokens, real logo, CI, Cloudflare deploys and previews, production and preview databases, health check, security headers |
 | [S1](sprint-01.md) | **Foundations** (closed 27 Nov 2026) | Carry-overs from S0 (CSP nonce, brand green, automatic migrations), EN/FR i18n + language toggle, site shell (header/footer), design-system reference page, base schema (Person, TeamMember, AuditLog), team Google sign-in with allow-list, Sentry |
 | [S2](sprint-02.md) | **Common Ground: apply** (closed 27 Nov 2026) | Gathering setup (admin), application form (no-JS capable) with cap/waitlist/consent, secret links, applicant status page |
-| [S3](sprint-03.md) | **Common Ground: confirm** | Message templates, WhatsApp send queue, confirmation at T−2 days (cron), waitlist promotion, bulk send, sending private links from the team area (one or many) |
-| S4 | **Common Ground: venue** | Offline-tolerant check-in, name tags, Sheets nightly export, backups, break-glass export |
-| S5 | **Common Ground: event mode** | Arrival/before-after cards, live polls, moderator view, exit survey, engagement tally |
-| S6 | **Common Ground: after** | 48 h removal requests + publishing gate, per-gathering stats. **Common Ground ready → buy domain (ADR 0011) → open applications** |
-| S7+ | Guest portals, then podcast operations, public site, dashboard, payments | See ARCHITECTURE §14 phases 3–5 |
+| [S3](sprint-03.md) | **Common Ground: confirm** (built; review paused 28 Nov 2026) | Message templates, WhatsApp send queue, confirmation at T−2 days (cron), waitlist promotion, bulk send, sending private links from the team area (one or many) |
+| [S4](sprint-04.md) | **Episodes and the public website** | Episodes in the team area, YouTube videos pulled in automatically, real home page, episodes list and pages, About page, navigation, search-engine basics |
+| S5 | **Guests and requests** | Guest records, pipeline board, single and bulk guest requests through the send queue, Guest Tracker import |
+| S6 | **Guest portal** | Secret link per guest, brief and question guide, posters, scripture card, photos, feedback and approved testimonials |
+| S7 | **Production and dashboard** | This week's episode and milestones, Saturday equipment checklist, YouTube subscriber tracking, dashboard |
+| S8 | **Common Ground: venue** | Offline-tolerant check-in, name tags, Sheets nightly export, backups, break-glass export |
+| S9 | **Common Ground: event mode** | Arrival/before-after cards, live polls, moderator view, exit survey, engagement tally |
+| S10 | **Common Ground: after** | 48 h removal requests + publishing gate, per-gathering stats. **Common Ground ready → buy domain (ADR 0011) → open applications** |
+| S11+ | Payments | See ARCHITECTURE §14 phase 5 |

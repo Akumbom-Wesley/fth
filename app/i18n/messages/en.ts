@@ -14,13 +14,71 @@ export const en = {
   "lang.en": "English",
   "lang.fr": "Français",
 
+  "nav.episodes": "Episodes",
+  "nav.menu": "Main menu",
+  "nav.about": "About",
+
   "home.metaTitle": "Further Than Here | Listen. Model. Grow.",
   "home.metaDescription":
-    "A podcast from Bamenda, Cameroon. Honest conversations with people who are further along the road.",
+    "A podcast from Bamenda, Cameroon. Honest conversations with people who are further along the road, so you can listen, model and grow.",
+  "home.eyebrow": "A podcast from Bamenda",
   "home.intro":
-    "Honest conversations with people from Bamenda who are further along the road. Our new website is on its way. In the meantime, you can watch every episode on YouTube.",
+    "Honest, long conversations with people from Cameroon who are further along the road: founders, builders, artists and leaders. Listen long enough, and you start to model the way they think.",
+  "home.watchLatest": "Watch the latest episode",
+  "home.allEpisodes": "All episodes",
+  "home.latest": "Latest episode",
+  "home.recent": "More conversations",
+  "home.philosophyBody":
+    "Musicians learn by listening to the greats until their playing starts to sound like them. We believe life works the same way. Sit with people who are further than here, listen to how they think, and you begin to grow in the same direction.",
+  "home.cgBody":
+    "Our in-person gathering in Bamenda, where young people talk honestly about one real question.",
+  "home.cgLink": "Find out more",
+  "home.subscribeTitle": "Never miss a conversation",
+  "home.subscribeBody": "New episodes come out on YouTube. Subscribe so you see them first.",
+  "home.subscribe": "Subscribe on YouTube",
+  "home.whatsapp": "Message us on WhatsApp",
+  "home.noEpisodes": "The first episodes are on their way. In the meantime, watch us on YouTube.",
   "home.watch": "Watch on YouTube",
   "home.email": "Email us",
+
+  "episodes.metaTitle": "Episodes | Further Than Here",
+  "episodes.metaDescription":
+    "Every Further Than Here conversation, newest first. Founders, builders and leaders from Cameroon, in their own words.",
+  "episodes.title": "Episodes",
+  "episodes.intro": "Every conversation so far, newest first.",
+  "episodes.none": "No episodes yet. They're on their way.",
+  "episodes.play": "Play the episode: {title}",
+  "episodes.playHint": "Tap to play. The video loads from YouTube.",
+  "episodes.onYouTube": "Watch on YouTube",
+  "episodes.aboutGuest": "About {name}",
+  "episodes.previous": "Previous episode",
+  "episodes.next": "Next episode",
+  "episodes.back": "All episodes",
+  "episodes.englishNote": "This conversation is in English.",
+
+  "about.metaTitle": "About | Further Than Here",
+  "about.metaDescription":
+    "Why Further Than Here exists, what Listen. Model. Grow. means, and who is behind it.",
+  "about.title": "We sit with people who are further along, so you can go further too.",
+  "about.storyTitle": "Why we started",
+  "about.storyBody":
+    "Further Than Here started in Bamenda with a simple belief: if you listen long enough to people who have done something with their lives, you begin to model your own life after theirs. Most young people here never get to sit across the table from a founder, an author or a leader and ask how they really did it. So we bring those conversations to you.",
+  "about.missionTitle": "Our mission",
+  "about.missionBody":
+    "To give young people in Bamenda and across Cameroon direct access to the stories, struggles and strategies of people who have made it, so that anyone with a dream has a guide, a model, and proof that it is possible.",
+  "about.howTitle": "How we do it",
+  "about.how1": "One guest, one host, one honest conversation of 30 to 45 minutes.",
+  "about.how2": "No scripts and no panels. The host asks what you would want to ask.",
+  "about.how3":
+    "Every episode ends with a Bible verse card for the guest, a small tradition to close each conversation.",
+  "about.hostTitle": "The host",
+  "about.hostBody":
+    "Akumbom Wesley, known as Duke, is a pianist and music director from Bamenda. Teaching musicians taught him that listening is the most important way to practise. Further Than Here applies that to life and work.",
+  "about.guestTitle": "Know someone we should talk to?",
+  "about.guestBody":
+    "We're always looking for people from Cameroon with a story worth hearing. Tell us who they are and why.",
+  "about.suggest": "Suggest a guest on WhatsApp",
+  "about.suggestMessage": "Hi Further Than Here, I'd like to suggest a guest: ",
 
   "footer.about": "A podcast from Bamenda about listening to people who are further ahead.",
   "footer.watchHeading": "Watch",

@@ -28,6 +28,7 @@ export function loader({ context }: Route.LoaderArgs) {
 
 const NAV = [
   { to: "/admin", label: "Overview", end: true },
+  { to: "/admin/episodes", label: "Episodes", end: false },
   { to: "/admin/gatherings", label: "Gatherings", end: false },
   { to: "/admin/queue", label: "Send queue", end: false },
   { to: "/admin/messages", label: "Messages", end: false },

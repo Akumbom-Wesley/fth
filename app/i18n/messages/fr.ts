@@ -15,13 +15,75 @@ export const fr: Messages = {
   "lang.en": "English",
   "lang.fr": "Français",
 
+  "nav.episodes": "Épisodes",
+  "nav.menu": "Menu principal",
+  "nav.about": "À propos",
+
   "home.metaTitle": "Further Than Here | Listen. Model. Grow.",
   "home.metaDescription":
-    "Un podcast de Bamenda, au Cameroun. Des conversations sincères avec des personnes qui sont plus loin sur le chemin.",
+    "Un podcast de Bamenda, au Cameroun. Des conversations sincères avec des personnes qui sont plus loin sur le chemin, pour écouter, s'inspirer et grandir.",
+  "home.eyebrow": "Un podcast de Bamenda",
   "home.intro":
-    "Des conversations sincères avec des personnes de Bamenda qui sont plus loin sur le chemin. Notre nouveau site arrive bientôt. En attendant, vous pouvez regarder tous les épisodes sur YouTube.",
+    "De longues conversations sincères avec des Camerounais qui sont plus loin sur le chemin : fondateurs, bâtisseurs, artistes et leaders. Écoutez-les assez longtemps, et vous commencez à penser comme eux.",
+  "home.watchLatest": "Regarder le dernier épisode",
+  "home.allEpisodes": "Tous les épisodes",
+  "home.latest": "Dernier épisode",
+  "home.recent": "Autres conversations",
+  "home.philosophyBody":
+    "Les musiciens apprennent en écoutant les grands jusqu'à ce que leur jeu commence à leur ressembler. Nous croyons que la vie fonctionne de la même façon. Asseyez-vous avec des personnes qui sont plus loin, écoutez leur façon de penser, et vous commencez à grandir dans la même direction.",
+  "home.cgBody":
+    "Notre rencontre en personne à Bamenda, où des jeunes parlent franchement d'une vraie question.",
+  "home.cgLink": "En savoir plus",
+  "home.subscribeTitle": "Ne manquez aucune conversation",
+  "home.subscribeBody":
+    "Les nouveaux épisodes sortent sur YouTube. Abonnez-vous pour les voir en premier.",
+  "home.subscribe": "S'abonner sur YouTube",
+  "home.whatsapp": "Écrivez-nous sur WhatsApp",
+  "home.noEpisodes":
+    "Les premiers épisodes arrivent bientôt. En attendant, retrouvez-nous sur YouTube.",
   "home.watch": "Regarder sur YouTube",
   "home.email": "Nous écrire",
+
+  "episodes.metaTitle": "Épisodes | Further Than Here",
+  "episodes.metaDescription":
+    "Toutes les conversations de Further Than Here, de la plus récente. Des fondateurs, bâtisseurs et leaders du Cameroun, avec leurs propres mots.",
+  "episodes.title": "Épisodes",
+  "episodes.intro": "Toutes nos conversations, de la plus récente à la plus ancienne.",
+  "episodes.none": "Pas encore d'épisodes. Ils arrivent bientôt.",
+  "episodes.play": "Lire l'épisode : {title}",
+  "episodes.playHint": "Touchez pour lire. La vidéo se charge depuis YouTube.",
+  "episodes.onYouTube": "Regarder sur YouTube",
+  "episodes.aboutGuest": "À propos de {name}",
+  "episodes.previous": "Épisode précédent",
+  "episodes.next": "Épisode suivant",
+  "episodes.back": "Tous les épisodes",
+  "episodes.englishNote": "Cette conversation est en anglais.",
+
+  "about.metaTitle": "À propos | Further Than Here",
+  "about.metaDescription":
+    "Pourquoi Further Than Here existe, ce que veut dire Listen. Model. Grow., et qui est derrière.",
+  "about.title":
+    "Nous nous asseyons avec ceux qui sont plus loin, pour que vous alliez plus loin aussi.",
+  "about.storyTitle": "Pourquoi nous avons commencé",
+  "about.storyBody":
+    "Further Than Here est né à Bamenda d'une idée simple : si vous écoutez assez longtemps des personnes qui ont fait quelque chose de leur vie, vous commencez à modeler votre vie sur la leur. La plupart des jeunes d'ici n'ont jamais l'occasion de s'asseoir en face d'un fondateur, d'un auteur ou d'un leader pour lui demander comment il a vraiment réussi. Alors nous vous apportons ces conversations.",
+  "about.missionTitle": "Notre mission",
+  "about.missionBody":
+    "Donner aux jeunes de Bamenda et de tout le Cameroun un accès direct aux histoires, aux difficultés et aux stratégies de ceux qui ont réussi, pour que toute personne qui a un rêve ait un guide, un modèle, et la preuve que c'est possible.",
+  "about.howTitle": "Comment nous faisons",
+  "about.how1": "Un invité, un animateur, une conversation sincère de 30 à 45 minutes.",
+  "about.how2":
+    "Pas de script ni de panel. L'animateur pose les questions que vous voudriez poser.",
+  "about.how3":
+    "Chaque épisode se termine par une carte avec un verset biblique offerte à l'invité, une petite tradition pour clore chaque conversation.",
+  "about.hostTitle": "L'animateur",
+  "about.hostBody":
+    "Akumbom Wesley, dit Duke, est pianiste et directeur musical à Bamenda. Enseigner aux musiciens lui a appris qu'écouter est la meilleure façon de s'exercer. Further Than Here applique cela à la vie et au travail.",
+  "about.guestTitle": "Vous connaissez quelqu'un que nous devrions recevoir ?",
+  "about.guestBody":
+    "Nous cherchons toujours des Camerounais avec une histoire qui mérite d'être entendue. Dites-nous qui et pourquoi.",
+  "about.suggest": "Proposer un invité sur WhatsApp",
+  "about.suggestMessage": "Bonjour Further Than Here, j'aimerais proposer un invité : ",
 
   "footer.about": "Un podcast de Bamenda pour écouter celles et ceux qui sont plus loin devant.",
   "footer.watchHeading": "Regarder",
