@@ -60,7 +60,7 @@ export function VideoPlayer({
         width={640}
         height={360}
         fetchPriority="high"
-        className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
+        className="shimmer-dark size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
       />
       <span className="absolute inset-0 bg-stage/10 transition-colors duration-300 group-hover:bg-stage/0" />
       <span className="absolute inset-0 flex items-center justify-center">

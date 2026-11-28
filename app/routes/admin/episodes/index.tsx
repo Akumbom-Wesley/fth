@@ -132,7 +132,7 @@ export default function Episodes({ loaderData, actionData }: Route.ComponentProp
                   width={160}
                   height={90}
                   loading="lazy"
-                  className="aspect-video w-32 rounded object-cover"
+                  className="shimmer aspect-video w-32 rounded object-cover"
                 />
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">{v.title}</p>
@@ -186,7 +186,7 @@ export default function Episodes({ loaderData, actionData }: Route.ComponentProp
                       width={160}
                       height={90}
                       loading="lazy"
-                      className="aspect-video w-24 rounded object-cover"
+                      className="shimmer aspect-video w-24 rounded object-cover"
                     />
                   ) : (
                     <div className="aspect-video w-24 rounded bg-surface-alt" />

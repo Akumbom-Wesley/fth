@@ -14,7 +14,6 @@ export type PublicEpisode = {
   guestBio: string;
   summary: string[];
   videoId: string;
-  topic: string;
   thumb: string;
   thumbLarge: string;
   thumbHd: string;
@@ -38,7 +37,6 @@ export function toPublicEpisode(e: EpisodeRow, locale: Locale): PublicEpisode {
     guestBio: (fr && e.guestBioFr ? e.guestBioFr : e.guestBioEn) ?? "",
     summary,
     videoId,
-    topic: e.topic,
     thumb: thumbnailUrl(videoId),
     thumbLarge: thumbnailUrl(videoId, "large"),
     thumbHd: thumbnailHdUrl(videoId),

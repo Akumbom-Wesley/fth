@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Play, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Play, Search, X } from "lucide-react";
 import { Form, Link } from "react-router";
 import { localeOf } from "~/common-ground/public.server";
 import { PlayDialog } from "~/components/podcast/play-dialog";
@@ -10,7 +10,6 @@ import { cn } from "~/lib/utils";
 import { type BrowseQuery, browse, queryHref, readQuery } from "~/podcast/browse";
 import { publishedEpisodes, syncIfStale } from "~/podcast/episodes.server";
 import { toPublicEpisode } from "~/podcast/public.server";
-import { isTopic, TOPIC_LABEL, TOPICS } from "~/podcast/topics";
 import { watchUrl } from "~/podcast/youtube";
 import type { Route } from "./+types/index";
 
@@ -32,45 +31,19 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       now - Date.parse(`${e.releasedOn}T00:00:00Z`) < NEW_FOR_DAYS * 86400_000,
   }));
   const query = readQuery(new URL(request.url).searchParams);
-  // Only offer topics that have at least one episode.
-  const topics = TOPICS.filter((t) => all.some((e) => e.topic === t));
-  return { query, topics, count: all.length, ...browse(all, query) };
+  return { query, count: all.length, ...browse(all, query) };
 }
 
 const label = "text-xs font-semibold uppercase tracking-[0.18em]";
 
-function Chip({
-  to,
-  active,
-  children,
-}: {
-  to: string;
-  active: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      to={to}
-      preventScrollReset
-      aria-current={active ? "true" : undefined}
-      className={cn(
-        "inline-flex h-9 shrink-0 items-center rounded-sm px-3.5 text-sm font-semibold transition-colors",
-        active ? "bg-ink text-white" : "bg-surface-alt text-ink-muted hover:bg-line hover:text-ink",
-      )}
-    >
-      {children}
-    </Link>
-  );
-}
-
 export default function Episodes({ loaderData }: Route.ComponentProps) {
   const t = useT();
   const locale = useLocale();
-  const { query, topics, count, items, total, page, pages, from, to: last } = loaderData;
+  const { query, count, items, total, page, pages, from, to: last } = loaderData;
   const base = localizePath("/episodes", locale);
   const href = (change: Partial<BrowseQuery>) => queryHref(base, query, change);
   const ep = (slug: string) => localizePath(`/episodes/${slug}`, locale);
-  const filtered = Boolean(query.q || query.topic);
+  const filtered = Boolean(query.q) || query.sort !== "newest";
 
   return (
     <>
@@ -94,7 +67,6 @@ export default function Episodes({ loaderData }: Route.ComponentProps) {
             className="flex w-full animate-rise lg:w-[26rem]"
             style={{ animationDelay: "150ms" }}
           >
-            {query.topic && <input type="hidden" name="topic" value={query.topic} />}
             {query.sort !== "newest" && <input type="hidden" name="sort" value={query.sort} />}
             <label htmlFor="q" className="sr-only">
               {t("episodes.searchLabel")}
@@ -123,26 +95,23 @@ export default function Episodes({ loaderData }: Route.ComponentProps) {
         </div>
       </section>
 
-      {/* Filters */}
+      {/* Order and count */}
       <div className="sticky top-0 z-20 border-b border-line bg-surface/90 backdrop-blur">
         <div className="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-8">
-          <nav
-            aria-label={t("episodes.searchLabel")}
-            className="-mx-1 flex gap-2 overflow-x-auto px-1"
-          >
-            <Chip to={href({ topic: "" })} active={!query.topic}>
-              {t("episodes.allTopics")}
-            </Chip>
-            {topics.map((topic) => (
-              <Chip key={topic} to={href({ topic })} active={query.topic === topic}>
-                {t(TOPIC_LABEL[topic])}
-              </Chip>
-            ))}
-          </nav>
-          <div className="flex items-center gap-4 text-sm">
-            <span className="text-ink-muted">
-              {t("episodes.showing", { from, to: last, total })}
-            </span>
+          <p className="text-sm text-ink-muted">
+            {t("episodes.showing", { from, to: last, total })}
+          </p>
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            {filtered && (
+              <Link
+                to={base}
+                preventScrollReset
+                className="inline-flex h-9 items-center gap-1.5 rounded-sm px-3 font-semibold text-ink ring-1 ring-line ring-inset transition-colors hover:ring-ink"
+              >
+                <X className="size-4" aria-hidden="true" />
+                {t("episodes.clear")}
+              </Link>
+            )}
             <div className="flex rounded-sm bg-surface-alt p-0.5">
               {(["newest", "oldest"] as const).map((sort) => (
                 <Link
@@ -191,7 +160,7 @@ export default function Episodes({ loaderData }: Route.ComponentProps) {
                     width={640}
                     height={360}
                     loading="lazy"
-                    className="aspect-video w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    className="shimmer aspect-video w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                   />
                   <PlayDialog
                     videoId={e.videoId}
@@ -211,15 +180,6 @@ export default function Episodes({ loaderData }: Route.ComponentProps) {
                   {e.isNew && <span className="text-brand">{t("episodes.newRelease")}</span>}
                   {e.released && (
                     <span className="font-normal normal-case tracking-normal">{e.released}</span>
-                  )}
-                  {isTopic(e.topic) && (
-                    <Link
-                      to={href({ topic: e.topic })}
-                      preventScrollReset
-                      className="rounded-sm bg-brand-tint px-2 py-0.5 text-brand hover:bg-brand hover:text-white"
-                    >
-                      {t(TOPIC_LABEL[e.topic])}
-                    </Link>
                   )}
                 </p>
                 <h2 className="mt-2 text-xl font-semibold leading-snug tracking-tight">

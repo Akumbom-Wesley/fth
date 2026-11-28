@@ -28,7 +28,6 @@ export async function loader({ params }: Route.LoaderArgs) {
       summaryEn: e.summaryEn,
       summaryFr: e.summaryFr,
       youtube: e.youtubeVideoId ?? "",
-      topic: e.topic,
       releasedOn: e.releasedOn ?? "",
       status: e.status,
     },

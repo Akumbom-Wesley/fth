@@ -36,6 +36,25 @@
   --animate-rise: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-marquee: marquee 45s linear infinite;
   --animate-pulse-ring: pulse-ring 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+  --animate-loading-bar: loading-bar 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes loading-bar {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(300%);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 150% 0;
+    }
+    to {
+      background-position: -50% 0;
+    }
+  }
 
   @keyframes rise {
     from {
@@ -227,9 +246,38 @@
   transform: none;
 }
 
+/*
+ * Picture placeholders: a soft moving shine behind an image while it loads.
+ * The image covers it once it arrives. "shimmer-dark" is for dark bands.
+ */
+.shimmer,
+.shimmer-dark {
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+.shimmer {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-surface-alt) 30%,
+    var(--color-line) 50%,
+    var(--color-surface-alt) 70%
+  );
+}
+.shimmer-dark {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-stage) 30%,
+    var(--color-stage-line) 50%,
+    var(--color-stage) 70%
+  );
+}
+
 /* Anyone who asks their phone for less motion gets none. */
 @media (prefers-reduced-motion: reduce) {
   .animate-rise,
+  .shimmer,
+  .shimmer-dark,
+  .animate-loading-bar,
   .animate-marquee,
   .animate-pulse-ring {
     /* biome-ignore lint/complexity/noImportantStyles: switching motion off must win over every animation */

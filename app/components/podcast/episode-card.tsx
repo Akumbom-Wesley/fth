@@ -27,7 +27,7 @@ export function EpisodeCard({ e, className }: { e: CardEpisode; className?: stri
           height={270}
           loading="lazy"
           decoding="async"
-          className="aspect-video w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
+          className="shimmer aspect-video w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
         />
       </div>
       <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">

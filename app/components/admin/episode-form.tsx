@@ -3,7 +3,6 @@ import { Field } from "~/components/forms/field";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Textarea } from "~/components/ui/textarea";
-import { TOPIC_NAME, TOPICS } from "~/podcast/topics";
 
 type Values = Record<string, unknown>;
 type Errors = Record<string, string | undefined>;
@@ -69,31 +68,6 @@ export function EpisodeForm({
         </div>
         {area("guestBioEn", "Short bio (optional)", "Two or three sentences.", 3)}
         {area("guestBioFr", "Short bio in French (optional)", undefined, 3)}
-      </Section>
-
-      <Section title="Topic">
-        <Field
-          id="topic"
-          label="Topic"
-          error={errors.topic}
-          help="Used for the filters on the Episodes page."
-        >
-          {(a) => (
-            <select
-              {...a}
-              name="topic"
-              defaultValue={v("topic")}
-              className="h-11 w-full rounded-md border border-input bg-surface px-3 text-base"
-            >
-              <option value="">No topic yet</option>
-              {TOPICS.map((t) => (
-                <option key={t} value={t}>
-                  {TOPIC_NAME[t]}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
       </Section>
 
       <Section title="Status">

@@ -67,7 +67,7 @@ function ArtWall({ art }: { art: Art[] }) {
               alt=""
               width={640}
               height={360}
-              className="aspect-video w-60 rounded-sm object-cover sm:w-80 lg:w-96"
+              className="shimmer-dark aspect-video w-60 rounded-sm object-cover sm:w-80 lg:w-96"
             />
           ))}
         </div>
@@ -76,34 +76,72 @@ function ArtWall({ art }: { art: Art[] }) {
   );
 }
 
-/** Guest names drifting slowly across the page. Pauses on hover. */
-function GuestStrip({ names, title }: { names: string[]; title: string }) {
+/**
+ * Guests so far: two ribbons crossing the page at a slight angle, moving in
+ * opposite directions. The first carries the label and the names on FTH
+ * green; the second repeats them on the dark stage colour.
+ */
+function GuestRibbons({
+  names,
+  label: eyebrow,
+  title,
+}: {
+  names: string[];
+  label: string;
+  title: string;
+}) {
   if (names.length === 0) return null;
-  const row = (hidden: boolean) => (
+  // Repeat so each ribbon is wider than any screen, then double for a seamless loop.
+  const items = Array.from(
+    { length: Math.max(10, names.length * 2) },
+    (_, i) => names[i % names.length],
+  );
+  const run = (tone: "green" | "dark", hidden: boolean) => (
     <ul
       aria-hidden={hidden || undefined}
-      className="flex shrink-0 items-center gap-10 pr-10 sm:gap-16 sm:pr-16"
+      className="flex shrink-0 items-center gap-8 pr-8 sm:gap-12 sm:pr-12"
     >
-      {names.map((n) => (
+      {items.map((n, i) => (
         <li
-          key={n}
-          className="flex items-center gap-10 whitespace-nowrap text-2xl font-light tracking-tight text-ink sm:gap-16 sm:text-4xl"
+          // biome-ignore lint/suspicious/noArrayIndexKey: names repeat on purpose
+          key={`${n}-${i}`}
+          className="flex items-center gap-8 whitespace-nowrap text-2xl font-light tracking-tight sm:gap-12 sm:text-4xl"
         >
           {n}
-          <span aria-hidden="true" className="size-2 rounded-full bg-brand sm:size-2.5" />
+          <span
+            aria-hidden="true"
+            className={`size-2 rounded-full ${tone === "green" ? "bg-brand-glow" : "bg-brand"}`}
+          />
         </li>
       ))}
     </ul>
   );
   return (
     <section
-      aria-label={title}
-      className="reveal overflow-hidden border-b border-line py-14 sm:py-20"
+      aria-labelledby="guests"
+      className="relative overflow-hidden pt-4 pb-16 sm:pt-6 sm:pb-24"
     >
-      <p className={`${label} mx-auto w-full max-w-page px-5 text-ink-muted sm:px-8`}>{title}</p>
-      <div className="mt-8 flex w-max animate-marquee hover:[animation-play-state:paused]">
-        {row(false)}
-        {row(true)}
+      <div className="reveal mx-auto mb-10 w-full max-w-page px-5 sm:mb-14 sm:px-8">
+        <p className={`${label} text-brand`}>{eyebrow}</p>
+        <h2 id="guests" className="mt-3 text-4xl font-light tracking-[-0.03em] sm:text-5xl">
+          {title}
+        </h2>
+      </div>
+      <p className="sr-only">{names.join(", ")}</p>
+      <div className="relative z-10 -mx-8 -rotate-2 bg-brand py-5 text-white shadow-xl shadow-stage/20 sm:py-7">
+        <div className="flex w-max animate-marquee" style={{ animationDuration: "60s" }}>
+          {run("green", true)}
+          {run("green", true)}
+        </div>
+      </div>
+      <div className="-mx-8 -mt-3 rotate-2 bg-stage py-5 text-white/90 sm:-mt-4 sm:py-7">
+        <div
+          className="flex w-max animate-marquee"
+          style={{ animationDuration: "75s", animationDirection: "reverse" }}
+        >
+          {run("dark", true)}
+          {run("dark", true)}
+        </div>
       </div>
     </section>
   );
@@ -184,7 +222,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       </section>
 
       {/* About the show (after Acquired's photo-and-story block) */}
-      <section className="mx-auto grid w-full max-w-page items-center gap-10 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-2 lg:gap-20">
+      <section className="mx-auto grid w-full max-w-page items-center gap-10 px-5 pt-20 pb-14 sm:px-8 sm:pt-28 sm:pb-20 lg:grid-cols-2 lg:gap-20">
         {latest && (
           <figure className="reveal">
             <img
@@ -193,7 +231,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               width={1280}
               height={720}
               loading="lazy"
-              className="aspect-[4/3] w-full rounded-sm object-cover"
+              className="shimmer aspect-[4/3] w-full rounded-sm object-cover"
             />
             <figcaption className="mt-3 text-xs uppercase tracking-[0.14em] text-ink-muted">
               {latest.label} · {latest.guestName}
@@ -219,7 +257,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
       </section>
 
-      <GuestStrip names={guests} title={t("home.guestsLabel")} />
+      <GuestRibbons names={guests} label={t("home.guestsLabel")} title={t("home.guestsTitle")} />
 
       {/* Common Ground and Subscribe */}
       <section className="mx-auto grid w-full max-w-page gap-4 px-5 py-20 sm:px-8 sm:py-28 md:grid-cols-2">

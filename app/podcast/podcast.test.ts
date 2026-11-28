@@ -142,22 +142,12 @@ describe("the first episodes", async () => {
 
 describe("browsing episodes", async () => {
   const { browse, queryHref, readQuery } = await import("./browse");
-  const ep = (number: number, title: string, guestName: string, topic: string) => ({
-    number,
-    title,
-    guestName,
-    guestRole: "",
-    summary: [`Summary of ${title}`],
-    topic,
-  });
-  const all = Array.from({ length: 8 }, (_, i) =>
-    ep(
-      i + 1,
-      `Title ${i + 1}`,
-      i === 2 ? "Fonguong Édrick" : `Guest ${i + 1}`,
-      i % 2 ? "tech" : "growth",
-    ),
-  );
+  const all = Array.from({ length: 8 }, (_, i) => ({
+    number: i + 1,
+    title: i === 1 ? "Forget Motivation. Build a Reading Habit" : `Title ${i + 1}`,
+    guestName: i === 2 ? "Fonguong Édrick" : `Guest ${i + 1}`,
+    summary: ["mentioned only in the summary"],
+  }));
   const q = (s: string) => readQuery(new URLSearchParams(s));
 
   it("pages newest first, six at a time", () => {
@@ -168,23 +158,17 @@ describe("browsing episodes", async () => {
     expect(browse(all, q("page=99")).page).toBe(2);
   });
 
-  it("filters by topic, searches without accents, and sorts oldest first", () => {
-    expect(browse(all, q("topic=tech")).items.every((e) => e.topic === "tech")).toBe(true);
+  it("searches only guest names and titles, without accents", () => {
     expect(browse(all, q("q=edrick")).items.map((e) => e.number)).toEqual([3]);
-    expect(browse(all, q("sort=oldest")).items[0].number).toBe(1);
-    expect(browse(all, q("q=nobody")).total).toBe(0);
+    expect(browse(all, q("q=reading")).items.map((e) => e.number)).toEqual([2]);
+    expect(browse(all, q("q=summary")).total).toBe(0);
   });
 
-  it("ignores made-up values and builds clean links", () => {
-    expect(q("topic=cooking&page=-3&sort=sideways")).toEqual({
-      q: "",
-      topic: "",
-      sort: "newest",
-      page: 1,
-    });
-    expect(queryHref("/episodes", q("topic=tech&page=2"), { page: 3 })).toBe(
-      "/episodes?topic=tech&page=3",
+  it("sorts oldest first when asked, and builds clean links", () => {
+    expect(browse(all, q("sort=oldest")).items[0].number).toBe(1);
+    expect(q("page=-3&sort=sideways")).toEqual({ q: "", sort: "newest", page: 1 });
+    expect(queryHref("/episodes", q("sort=oldest&page=2"), { page: 3 })).toBe(
+      "/episodes?sort=oldest&page=3",
     );
-    expect(queryHref("/episodes", q("topic=tech&page=2"), { topic: "" })).toBe("/episodes");
   });
 });

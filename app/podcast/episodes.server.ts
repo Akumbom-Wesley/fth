@@ -89,7 +89,6 @@ export async function syncYouTube(
           youtube: full.videoId,
           releasedOn: s.releasedOn,
           status: "published",
-          topic: "",
         },
         { createdBy: null },
       );
@@ -172,7 +171,6 @@ const episodeColumns = {
   summaryEn: schema.episodes.summaryEn,
   summaryFr: schema.episodes.summaryFr,
   youtubeVideoId: schema.episodes.youtubeVideoId,
-  topic: schema.episodes.topic,
   releasedOn: schema.episodes.releasedOn,
   status: schema.episodes.status,
   guestId: schema.guests.id,
@@ -296,7 +294,6 @@ export async function saveEpisode(
     summaryEn: data.summaryEn,
     summaryFr: data.summaryFr,
     youtubeVideoId: data.youtube,
-    topic: data.topic,
     releasedOn: data.releasedOn,
     status: data.status,
   };
