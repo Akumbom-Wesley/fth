@@ -49,9 +49,16 @@ export async function savePhoto(prefix: string, file: File): Promise<SaveResult>
   return { ok: true, key };
 }
 
+/** Files that ship with the site (public/...) are never deleted from here. */
 export async function deleteMedia(key: string | null | undefined) {
   const bucket = mediaBucket();
-  if (bucket && key) await bucket.delete(key);
+  if (bucket && key && !isBundled(key)) await bucket.delete(key);
 }
 
-export const mediaUrl = (key: string) => `/media/${key}`;
+/**
+ * Where a stored image lives. "public/images/guests/x.webp" ships with the site and
+ * is served as /images/guests/x.webp; anything else is in R2, served from /media/.
+ */
+const isBundled = (key: string) => key.startsWith("public/");
+export const mediaUrl = (key: string) =>
+  isBundled(key) ? `/${key.slice("public/".length)}` : `/media/${key}`;
