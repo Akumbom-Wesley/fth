@@ -18,6 +18,7 @@ export default [
   route("admin", "routes/admin/layout.tsx", [
     index("routes/admin/index.tsx"),
     route("audit", "routes/admin/audit.tsx"),
+    route("search", "routes/admin/search.tsx"),
     route("design", "routes/admin/design.tsx"),
     route("gatherings", "routes/admin/gatherings/index.tsx"),
     route("gatherings/new", "routes/admin/gatherings/new.tsx"),

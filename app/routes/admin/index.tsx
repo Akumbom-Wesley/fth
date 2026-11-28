@@ -1,6 +1,6 @@
 import { desc, eq, sql } from "drizzle-orm";
 import {
-  ArrowRight,
+  CalendarDays,
   CalendarPlus,
   ExternalLink,
   ListPlus,
@@ -8,6 +8,8 @@ import {
   RefreshCw,
   Send,
   UserPlus,
+  UsersRound,
+  Video,
 } from "lucide-react";
 import { Form, Link, redirect, useNavigation } from "react-router";
 import { teamMemberContext } from "~/auth/session.server";
@@ -176,29 +178,69 @@ export async function action({ context }: Route.ActionArgs) {
   }
 }
 
+/** Colour per section, so each card reads at a glance. Admin only (ADR 0008). */
+const TONE = {
+  green: {
+    card: "bg-emerald-50 ring-emerald-100",
+    icon: "bg-emerald-600 text-white",
+    chip: "bg-emerald-100 text-emerald-800",
+  },
+  blue: {
+    card: "bg-sky-50 ring-sky-100",
+    icon: "bg-sky-600 text-white",
+    chip: "bg-sky-100 text-sky-800",
+  },
+  amber: {
+    card: "bg-amber-50 ring-amber-100",
+    icon: "bg-amber-500 text-white",
+    chip: "bg-amber-100 text-amber-800",
+  },
+  violet: {
+    card: "bg-violet-50 ring-violet-100",
+    icon: "bg-violet-600 text-white",
+    chip: "bg-violet-100 text-violet-800",
+  },
+} as const;
+
+/** One short label, one number, one short chip. Nothing else. */
 function Stat({
-  label,
+  tone,
+  icon: Icon,
   value,
-  sub,
+  label,
+  chip,
   to,
 }: {
-  label: string;
+  tone: keyof typeof TONE;
+  icon: LucideIcon;
   value: string;
-  sub: string;
+  label: string;
+  chip: string;
   to: string;
 }) {
+  const t = TONE[tone];
   return (
     <Link
       to={to}
-      className="group flex flex-col rounded-lg border border-line bg-surface p-5 transition-colors hover:border-brand"
+      className={cn(
+        "group block min-w-0 rounded-xl p-4 ring-1 transition-transform hover:-translate-y-0.5",
+        t.card,
+      )}
     >
-      <span className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">
-        {label}
+      <span className="flex items-center justify-between gap-2">
+        <span className="text-sm font-medium text-ink-muted">{label}</span>
+        <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-lg", t.icon)}>
+          <Icon className="size-3.5" aria-hidden="true" />
+        </span>
       </span>
-      <span className="mt-3 text-3xl font-semibold tracking-tight">{value}</span>
-      <span className="mt-1 text-sm text-ink-muted">{sub}</span>
-      <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-brand opacity-0 transition-opacity group-hover:opacity-100">
-        Open <ArrowRight className="size-3.5" aria-hidden="true" />
+      <span className="mt-2 block text-2xl font-semibold leading-none tracking-tight">{value}</span>
+      <span
+        className={cn(
+          "mt-3 inline-block max-w-full truncate rounded-full px-2 py-0.5 text-xs font-semibold",
+          t.chip,
+        )}
+      >
+        {chip}
       </span>
     </Link>
   );
@@ -260,36 +302,42 @@ export default function Overview({ loaderData, actionData }: Route.ComponentProp
       </div>
 
       {/* Statistics */}
-      <section aria-label="Statistics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Statistics" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Stat
-          label="Episodes"
+          tone="green"
+          icon={Video}
           value={String(d.episodes.count)}
-          sub={`${d.episodes.views.toLocaleString("en-GB")} views on YouTube`}
+          label="Episodes"
+          chip={`${new Intl.NumberFormat("en", { notation: "compact" }).format(d.episodes.views)} views`}
           to="/admin/episodes"
         />
         <Stat
-          label="Guest pipeline"
+          tone="blue"
+          icon={UsersRound}
           value={String(d.pipeline.open)}
-          sub={
-            d.pipeline.next
-              ? `Requests open · next recording ${d.pipeline.next.day}`
-              : `Requests open · ${d.pipeline.scheduled} scheduled`
+          label="Requests"
+          chip={
+            d.pipeline.next ? `Next ${d.pipeline.next.day}` : `${d.pipeline.scheduled} scheduled`
           }
           to="/admin/guests"
         />
         <Stat
-          label="Send queue"
+          tone="amber"
+          icon={Send}
           value={String(d.queue.waiting)}
-          sub={`Waiting · ${d.queue.sentWeek} sent this week`}
+          label="To send"
+          chip={`${d.queue.sentWeek} this week`}
           to="/admin/queue"
         />
         <Stat
-          label="Common Ground"
-          value={d.gathering ? `${d.gathering.taken}/${d.gathering.capacity}` : "None"}
-          sub={
+          tone="violet"
+          icon={CalendarDays}
+          value={d.gathering ? `${d.gathering.taken}/${d.gathering.capacity}` : "0"}
+          label="Places"
+          chip={
             d.gathering
-              ? `Places taken for #${d.gathering.number} · ${d.gathering.waitlisted} waiting`
-              : "No gathering published"
+              ? `#${d.gathering.number} · ${d.gathering.waitlisted} waiting`
+              : "No gathering"
           }
           to={d.gathering ? `/admin/gatherings/${d.gathering.id}` : "/admin/gatherings"}
         />

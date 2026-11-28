@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   CalendarDays,
   ClipboardList,
+  Clock3,
   ExternalLink,
   LayoutDashboard,
   LogOut,
@@ -9,13 +10,14 @@ import {
   Menu,
   MessageSquareText,
   Palette,
+  Search,
   Send,
   UsersRound,
   Video,
   X,
 } from "lucide-react";
 import { type ComponentType, useEffect, useState } from "react";
-import { Form, NavLink, Outlet, useLocation, useNavigate } from "react-router";
+import { Form, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from "react-router";
 import { requireTeamMember, teamMemberContext } from "~/auth/session.server";
 import { Logo } from "~/components/brand/logo";
 import { getDb } from "~/db";
@@ -191,6 +193,78 @@ function SideMenu({
   );
 }
 
+/** Bamenda time, kept up to date. */
+function Clock() {
+  const fmt = () =>
+    new Intl.DateTimeFormat("en-GB", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Africa/Douala",
+    }).format(new Date());
+  const [now, setNow] = useState(fmt);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: fmt is pure; start one timer
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(fmt()), 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return (
+    <time
+      suppressHydrationWarning
+      className="hidden shrink-0 items-center gap-1.5 text-sm font-medium tabular-nums text-ink-muted lg:inline-flex"
+    >
+      <Clock3 className="size-4" aria-hidden="true" />
+      {now}
+    </time>
+  );
+}
+
+/** Search guests, episodes, gatherings and applicants. Press "/" to jump here. */
+function TeamSearch() {
+  const [params] = useSearchParams();
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const typing = target?.closest("input, textarea, select, [contenteditable]");
+      if (e.key === "/" && !typing) {
+        e.preventDefault();
+        document.getElementById("team-search")?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  return (
+    <Form
+      method="get"
+      action="/admin/search"
+      role="search"
+      className="relative min-w-0 flex-1 md:w-72 md:flex-none lg:w-80"
+    >
+      <Search
+        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-muted"
+        aria-hidden="true"
+      />
+      <input
+        id="team-search"
+        name="q"
+        type="search"
+        key={pathname === "/admin/search" ? params.get("q") : "search"}
+        defaultValue={pathname === "/admin/search" ? (params.get("q") ?? "") : ""}
+        placeholder="Search guests, episodes, people..."
+        aria-label="Search the team area"
+        className="h-9 w-full rounded-md border border-line bg-surface-alt pr-10 pl-9 text-sm outline-none placeholder:text-ink-muted focus:border-brand focus:bg-surface"
+      />
+      <kbd className="pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 rounded border border-line px-1.5 text-[11px] text-ink-muted md:block">
+        /
+      </kbd>
+    </Form>
+  );
+}
+
 const initials = (name: string) =>
   name
     .split(/\s+/)
@@ -250,7 +324,7 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
         >
           <Menu className="size-5" aria-hidden="true" />
         </button>
-        <nav aria-label="You are here" className="min-w-0 flex-1">
+        <nav aria-label="You are here" className="hidden min-w-0 flex-1 md:block">
           <ol className="flex min-w-0 items-center gap-2 text-sm">
             <li className="truncate font-semibold">
               <NavLink to={crumbs.sectionTo} className="hover:text-brand">
@@ -267,20 +341,24 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
             )}
           </ol>
         </nav>
+        <TeamSearch />
+        <Clock />
         {waiting > 0 && (
           <NavLink
             to="/admin/queue"
+            aria-label={`${waiting} messages to send`}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white hover:bg-brand-hover"
           >
             <Mail className="size-3.5" aria-hidden="true" />
-            {waiting} to send
+            {waiting}
+            <span className="hidden sm:inline">to send</span>
           </NavLink>
         )}
         <a
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="hidden shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium text-ink-muted hover:bg-surface-alt hover:text-ink sm:inline-flex"
+          className="hidden shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium text-ink-muted hover:bg-surface-alt hover:text-ink xl:inline-flex"
         >
           <ExternalLink className="size-4" aria-hidden="true" />
           View website
