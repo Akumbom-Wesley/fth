@@ -131,10 +131,71 @@ export const accessLinks = sqliteTable(
     expiresAt: text("expires_at"),
     revokedAt: text("revoked_at"),
     lastUsedAt: text("last_used_at"),
+    tokenSealed: text("token_sealed"),
   },
   (t) => [index("access_links_scope_idx").on(t.scopeType, t.scopeId)],
 );
 
+export const messageTemplates = sqliteTable("message_templates", {
+  key: text("key").primaryKey(),
+  label: text("label").notNull(),
+  bodyEn: text("body_en").notNull(),
+  bodyFr: text("body_fr").notNull(),
+  version: integer("version").notNull().default(1),
+  updatedBy: text("updated_by").references(() => teamMembers.id),
+  updatedAt: text("updated_at").notNull().default(now),
+});
+
+export const messageBatches = sqliteTable("message_batches", {
+  id: text("id").primaryKey(),
+  label: text("label").notNull(),
+  templateKey: text("template_key")
+    .notNull()
+    .references(() => messageTemplates.key),
+  createdBy: text("created_by").references(() => teamMembers.id),
+  createdAt: text("created_at").notNull().default(now),
+});
+
+export const outboundMessages = sqliteTable(
+  "outbound_messages",
+  {
+    id: text("id").primaryKey(),
+    personId: text("person_id")
+      .notNull()
+      .references(() => people.id),
+    applicationId: text("application_id").references(() => applications.id, {
+      onDelete: "cascade",
+    }),
+    templateKey: text("template_key")
+      .notNull()
+      .references(() => messageTemplates.key),
+    templateVersion: integer("template_version").notNull(),
+    language: text("language", { enum: ["en", "fr"] }).notNull(),
+    body: text("body").notNull(),
+    channel: text("channel", { enum: ["wa_link", "wa_cloud_api"] })
+      .notNull()
+      .default("wa_link"),
+    status: text("status", {
+      enum: ["queued", "opened", "sent", "skipped", "not_on_whatsapp"],
+    })
+      .notNull()
+      .default("queued"),
+    batchId: text("batch_id").references(() => messageBatches.id),
+    createdBy: text("created_by").references(() => teamMembers.id),
+    createdAt: text("created_at").notNull().default(now),
+    openedAt: text("opened_at"),
+    doneAt: text("done_at"),
+    doneBy: text("done_by").references(() => teamMembers.id),
+  },
+  (t) => [
+    index("outbound_messages_status_idx").on(t.status, t.createdAt),
+    index("outbound_messages_batch_idx").on(t.batchId),
+    index("outbound_messages_application_idx").on(t.applicationId),
+  ],
+);
+
+export type MessageTemplate = typeof messageTemplates.$inferSelect;
+export type OutboundMessage = typeof outboundMessages.$inferSelect;
 export type TeamMember = typeof teamMembers.$inferSelect;
 export type AuditEntry = typeof auditLog.$inferSelect;
 export type Gathering = typeof gatherings.$inferSelect;

@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
+import { linkKey } from "~/auth/link-key.server";
 import { submitApplication } from "~/common-ground/applicant.server";
 import {
   type ApplyErrors,
@@ -87,6 +88,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     language: locale,
     ipHash: hash,
     startsAt: g.startsAt,
+    linkKey: linkKey(),
   });
 
   if (outcome.kind === "already_applied") return data<ActionResult>({ kind: "already" }, 409);

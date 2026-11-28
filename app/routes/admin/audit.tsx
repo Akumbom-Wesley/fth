@@ -24,6 +24,8 @@ const LABELS: Record<string, string> = {
   "access_link.reissued": "New private link",
   "application.created": "Application",
   "application.submitted": "Application received",
+  "messages.queued": "Messages queued",
+  "template.updated": "Message edited",
 };
 
 /** Who did it, in words. */

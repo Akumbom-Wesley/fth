@@ -222,7 +222,7 @@ WhatsApp doesn't let an outside app press Send, so **fully automatic sending is 
 
 **Secret links (guests, applicants):**
 - Token: ≥128 bits from a CSPRNG, URL-safe (e.g. 22 base64url characters). `/g/<token>` for guests, `/a/<token>` for applicants.
-- Only a **hash** of the token is stored, so a leaked database doesn't leak working links.
+- Only a **hash** of the token is used to check it, so a leaked database doesn't leak working links. Each link is also stored **encrypted** with a Cloudflare secret (`LINK_KEY`) so the team can resend the same link (ADR 0016, 27 Nov 2026). Queued messages keep `{link}` as a placeholder until the moment of sending.
 - Each link has a single scope, so one token opens one guest portal or one application.
 - Revocable and re-issuable from admin (for "I lost my link" or "someone forwarded my link").
 - Expiry: applicant links expire 30 days after their gathering; guest links don't expire by default (guests come back for photos).

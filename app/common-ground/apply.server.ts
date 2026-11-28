@@ -17,6 +17,8 @@ export type ApplyInput = {
   personId: string;
   linkId: string;
   tokenHash: string;
+  /** The code, encrypted with LINK_KEY (ADR 0016), or null without a key. */
+  tokenSealed: string | null;
   gatheringId: string;
   name: string;
   phoneE164: string;
@@ -68,10 +70,17 @@ export function applyStatements(i: ApplyInput): Statement[] {
       ],
     },
     {
-      sql: `INSERT INTO access_links (id, token_hash, scope_type, scope_id, expires_at)
-            SELECT ?, ?, 'application', ?, ?
+      sql: `INSERT INTO access_links (id, token_hash, token_sealed, scope_type, scope_id, expires_at)
+            SELECT ?, ?, ?, 'application', ?, ?
             WHERE EXISTS (SELECT 1 FROM applications WHERE id = ?)`,
-      params: [i.linkId, i.tokenHash, i.applicationId, i.linkExpiresAt, i.applicationId],
+      params: [
+        i.linkId,
+        i.tokenHash,
+        i.tokenSealed,
+        i.applicationId,
+        i.linkExpiresAt,
+        i.applicationId,
+      ],
     },
   ];
 }

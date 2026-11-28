@@ -26,3 +26,4 @@ Short records of significant decisions: what we decided, why, and what it costs 
 | [0013](0013-scrum-delivery.md) | Scrum sprints, each validated on the deployed site | Accepted |
 | [0014](0014-team-sign-in.md) | Team sign-in: Google written by hand, database sessions, audit log | Accepted |
 | [0015](0015-french-urls-and-translations.md) | French at `/fr` addresses, typed translation files | Accepted |
+| [0016](0016-resendable-private-links.md) | Private links also kept encrypted so the team can resend them (amends 0005) | Accepted |

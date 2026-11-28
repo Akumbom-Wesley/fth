@@ -20,6 +20,9 @@ export default [
     route("gatherings/new", "routes/admin/gatherings/new.tsx"),
     route("gatherings/:id", "routes/admin/gatherings/detail.tsx"),
     route("gatherings/:id/edit", "routes/admin/gatherings/edit.tsx"),
+    route("queue", "routes/admin/queue.tsx"),
+    route("messages", "routes/admin/messages/index.tsx"),
+    route("messages/:key", "routes/admin/messages/edit.tsx"),
   ]),
 
   // Public site. English at "/", French at "/fr/..." (ADR 0015).

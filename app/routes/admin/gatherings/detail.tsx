@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
+import { linkKey } from "~/auth/link-key.server";
 import { teamMemberContext } from "~/auth/session.server";
 import {
   countsFor,
@@ -24,6 +25,7 @@ import {
 } from "~/components/ui/table";
 import { getDb, schema } from "~/db";
 import { logAudit, requestIp } from "~/lib/audit.server";
+import { queueForApplications } from "~/messages/queue.server";
 import type { Route } from "./+types/detail";
 
 const OCCUPATION: Record<string, string> = {
@@ -90,10 +92,41 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   const member = context.get(teamMemberContext);
   if (!member) throw redirect("/auth/sign-in");
   const form = await request.formData();
+  const intent = String(form.get("intent") ?? "replaceLink");
   const applicationId = String(form.get("applicationId") ?? "");
   const db = getDb();
   const g = await getGathering(db, params.id);
   if (!g) throw data(null, { status: 404 });
+
+  // Queue the "private link" message for one, some or everyone (ADR 0016).
+  if (intent === "queueOne" || intent === "queueSelected" || intent === "queueAll") {
+    let ids: string[];
+    if (intent === "queueOne") ids = [applicationId];
+    else if (intent === "queueSelected") ids = form.getAll("selected").map(String);
+    else {
+      const all = await listApplications(db, g.id);
+      ids = all.filter((a) => a.status !== "cancelled").map((a) => a.id);
+    }
+    if (ids.length === 0) return { error: "Tick at least one person first." };
+    const result = await queueForApplications(db, {
+      gatheringId: g.id,
+      applicationIds: ids,
+      templateKey: "cg_link",
+      createdBy: member.id,
+      batchLabel: `Private links, Common Ground #${g.number}`,
+    });
+    await logAudit(db, {
+      actorType: "team",
+      actorId: member.id,
+      action: "messages.queued",
+      targetType: "gathering",
+      targetId: g.id,
+      details: { template: "cg_link", queued: result.queued, alreadyQueued: result.alreadyQueued },
+      ip: requestIp(request),
+    });
+    if (intent === "queueOne" && result.queued === 1) throw redirect("/admin/queue");
+    return { queued: result };
+  }
 
   const [app] = await db
     .select({
@@ -108,7 +141,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     .limit(1);
   if (!app) return { error: "That application was not found." };
 
-  const token = await reissueApplicationLink(db, app.id, g.startsAt);
+  const token = await reissueApplicationLink(db, app.id, g.startsAt, linkKey());
   await logAudit(db, {
     actorType: "team",
     actorId: member.id,
@@ -183,13 +216,62 @@ export default function GatheringDetail({ loaderData, actionData }: Route.Compon
           </AlertDescription>
         </Alert>
       )}
+      {actionData && "queued" in actionData && actionData.queued && (
+        <Alert className="mt-8">
+          <AlertTitle>
+            {actionData.queued.queued === 0
+              ? "Nothing new to queue"
+              : `Queued ${actionData.queued.queued} message${actionData.queued.queued === 1 ? "" : "s"}`}
+          </AlertTitle>
+          <AlertDescription>
+            {actionData.queued.alreadyQueued > 0 && (
+              <p>
+                {actionData.queued.alreadyQueued} already had this message waiting, so they were
+                skipped.
+              </p>
+            )}
+            <Link
+              to="/admin/queue"
+              className="mt-1 inline-block font-semibold text-brand underline"
+            >
+              Open the send queue
+            </Link>
+          </AlertDescription>
+        </Alert>
+      )}
       {actionData && "error" in actionData && (
         <Alert variant="destructive" className="mt-8">
           <AlertDescription>{actionData.error}</AlertDescription>
         </Alert>
       )}
 
-      <h2 className="mt-10 text-xl font-semibold tracking-tight">Applications</h2>
+      <div className="mt-10 flex flex-wrap items-end justify-between gap-3">
+        <h2 className="text-xl font-semibold tracking-tight">Applications</h2>
+        {applications.length > 0 && (
+          <Form method="post" id="bulk" className="flex flex-wrap gap-2">
+            <Button
+              type="submit"
+              name="intent"
+              value="queueSelected"
+              variant="outline"
+              size="sm"
+              disabled={busy}
+            >
+              Send links to ticked
+            </Button>
+            <Button
+              type="submit"
+              name="intent"
+              value="queueAll"
+              variant="outline"
+              size="sm"
+              disabled={busy}
+            >
+              Send links to everyone
+            </Button>
+          </Form>
+        )}
+      </div>
       {applications.length === 0 ? (
         <p className="mt-4 rounded-lg border border-dashed border-line bg-surface p-8 text-center text-ink-muted">
           No applications yet.
@@ -199,6 +281,9 @@ export default function GatheringDetail({ loaderData, actionData }: Route.Compon
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-10">
+                  <span className="sr-only">Tick</span>
+                </TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead>WhatsApp</TableHead>
                 <TableHead>Status</TableHead>
@@ -213,6 +298,16 @@ export default function GatheringDetail({ loaderData, actionData }: Route.Compon
             <TableBody>
               {applications.map((a) => (
                 <TableRow key={a.id}>
+                  <TableCell>
+                    <input
+                      type="checkbox"
+                      name="selected"
+                      value={a.id}
+                      form="bulk"
+                      aria-label={`Tick ${a.name}`}
+                      className="size-5 accent-brand"
+                    />
+                  </TableCell>
                   <TableCell className="font-medium">
                     {a.name}
                     {a.language === "fr" && <span className="ml-2 text-xs text-ink-muted">FR</span>}
@@ -231,10 +326,28 @@ export default function GatheringDetail({ loaderData, actionData }: Route.Compon
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-ink-muted">{a.applied}</TableCell>
                   <TableCell>
-                    <Form method="post">
+                    <Form method="post" className="flex gap-1">
                       <input type="hidden" name="applicationId" value={a.id} />
-                      <Button type="submit" variant="ghost" size="sm" disabled={busy}>
-                        New link
+                      <Button
+                        type="submit"
+                        name="intent"
+                        value="queueOne"
+                        variant="ghost"
+                        size="sm"
+                        disabled={busy}
+                      >
+                        Send link
+                      </Button>
+                      <Button
+                        type="submit"
+                        name="intent"
+                        value="replaceLink"
+                        variant="ghost"
+                        size="sm"
+                        disabled={busy}
+                        title="Use if a link was shared with someone else. The old link stops working."
+                      >
+                        Replace link
                       </Button>
                     </Form>
                   </TableCell>
