@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   CalendarDays,
   ClipboardList,
+  ExternalLink,
   LayoutDashboard,
   LogOut,
   Mail,
@@ -190,10 +191,42 @@ function SideMenu({
   );
 }
 
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join("");
+
+const SUB_PAGE: Record<string, string> = {
+  new: "New",
+  bulk: "Bulk requests",
+  edit: "Edit",
+};
+
+/** "Guests / Bulk requests": the menu section, then the page inside it. */
+function crumbsFor(pathname: string) {
+  const path = pathname.replace(/\/+$/, "") || "/admin";
+  const items = MENU.flatMap((g) => g.items);
+  const section =
+    items
+      .filter((i) => path === i.to || (i.to !== "/admin" && path.startsWith(`${i.to}/`)))
+      .sort((a, b) => b.to.length - a.to.length)[0] ??
+    (path.startsWith("/admin/applications")
+      ? items.find((i) => i.to === "/admin/gatherings")
+      : undefined) ??
+    items[0];
+  if (path === section.to) return { section: section.label, sectionTo: section.to, page: null };
+  const last = path.split("/").pop() ?? "";
+  return { section: section.label, sectionTo: section.to, page: SUB_PAGE[last] ?? "Details" };
+}
+
 export default function AdminLayout({ loaderData }: Route.ComponentProps) {
   const { member, waiting } = loaderData;
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  const crumbs = crumbsFor(pathname);
 
   // Close the drawer after moving to another page.
   // biome-ignore lint/correctness/useExhaustiveDependencies: run on every page change
@@ -206,27 +239,58 @@ export default function AdminLayout({ loaderData }: Route.ComponentProps) {
         <SideMenu waiting={waiting} member={member} />
       </aside>
 
-      {/* Phones and tablets: a top bar and a drawer */}
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-surface px-4 lg:hidden">
+      {/* The permanent top bar: where you are, what's waiting, the website, you */}
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur sm:px-6 lg:ml-64 lg:px-8">
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open the menu"
           aria-expanded={open}
-          className="flex size-10 items-center justify-center rounded-md hover:bg-surface-alt"
+          className="flex size-10 items-center justify-center rounded-md hover:bg-surface-alt lg:hidden"
         >
           <Menu className="size-5" aria-hidden="true" />
         </button>
-        <Logo height={22} />
+        <nav aria-label="You are here" className="min-w-0 flex-1">
+          <ol className="flex min-w-0 items-center gap-2 text-sm">
+            <li className="truncate font-semibold">
+              <NavLink to={crumbs.sectionTo} className="hover:text-brand">
+                {crumbs.section}
+              </NavLink>
+            </li>
+            {crumbs.page && (
+              <>
+                <li aria-hidden="true" className="text-ink-muted">
+                  /
+                </li>
+                <li className="truncate text-ink-muted">{crumbs.page}</li>
+              </>
+            )}
+          </ol>
+        </nav>
         {waiting > 0 && (
           <NavLink
             to="/admin/queue"
-            className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white hover:bg-brand-hover"
           >
             <Mail className="size-3.5" aria-hidden="true" />
             {waiting} to send
           </NavLink>
         )}
+        <a
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hidden shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium text-ink-muted hover:bg-surface-alt hover:text-ink sm:inline-flex"
+        >
+          <ExternalLink className="size-4" aria-hidden="true" />
+          View website
+        </a>
+        <span
+          title={member?.name}
+          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-tint text-xs font-semibold text-brand"
+        >
+          {initials(member?.name ?? "")}
+        </span>
       </header>
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
