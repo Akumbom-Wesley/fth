@@ -35,15 +35,19 @@ export function StarPicker({
   name = "rating",
   defaultValue,
   invalid,
+  size = "lg",
 }: {
   name?: string;
   defaultValue?: number;
   invalid?: boolean;
+  size?: "sm" | "lg";
 }) {
   const t = useT();
   return (
     <fieldset className="grid gap-2">
-      <legend className="mb-2 text-sm font-medium">{t("reviews.stars")}</legend>
+      <legend className={cn("text-sm font-medium", size === "sm" ? "mb-1.5" : "mb-2")}>
+        {t("reviews.stars")}
+      </legend>
       <div className="star-picker flex flex-row-reverse justify-end gap-1">
         {[5, 4, 3, 2, 1].map((n) => (
           <label key={n} className="cursor-pointer">
@@ -56,7 +60,13 @@ export function StarPicker({
               className="sr-only"
             />
             <span className="sr-only">{t("reviews.starN", { n })}</span>
-            <Star aria-hidden="true" className="size-9 rounded-sm text-line transition-colors" />
+            <Star
+              aria-hidden="true"
+              className={cn(
+                "rounded-sm text-line transition-colors",
+                size === "sm" ? "size-8" : "size-9",
+              )}
+            />
           </label>
         ))}
       </div>
@@ -90,7 +100,7 @@ export function ReviewCard({ r, showEpisode = false }: { r: PublicReview; showEp
   );
 }
 
-/** The listener form on episode pages. Every check happens on the server. */
+/** The listener form on episode pages, kept compact. Every check happens on the server. */
 export function ListenerReviewForm({
   errors,
   values,
@@ -104,14 +114,18 @@ export function ListenerReviewForm({
   const busy = useNavigation().state !== "idle";
   if (sent) {
     return (
-      <p className="rounded-sm bg-brand-tint p-5 font-medium text-brand">{t("reviews.thanks")}</p>
+      <p className="max-w-3xl rounded-sm bg-brand-tint p-5 font-medium text-brand">
+        {t("reviews.thanks")}
+      </p>
     );
   }
+  const field =
+    "rounded-sm border border-line bg-surface px-3 text-base font-normal outline-none focus:border-brand";
   return (
     <Form
       method="post"
       preventScrollReset
-      className="grid gap-5 rounded-sm bg-surface-alt p-6"
+      className="grid max-w-3xl gap-4 rounded-sm bg-surface-alt p-5 sm:p-6"
       noValidate
     >
       <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
@@ -120,39 +134,42 @@ export function ListenerReviewForm({
           <input type="text" name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
-      <StarPicker
-        defaultValue={Number(values?.rating) || undefined}
-        invalid={Boolean(errors.rating)}
-      />
-      {errors.rating && <p className="-mt-3 text-sm text-destructive">{t(errors.rating)}</p>}
-      <label className="grid gap-2 text-sm font-medium">
-        {t("reviews.name")}
-        <input
-          name="displayName"
-          defaultValue={values?.displayName}
-          maxLength={80}
-          autoComplete="name"
-          aria-invalid={errors.displayName ? true : undefined}
-          className="h-11 rounded-sm border border-line bg-surface px-3 text-base font-normal outline-none focus:border-brand"
-        />
-        {errors.displayName && (
-          <span className="text-sm font-normal text-destructive">{t(errors.displayName)}</span>
-        )}
-      </label>
-      <label className="grid gap-2 text-sm font-medium">
+      <div className="grid gap-4 sm:grid-cols-[auto_1fr] sm:items-start sm:gap-6">
+        <div>
+          <StarPicker
+            size="sm"
+            defaultValue={Number(values?.rating) || undefined}
+            invalid={Boolean(errors.rating)}
+          />
+          {errors.rating && <p className="mt-1 text-sm text-destructive">{t(errors.rating)}</p>}
+        </div>
+        <label className="grid gap-1.5 text-sm font-medium">
+          {t("reviews.name")}
+          <input
+            name="displayName"
+            defaultValue={values?.displayName}
+            maxLength={80}
+            autoComplete="name"
+            aria-invalid={errors.displayName ? true : undefined}
+            className={`${field} h-11`}
+          />
+          {errors.displayName && (
+            <span className="font-normal text-destructive">{t(errors.displayName)}</span>
+          )}
+        </label>
+      </div>
+      <label className="grid gap-1.5 text-sm font-medium">
         {t("reviews.body")}
-        <span className="text-xs font-normal text-ink-muted">{t("reviews.bodyHelp")}</span>
         <textarea
           name="body"
-          rows={4}
+          rows={3}
           maxLength={1200}
           defaultValue={values?.body}
+          placeholder={t("reviews.bodyHelp")}
           aria-invalid={errors.body ? true : undefined}
-          className="rounded-sm border border-line bg-surface px-3 py-2 text-base font-normal outline-none focus:border-brand"
+          className={`${field} py-2`}
         />
-        {errors.body && (
-          <span className="text-sm font-normal text-destructive">{t(errors.body)}</span>
-        )}
+        {errors.body && <span className="font-normal text-destructive">{t(errors.body)}</span>}
       </label>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-ink-muted">{t("reviews.moderated")}</p>

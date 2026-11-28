@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Star } from "lucide-react";
 import { data, Link, redirect } from "react-router";
 import { localeOf } from "~/common-ground/public.server";
 import { ipHash } from "~/common-ground/spam.server";
@@ -181,41 +181,48 @@ export default function Episode({ loaderData, actionData }: Route.ComponentProps
       <section
         id="reviews"
         aria-labelledby="reviews-title"
-        className="mx-auto grid w-full max-w-5xl gap-10 border-t border-line px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[3fr_2fr]"
+        className="mx-auto w-full max-w-5xl border-t border-line px-5 py-12 sm:px-8 sm:py-14"
       >
-        <div>
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionHeading
             id="reviews-title"
             label={t("reviews.label")}
             title={t("reviews.title")}
           />
-          {loaderData.average !== null ? (
-            <p className="reveal mt-4 flex items-center gap-3 text-sm text-ink-muted">
-              <Stars rating={loaderData.average} />
-              {t("reviews.average", {
-                rating: loaderData.average,
-                count: loaderData.reviews.length,
-              })}
-            </p>
-          ) : (
-            <p className="reveal mt-4 text-ink-muted">{t("reviews.none")}</p>
-          )}
-          <ul className="mt-6 grid gap-4">
+          <p className="reveal flex items-center gap-2 text-sm text-ink-muted">
+            {loaderData.average !== null ? (
+              <>
+                <Stars rating={loaderData.average} />
+                {t("reviews.average", {
+                  rating: loaderData.average,
+                  count: loaderData.reviews.length,
+                })}
+              </>
+            ) : (
+              t("reviews.none")
+            )}
+          </p>
+        </div>
+        {loaderData.reviews.length > 0 && (
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2">
             {loaderData.reviews.map((r, i) => (
-              <li key={r.id} className="reveal" style={revealDelay(i * 80)}>
+              <li key={r.id} className="reveal" style={revealDelay((i % 2) * 80)}>
                 <ReviewCard r={r} />
               </li>
             ))}
           </ul>
-        </div>
-        <div className="reveal" style={revealDelay(120)}>
-          <h3 className="mb-4 text-xl font-semibold tracking-tight">{t("reviews.leave")}</h3>
+        )}
+        <details className="reveal group mt-8" open={Boolean(actionData)}>
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-sm px-5 font-semibold ring-1 ring-line ring-inset transition-colors hover:ring-ink group-open:mb-4 [&::-webkit-details-marker]:hidden">
+            <Star className="size-4" aria-hidden="true" />
+            {t("reviews.leave")}
+          </summary>
           <ListenerReviewForm
             errors={(actionData && "errors" in actionData && actionData.errors) || {}}
             values={(actionData && "values" in actionData && actionData.values) || undefined}
             sent={Boolean(actionData && "sent" in actionData && actionData.sent)}
           />
-        </div>
+        </details>
       </section>
 
       {(prev || next) && (
