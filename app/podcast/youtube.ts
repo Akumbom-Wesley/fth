@@ -90,7 +90,12 @@ export function videoIdFrom(input: string): string | null {
  */
 export function suggestFromVideo(v: Pick<FeedVideo, "title" | "description" | "publishedAt">) {
   const [topic, ...rest] = v.title.split(" | ");
-  const guestName = rest.join(" | ").trim();
+  // "Ryan King's Story of Staying Free" names the guest as Ryan King.
+  const guestName = rest
+    .join(" | ")
+    .trim()
+    .replace(/['’]s\s.*$/i, "")
+    .trim();
   const summary = v.description
     .split(/\n\s*\n/)
     .map((p) => p.trim())

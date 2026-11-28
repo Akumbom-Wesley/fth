@@ -41,6 +41,18 @@ describe("YouTube feed", () => {
   });
 });
 
+describe("guest names from titles", () => {
+  it("stops at the guest's name", () => {
+    const s = suggestFromVideo({
+      title: "From Addiction To Freedom | Ryan King's Story of Staying Free",
+      description: "",
+      publishedAt: "2026-09-23T17:00:08.000Z",
+    });
+    expect(s.title).toBe("From Addiction To Freedom");
+    expect(s.guestName).toBe("Ryan King");
+  });
+});
+
 describe("video links", () => {
   it("accepts an ID or the usual links", () => {
     for (const input of [
@@ -125,5 +137,54 @@ describe("the first episodes", async () => {
       .prepare("SELECT dismissed FROM youtube_videos WHERE video_id = 'g50mOf7AyTc'")
       .get() as { dismissed: number };
     expect(trailer.dismissed).toBe(1);
+  });
+});
+
+describe("browsing episodes", async () => {
+  const { browse, queryHref, readQuery } = await import("./browse");
+  const ep = (number: number, title: string, guestName: string, topic: string) => ({
+    number,
+    title,
+    guestName,
+    guestRole: "",
+    summary: [`Summary of ${title}`],
+    topic,
+  });
+  const all = Array.from({ length: 8 }, (_, i) =>
+    ep(
+      i + 1,
+      `Title ${i + 1}`,
+      i === 2 ? "Fonguong Édrick" : `Guest ${i + 1}`,
+      i % 2 ? "tech" : "growth",
+    ),
+  );
+  const q = (s: string) => readQuery(new URLSearchParams(s));
+
+  it("pages newest first, six at a time", () => {
+    const p1 = browse(all, q(""));
+    expect(p1.items.map((e) => e.number)).toEqual([8, 7, 6, 5, 4, 3]);
+    expect(p1).toMatchObject({ page: 1, pages: 2, from: 1, to: 6, total: 8 });
+    expect(browse(all, q("page=2")).items.map((e) => e.number)).toEqual([2, 1]);
+    expect(browse(all, q("page=99")).page).toBe(2);
+  });
+
+  it("filters by topic, searches without accents, and sorts oldest first", () => {
+    expect(browse(all, q("topic=tech")).items.every((e) => e.topic === "tech")).toBe(true);
+    expect(browse(all, q("q=edrick")).items.map((e) => e.number)).toEqual([3]);
+    expect(browse(all, q("sort=oldest")).items[0].number).toBe(1);
+    expect(browse(all, q("q=nobody")).total).toBe(0);
+  });
+
+  it("ignores made-up values and builds clean links", () => {
+    expect(q("topic=cooking&page=-3&sort=sideways")).toEqual({
+      q: "",
+      topic: "",
+      sort: "newest",
+      page: 1,
+    });
+    expect(queryHref("/episodes", q("topic=tech&page=2"), { page: 3 })).toBe(
+      "/episodes?topic=tech&page=3",
+    );
+    expect(queryHref("/episodes", q("topic=tech&page=2"), { topic: "" })).toBe("/episodes");
   });
 });

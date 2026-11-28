@@ -3,6 +3,7 @@ import { Button } from "~/components/ui/button";
 import { useT } from "~/i18n";
 import { CONTACT } from "~/lib/contact";
 import { pageMeta, siteOrigin } from "~/lib/meta";
+import { revealDelay } from "~/lib/use-reveal";
 import type { Route } from "./+types/about";
 
 export const meta = ({ location, matches }: Route.MetaArgs) =>
@@ -26,17 +27,17 @@ export default function About() {
       </header>
 
       <div className="mx-auto grid w-full max-w-page gap-12 px-5 pb-14 sm:px-8 sm:pb-24 lg:grid-cols-2 lg:gap-16">
-        <section>
+        <section className="reveal">
           <h2 className="text-2xl font-semibold tracking-tight">{t("about.storyTitle")}</h2>
           <p className="mt-4 text-lg leading-relaxed text-ink-muted">{t("about.storyBody")}</p>
         </section>
-        <section>
+        <section className="reveal" style={revealDelay(150)}>
           <h2 className="text-2xl font-semibold tracking-tight">{t("about.missionTitle")}</h2>
           <p className="mt-4 text-lg leading-relaxed text-ink-muted">{t("about.missionBody")}</p>
         </section>
       </div>
 
-      <section className="border-y border-line bg-surface-alt">
+      <section className="reveal border-y border-line bg-surface-alt">
         <div className="mx-auto w-full max-w-page px-5 py-14 sm:px-8 sm:py-24">
           <h2 className="text-2xl font-semibold tracking-tight">{t("about.howTitle")}</h2>
           <ol className="mt-8 grid gap-8 md:grid-cols-3">
@@ -53,11 +54,14 @@ export default function About() {
       </section>
 
       <div className="mx-auto grid w-full max-w-page gap-12 px-5 py-14 sm:px-8 sm:py-24 lg:grid-cols-2 lg:gap-16">
-        <section>
+        <section className="reveal">
           <h2 className="text-2xl font-semibold tracking-tight">{t("about.hostTitle")}</h2>
           <p className="mt-4 text-lg leading-relaxed text-ink-muted">{t("about.hostBody")}</p>
         </section>
-        <section className="rounded-xl border border-line bg-surface p-6 sm:p-8">
+        <section
+          className="reveal rounded-xl border border-line bg-surface p-6 sm:p-8"
+          style={revealDelay(150)}
+        >
           <h2 className="text-2xl font-semibold tracking-tight">{t("about.guestTitle")}</h2>
           <p className="mt-3 text-ink-muted">{t("about.guestBody")}</p>
           <Button asChild className="mt-6">

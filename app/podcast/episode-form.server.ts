@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TOPICS } from "./topics";
 import { videoIdFrom } from "./youtube";
 
 /** The team's episode form. Episode text is English; French is optional. */
@@ -37,6 +38,7 @@ export const episodeSchema = z.object({
     .refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v), "Pick a date.")
     .transform((v) => (v === "" ? null : v)),
   status: z.enum(["draft", "published"], { message: "Choose a status." }),
+  topic: z.enum(["", ...TOPICS], { message: "Choose a topic." }),
 });
 
 export type EpisodeInput = z.infer<typeof episodeSchema>;

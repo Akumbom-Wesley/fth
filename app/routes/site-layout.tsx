@@ -2,6 +2,7 @@ import { data, Outlet } from "react-router";
 import { SiteFooter } from "~/components/site/site-footer";
 import { SiteHeader } from "~/components/site/site-header";
 import { useT } from "~/i18n";
+import { useReveal } from "~/lib/use-reveal";
 import type { Route } from "./+types/site-layout";
 
 /**
@@ -18,6 +19,7 @@ export function loader({ params, request }: Route.LoaderArgs) {
 
 export default function SiteLayout() {
   const t = useT();
+  useReveal();
   return (
     <div className="flex min-h-dvh flex-col">
       <a

@@ -5,6 +5,7 @@ import { VideoPlayer } from "~/components/podcast/video-player";
 import { getDb } from "~/db";
 import { localizePath, useLocale, useT } from "~/i18n";
 import { pageMeta, siteOrigin } from "~/lib/meta";
+import { revealDelay } from "~/lib/use-reveal";
 import { neighbours, publishedEpisodeByNumber } from "~/podcast/episodes.server";
 import { toPublicEpisode } from "~/podcast/public.server";
 import { episodeLabel, numberFromSlug } from "~/podcast/slug";
@@ -77,7 +78,7 @@ export default function Episode({ loaderData }: Route.ComponentProps) {
       </div>
 
       <div className="mx-auto grid w-full max-w-5xl gap-12 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[2fr_1fr]">
-        <div className="max-w-prose">
+        <div className="reveal max-w-prose">
           {e.summary.map((p) => (
             <p key={p} className="mb-5 text-lg leading-relaxed text-ink">
               {p}
@@ -94,7 +95,10 @@ export default function Episode({ loaderData }: Route.ComponentProps) {
         </div>
 
         {(e.guestBio || e.guestRole) && (
-          <aside className="h-fit rounded-xl border border-line bg-surface-alt p-6">
+          <aside
+            className="reveal h-fit rounded-xl border border-line bg-surface-alt p-6"
+            style={revealDelay(150)}
+          >
             <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
               {t("episodes.aboutGuest", { name: e.guestName })}
             </h2>

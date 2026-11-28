@@ -245,6 +245,9 @@ export const episodes = sqliteTable(
     summaryEn: text("summary_en").notNull().default(""),
     summaryFr: text("summary_fr").notNull().default(""),
     youtubeVideoId: text("youtube_video_id").unique(),
+    topic: text("topic", { enum: ["", "business", "tech", "education", "growth", "faith", "arts"] })
+      .notNull()
+      .default(""),
     releasedOn: text("released_on"),
     status: text("status", { enum: ["draft", "published"] })
       .notNull()

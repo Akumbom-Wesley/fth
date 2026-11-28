@@ -7,6 +7,7 @@ import { getDb } from "~/db";
 import { localizePath, useLocale, useT } from "~/i18n";
 import { CONTACT } from "~/lib/contact";
 import { pageMeta, siteOrigin } from "~/lib/meta";
+import { revealDelay } from "~/lib/use-reveal";
 import type { Route } from "./+types/index";
 
 export const meta = ({ location, matches }: Route.MetaArgs) =>
@@ -38,7 +39,7 @@ export default function CommonGround({ loaderData }: Route.ComponentProps) {
       <div className="mt-14 grid gap-10 lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-16">
         <section
           aria-labelledby="next"
-          className="rounded-xl border border-line bg-surface p-6 sm:p-8"
+          className="reveal rounded-xl border border-line bg-surface p-6 sm:p-8"
         >
           <h2
             id="next"
@@ -108,7 +109,7 @@ export default function CommonGround({ loaderData }: Route.ComponentProps) {
           )}
         </section>
 
-        <section aria-labelledby="how">
+        <section aria-labelledby="how" className="reveal" style={revealDelay(150)}>
           <h2 id="how" className="text-xl font-semibold tracking-tight">
             {t("cg.howTitle")}
           </h2>

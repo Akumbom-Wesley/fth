@@ -7,6 +7,7 @@ import { getDb } from "~/db";
 import { localizePath, useLocale, useT } from "~/i18n";
 import { CONTACT } from "~/lib/contact";
 import { pageMeta, siteOrigin } from "~/lib/meta";
+import { revealDelay } from "~/lib/use-reveal";
 import { publishedEpisodes, syncIfStale } from "~/podcast/episodes.server";
 import { toPublicEpisode } from "~/podcast/public.server";
 import type { Route } from "./+types/home";
@@ -86,7 +87,7 @@ function GuestStrip({ names, title }: { names: string[]; title: string }) {
       {names.map((n) => (
         <li
           key={n}
-          className="flex items-center gap-10 whitespace-nowrap text-4xl font-extralight tracking-tight text-ink sm:gap-16 sm:text-6xl"
+          className="flex items-center gap-10 whitespace-nowrap text-2xl font-light tracking-tight text-ink sm:gap-16 sm:text-4xl"
         >
           {n}
           <span aria-hidden="true" className="size-2 rounded-full bg-brand sm:size-2.5" />
@@ -95,7 +96,10 @@ function GuestStrip({ names, title }: { names: string[]; title: string }) {
     </ul>
   );
   return (
-    <section aria-label={title} className="overflow-hidden border-b border-line py-14 sm:py-20">
+    <section
+      aria-label={title}
+      className="reveal overflow-hidden border-b border-line py-14 sm:py-20"
+    >
       <p className={`${label} mx-auto w-full max-w-page px-5 text-ink-muted sm:px-8`}>{title}</p>
       <div className="mt-8 flex w-max animate-marquee hover:[animation-play-state:paused]">
         {row(false)}
@@ -196,7 +200,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             </figcaption>
           </figure>
         )}
-        <div className="reveal">
+        <div className="reveal" style={revealDelay(150)}>
           <p className={`${label} text-brand`}>{t("home.missionLabel")}</p>
           <h2 className="mt-4 text-4xl font-light leading-[1.05] tracking-[-0.03em] sm:text-6xl">
             {t("about.title")}
@@ -239,7 +243,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </span>
         </Link>
 
-        <div className="reveal flex min-h-80 flex-col justify-between rounded-sm bg-surface-alt p-8 sm:p-12">
+        <div
+          className="reveal flex min-h-80 flex-col justify-between rounded-sm bg-surface-alt p-8 sm:p-12"
+          style={revealDelay(150)}
+        >
           <div>
             <p className={`${label} text-brand`}>YouTube</p>
             <h2 className="mt-4 text-4xl font-light tracking-[-0.03em] sm:text-5xl">
