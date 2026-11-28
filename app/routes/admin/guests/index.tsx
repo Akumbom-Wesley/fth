@@ -1,12 +1,19 @@
 import { MoreHorizontal } from "lucide-react";
 import { useState } from "react";
-import { data, Link, redirect, useFetcher } from "react-router";
+import { data, Link, redirect, useFetcher, useSearchParams } from "react-router";
 import { teamMemberContext } from "~/auth/session.server";
 import { Button } from "~/components/ui/button";
 import { getDb } from "~/db";
 import { logAudit, requestIp } from "~/lib/audit.server";
 import { cn } from "~/lib/utils";
-import { COLUMNS, isStage, STAGE_NAME, STAGES, type Stage } from "~/podcast/pipeline";
+import {
+  COLUMNS,
+  DECLINED_COLUMN,
+  isStage,
+  STAGE_NAME,
+  STAGES,
+  type Stage,
+} from "~/podcast/pipeline";
 import { boardGuests, setStage } from "~/podcast/pipeline.server";
 import type { Route } from "./+types/index";
 
@@ -14,13 +21,11 @@ export const meta = () => [{ title: "Guests | Team" }];
 
 /** Status dot per column, as on a GitHub project board. Admin only (ADR 0008). */
 const DOT: Record<string, string> = {
-  Prospects: "bg-zinc-400",
-  "Request sent": "bg-sky-500",
-  Accepted: "bg-emerald-500",
-  Scheduled: "bg-violet-500",
-  Recorded: "bg-amber-500",
-  Released: "bg-brand",
-  "Declined or no reply": "bg-rose-400",
+  "To ask": "bg-zinc-400",
+  Asked: "bg-sky-500",
+  Booked: "bg-violet-500",
+  Done: "bg-emerald-500",
+  Declined: "bg-rose-400",
 };
 
 const day = (iso: string) =>
@@ -57,7 +62,15 @@ export async function action({ request, context }: Route.ActionArgs) {
 type Card = Route.ComponentProps["loaderData"]["guests"][number];
 
 /** One guest: photo, name, one detail line. The ⋯ menu moves it without dragging. */
-function GuestCard({ g, onMove }: { g: Card; onMove: (id: string, stage: Stage) => void }) {
+function GuestCard({
+  g,
+  onMove,
+  showStage,
+}: {
+  g: Card;
+  onMove: (id: string, stage: Stage) => void;
+  showStage: boolean;
+}) {
   const detail =
     g.status === "scheduled" && g.recordingDate
       ? `Records ${day(g.recordingDate)}`
@@ -89,6 +102,11 @@ function GuestCard({ g, onMove }: { g: Card; onMove: (id: string, stage: Stage) 
             {g.name}
           </Link>
           {detail && <p className="truncate text-xs text-ink-muted">{detail}</p>}
+          {showStage && (
+            <span className="mt-1.5 inline-block rounded bg-surface-alt px-1.5 py-0.5 text-[11px] font-medium text-ink-muted">
+              {STAGE_NAME[g.status]}
+            </span>
+          )}
           {g.waiting > 0 && <p className="mt-1 text-xs font-medium text-sky-700">In send queue</p>}
         </div>
       </div>
@@ -134,12 +152,24 @@ export default function GuestBoard({ loaderData }: Route.ComponentProps) {
       : g,
   );
   const move = (id: string, stage: Stage) => fetcher.submit({ id, stage }, { method: "post" });
+  const [params] = useSearchParams();
+  const showDeclined = params.get("declined") === "1";
+  const declinedCount = guests.filter((g) => DECLINED_COLUMN.stages.includes(g.status)).length;
+  const columns = showDeclined ? [...COLUMNS, DECLINED_COLUMN] : COLUMNS;
 
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">Guests</h1>
         <div className="flex flex-wrap gap-2">
+          <Button asChild size="sm" variant="ghost">
+            <Link
+              to={showDeclined ? "/admin/guests" : "/admin/guests?declined=1"}
+              preventScrollReset
+            >
+              {showDeclined ? "Hide declined" : `Show declined (${declinedCount})`}
+            </Link>
+          </Button>
           <Button asChild size="sm" variant="outline">
             <Link to="/admin/guests/bulk">Bulk requests</Link>
           </Button>
@@ -151,7 +181,7 @@ export default function GuestBoard({ loaderData }: Route.ComponentProps) {
 
       <div className="-mx-5 mt-5 overflow-x-auto px-5 pb-3 sm:-mx-8 sm:px-8">
         <div className="flex min-h-[calc(100dvh-12rem)] snap-x gap-3">
-          {COLUMNS.map((col) => {
+          {columns.map((col) => {
             const cards = guests.filter((g) => col.stages.includes(g.status));
             return (
               <section
@@ -186,7 +216,7 @@ export default function GuestBoard({ loaderData }: Route.ComponentProps) {
                 </h2>
                 <ul className="flex flex-1 flex-col gap-2 px-2 pb-2">
                   {cards.map((g) => (
-                    <GuestCard key={g.id} g={g} onMove={move} />
+                    <GuestCard key={g.id} g={g} onMove={move} showStage={col.stages.length > 1} />
                   ))}
                 </ul>
               </section>
