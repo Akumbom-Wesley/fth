@@ -2,39 +2,134 @@ import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { type Db, schema } from "~/db";
 import type { EpisodeInput } from "./episode-form.server";
 import { episodeSlug } from "./slug";
-import { LONG_VIDEOS_FEED, parseFeed } from "./youtube";
+import { LONG_VIDEOS_FEED, parseFeed, suggestFromVideo } from "./youtube";
 
 const nowIso = () => new Date().toISOString();
 
 /**
- * Reads the channel's full-length videos (never Shorts) and remembers them.
- * Runs with the hourly check, and from the team's Episodes page.
+ * Reads the channel's full-length videos (never Shorts) and keeps the site
+ * up to date (changed 28 Nov 2026: no manual step):
+ *   - every new full-length video becomes a published episode, numbered in
+ *     release order, with title, guest, summary and date taken from YouTube
+ *   - episodes with no summary get one from their video's description
+ * Videos the team set aside (the trailer) are skipped. The team edits or
+ * hides episodes afterwards. Runs every hour, from "Check YouTube now", and
+ * from public pages when the last check is old.
  */
-export async function syncYouTube(db: Db): Promise<{ seen: number; added: number }> {
+export async function syncYouTube(
+  db: Db,
+  { timeoutMs = 10_000 }: { timeoutMs?: number } = {},
+): Promise<{ seen: number; published: number }> {
   const res = await fetch(LONG_VIDEOS_FEED, {
     headers: { "User-Agent": "FTH website" },
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (!res.ok) throw new Error(`YouTube feed returned ${res.status}`);
   const videos = parseFeed(await res.text());
-  if (videos.length === 0) return { seen: 0, added: 0 };
+  await markSynced(db);
+  if (videos.length === 0) return { seen: 0, published: 0 };
 
-  const known = new Set(
-    (await db.select({ id: schema.youtubeVideos.videoId }).from(schema.youtubeVideos)).map(
-      (r) => r.id,
-    ),
-  );
   const statements = videos.map((v) =>
     db
       .insert(schema.youtubeVideos)
       .values(v)
       .onConflictDoUpdate({
         target: schema.youtubeVideos.videoId,
-        set: { title: v.title, description: v.description, views: v.views, updatedAt: nowIso() },
+        set: {
+          title: v.title,
+          description: v.description,
+          views: v.views,
+          publishedAt: v.publishedAt,
+          updatedAt: nowIso(),
+        },
       }),
   );
   await db.batch(statements as [(typeof statements)[number], ...typeof statements]);
-  return { seen: videos.length, added: videos.filter((v) => !known.has(v.videoId)).length };
+
+  // Fill in summaries that are still empty (for example the first episodes).
+  const empty = await db
+    .select({
+      id: schema.episodes.id,
+      title: schema.youtubeVideos.title,
+      description: schema.youtubeVideos.description,
+      publishedAt: schema.youtubeVideos.publishedAt,
+    })
+    .from(schema.episodes)
+    .innerJoin(
+      schema.youtubeVideos,
+      eq(schema.youtubeVideos.videoId, schema.episodes.youtubeVideoId),
+    )
+    .where(and(eq(schema.episodes.summaryEn, ""), sql`${schema.youtubeVideos.description} <> ''`));
+  for (const e of empty) {
+    await db
+      .update(schema.episodes)
+      .set({ summaryEn: suggestFromVideo(e).summaryEn, updatedAt: nowIso() })
+      .where(eq(schema.episodes.id, e.id));
+  }
+
+  // New full-length videos become published episodes, oldest first.
+  let published = 0;
+  const fresh = (await newVideos(db)).reverse();
+  for (const v of fresh) {
+    const full = await getVideo(db, v.videoId);
+    if (!full) continue;
+    const s = suggestFromVideo(full);
+    try {
+      await saveEpisode(
+        db,
+        {
+          number: await nextEpisodeNumber(db),
+          title: s.title,
+          guestName: s.guestName,
+          guestRole: "",
+          guestBioEn: "",
+          guestBioFr: "",
+          summaryEn: s.summaryEn,
+          summaryFr: "",
+          youtube: full.videoId,
+          releasedOn: s.releasedOn,
+          status: "published",
+        },
+        { createdBy: null },
+      );
+      published += 1;
+    } catch (error) {
+      // Another check got there first (same number or video). Skip it.
+      console.error("auto-publish skipped", full.videoId, error);
+    }
+  }
+  return { seen: videos.length, published };
+}
+
+const SYNC_KEY = "youtube_synced_at";
+
+async function markSynced(db: Db) {
+  await db
+    .insert(schema.appMeta)
+    .values({ key: SYNC_KEY, value: nowIso() })
+    .onConflictDoUpdate({
+      target: schema.appMeta.key,
+      set: { value: nowIso(), updatedAt: nowIso() },
+    });
+}
+
+/**
+ * Public pages call this. If YouTube hasn't been checked for a while (for
+ * example on a preview, which has no hourly job), check now, briefly.
+ * Never throws: the page shows what it has.
+ */
+export async function syncIfStale(db: Db, maxAgeMs = 6 * 3600_000) {
+  try {
+    const [row] = await db
+      .select({ value: schema.appMeta.value })
+      .from(schema.appMeta)
+      .where(eq(schema.appMeta.key, SYNC_KEY))
+      .limit(1);
+    if (row && Date.now() - Date.parse(row.value) < maxAgeMs) return;
+    await syncYouTube(db, { timeoutMs: 4000 });
+  } catch (error) {
+    console.error("YouTube check from a public page failed", error);
+  }
 }
 
 /** Videos the team hasn't turned into an episode or set aside yet. */
@@ -181,7 +276,7 @@ export async function conflicts(db: Db, data: EpisodeInput, exceptId?: string) {
 export async function saveEpisode(
   db: Db,
   data: EpisodeInput,
-  opts: { id?: string; guestId?: string | null; createdBy: string },
+  opts: { id?: string; guestId?: string | null; createdBy: string | null },
 ) {
   const id = opts.id ?? crypto.randomUUID();
   const guestId = opts.guestId ?? crypto.randomUUID();

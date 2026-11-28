@@ -94,3 +94,36 @@ describe("search engines", async () => {
     expect(xml).toContain("<lastmod>2026-11-27</lastmod>");
   });
 });
+
+describe("the first episodes", async () => {
+  const { DatabaseSync } = await import("node:sqlite");
+  const { readdirSync } = await import("node:fs");
+  const { episodeSlug } = await import("./slug");
+
+  it("are on the site from the first deploy, numbered in release order, without the trailer", () => {
+    const db = new DatabaseSync(":memory:");
+    const dir = join(import.meta.dirname, "../../migrations");
+    for (const f of readdirSync(dir)
+      .filter((x) => x.endsWith(".sql"))
+      .sort()) {
+      db.exec(readFileSync(join(dir, f), "utf8"));
+    }
+    const rows = db
+      .prepare("SELECT number, slug, title, status, released_on FROM episodes ORDER BY number")
+      .all() as {
+      number: number;
+      slug: string;
+      title: string;
+      status: string;
+      released_on: string;
+    }[];
+    expect(rows.map((r) => r.number)).toEqual([1, 2, 3, 4, 5]);
+    expect(rows.every((r) => r.status === "published")).toBe(true);
+    expect([...rows].sort((a, b) => a.released_on.localeCompare(b.released_on))).toEqual(rows);
+    for (const r of rows) expect(r.slug).toBe(episodeSlug(r.number, r.title));
+    const trailer = db
+      .prepare("SELECT dismissed FROM youtube_videos WHERE video_id = 'g50mOf7AyTc'")
+      .get() as { dismissed: number };
+    expect(trailer.dismissed).toBe(1);
+  });
+});

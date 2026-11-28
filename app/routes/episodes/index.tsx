@@ -3,7 +3,7 @@ import { EpisodeCard } from "~/components/podcast/episode-card";
 import { getDb } from "~/db";
 import { useT } from "~/i18n";
 import { pageMeta, siteOrigin } from "~/lib/meta";
-import { publishedEpisodes } from "~/podcast/episodes.server";
+import { publishedEpisodes, syncIfStale } from "~/podcast/episodes.server";
 import { toPublicEpisode } from "~/podcast/public.server";
 import type { Route } from "./+types/index";
 
@@ -14,6 +14,7 @@ export const meta = ({ location, matches }: Route.MetaArgs) =>
 
 export async function loader({ params }: Route.LoaderArgs) {
   const locale = localeOf(params.lang);
+  await syncIfStale(getDb());
   const episodes = await publishedEpisodes(getDb());
   return { episodes: episodes.map((e) => toPublicEpisode(e, locale)) };
 }

@@ -52,9 +52,9 @@ export async function action({ request, context }: Route.ActionArgs) {
       const r = await syncYouTube(db);
       return {
         notice:
-          r.added === 0
-            ? "Checked YouTube. No new videos."
-            : `Checked YouTube. ${r.added} new video${r.added === 1 ? "" : "s"}.`,
+          r.published === 0
+            ? "Checked YouTube. Nothing new."
+            : `Checked YouTube. Published ${r.published} new episode${r.published === 1 ? "" : "s"}. Check the details below.`,
       };
     } catch {
       return { error: "Couldn't reach YouTube just now. Try again in a minute." };
@@ -86,7 +86,9 @@ export default function Episodes({ loaderData, actionData }: Route.ComponentProp
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Episodes</h1>
           <p className="mt-2 text-ink-muted">
-            Full-length videos from YouTube show up here on their own. Shorts never do.
+            Every new full-length YouTube video becomes a published episode on its own, within the
+            hour. Shorts never do. Open an episode to add the guest's role and bio, or set it to
+            Draft to hide it.
           </p>
         </div>
         <div className="flex gap-2">
@@ -114,7 +116,7 @@ export default function Episodes({ loaderData, actionData }: Route.ComponentProp
 
       {videos.length > 0 && (
         <section className="mt-8">
-          <h2 className="text-xl font-semibold tracking-tight">New on YouTube</h2>
+          <h2 className="text-xl font-semibold tracking-tight">Not yet on the website</h2>
           <p className="mt-1 text-sm text-ink-muted">
             Turn each one into an episode, or set it aside if it isn't one (a trailer, for example).
           </p>
@@ -167,7 +169,7 @@ export default function Episodes({ loaderData, actionData }: Route.ComponentProp
         <h2 className="text-xl font-semibold tracking-tight">All episodes</h2>
         {episodes.length === 0 ? (
           <p className="mt-4 rounded-lg border border-dashed border-line bg-surface p-8 text-center text-ink-muted">
-            No episodes yet. Press "Check YouTube now", then "Make an episode".
+            No episodes yet. Press "Check YouTube now".
           </p>
         ) : (
           <ul className="mt-4 grid gap-3">

@@ -28,8 +28,7 @@ export const en = {
   "home.allEpisodes": "All episodes",
   "home.latest": "Latest episode",
   "home.recent": "More conversations",
-  "home.philosophyBody":
-    "Musicians learn by listening to the greats until their playing starts to sound like them. We believe life works the same way. Sit with people who are further than here, listen to how they think, and you begin to grow in the same direction.",
+  "home.missionLabel": "Our mission",
   "home.cgBody":
     "Our in-person gathering in Bamenda, where young people talk honestly about one real question.",
   "home.cgLink": "Find out more",

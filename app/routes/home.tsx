@@ -8,7 +8,7 @@ import { getDb } from "~/db";
 import { localizePath, useLocale, useT } from "~/i18n";
 import { CONTACT } from "~/lib/contact";
 import { pageMeta, siteOrigin } from "~/lib/meta";
-import { publishedEpisodes } from "~/podcast/episodes.server";
+import { publishedEpisodes, syncIfStale } from "~/podcast/episodes.server";
 import { toPublicEpisode } from "~/podcast/public.server";
 import type { Route } from "./+types/home";
 
@@ -19,6 +19,7 @@ export const meta = ({ location, matches }: Route.MetaArgs) =>
 
 export async function loader({ params }: Route.LoaderArgs) {
   const locale = localeOf(params.lang);
+  await syncIfStale(getDb());
   const episodes = (await publishedEpisodes(getDb(), 4)).map((e) => toPublicEpisode(e, locale));
   return { latest: episodes[0] ?? null, recent: episodes.slice(1) };
 }
@@ -122,19 +123,18 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </section>
       )}
 
-      {/* The philosophy */}
-      <section className="border-y border-line bg-surface-alt">
-        <div className="mx-auto w-full max-w-page px-5 py-14 sm:px-8 sm:py-24">
-          <p className="max-w-3xl text-2xl font-light leading-snug tracking-tight sm:text-3xl">
-            {t("home.philosophyBody")}
+      {/* Mission */}
+      <section aria-labelledby="mission" className="border-y border-line bg-surface-alt">
+        <div className="mx-auto grid w-full max-w-page gap-6 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1fr_2fr] lg:gap-16">
+          <div>
+            <p className={`${label} text-brand`}>{t("home.missionLabel")}</p>
+            <h2 id="mission" className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
+              Listen. Model. Grow.
+            </h2>
+          </div>
+          <p className="text-lg leading-relaxed text-ink-muted sm:text-xl">
+            {t("about.missionBody")}
           </p>
-          <Link
-            to={to("/about")}
-            className="mt-6 inline-flex min-h-11 items-center gap-2 font-semibold text-brand hover:underline"
-          >
-            {t("nav.about")}
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
         </div>
       </section>
 

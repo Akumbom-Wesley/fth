@@ -29,8 +29,7 @@ export const fr: Messages = {
   "home.allEpisodes": "Tous les épisodes",
   "home.latest": "Dernier épisode",
   "home.recent": "Autres conversations",
-  "home.philosophyBody":
-    "Les musiciens apprennent en écoutant les grands jusqu'à ce que leur jeu commence à leur ressembler. Nous croyons que la vie fonctionne de la même façon. Asseyez-vous avec des personnes qui sont plus loin, écoutez leur façon de penser, et vous commencez à grandir dans la même direction.",
+  "home.missionLabel": "Notre mission",
   "home.cgBody":
     "Notre rencontre en personne à Bamenda, où des jeunes parlent franchement d'une vraie question.",
   "home.cgLink": "En savoir plus",
