@@ -19,6 +19,8 @@ export function robots(origin: string) {
     "Disallow: /auth",
     "Disallow: /a/",
     "Disallow: /fr/a/",
+    "Disallow: /r/",
+    "Disallow: /fr/r/",
     "",
     `Sitemap: ${origin}/sitemap.xml`,
     "",

@@ -20,6 +20,9 @@ describe("private pages", () => {
   it("treats applicants' private links as private, and nothing else under /a", () => {
     expect(isPrivatePath("/a/abc123")).toBe(true);
     expect(isPrivatePath("/fr/a/abc123")).toBe(true);
+    expect(isPrivatePath("/r/abc123")).toBe(true);
+    expect(isPrivatePath("/fr/r/abc123")).toBe(true);
+    expect(isPrivatePath("/reviews")).toBe(false);
     expect(isPrivatePath("/about")).toBe(false);
     expect(isPrivatePath("/fr/about")).toBe(false);
   });

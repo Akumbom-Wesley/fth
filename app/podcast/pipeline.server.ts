@@ -206,7 +206,14 @@ export async function updateContact(
  */
 export async function queueGuestRequests(
   db: Db,
-  opts: { guestIds: string[]; templateKey: string; createdBy: string; batchLabel: string },
+  opts: {
+    guestIds: string[];
+    templateKey: string;
+    createdBy: string;
+    batchLabel: string;
+    /** Review requests don't move the guest to "Request sent". */
+    keepStage?: boolean;
+  },
 ) {
   const template = await getTemplate(db, opts.templateKey);
   if (!template || opts.guestIds.length === 0) return { queued: 0, skipped: opts.guestIds.length };
@@ -261,8 +268,13 @@ export async function queueGuestRequests(
       batchId,
       createdBy: opts.createdBy,
     });
-    await logEvent(db, g.id, "request_queued", opts.createdBy);
-    await setStage(db, g.id, "request_sent", opts.createdBy);
+    await logEvent(
+      db,
+      g.id,
+      opts.keepStage ? "review_requested" : "request_queued",
+      opts.createdBy,
+    );
+    if (!opts.keepStage) await setStage(db, g.id, "request_sent", opts.createdBy);
   }
   return { queued: ready.length, skipped: opts.guestIds.length - ready.length };
 }

@@ -2,12 +2,14 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { data, Link } from "react-router";
 import { localeOf } from "~/common-ground/public.server";
 import { FollowLinks } from "~/components/podcast/follow-links";
+import { Stars } from "~/components/podcast/reviews";
 import { SectionHeading } from "~/components/site/blocks";
 import { getDb } from "~/db";
 import { localizePath, useLocale, useT } from "~/i18n";
 import { pageMeta, siteOrigin } from "~/lib/meta";
 import { revealDelay } from "~/lib/use-reveal";
 import { publicGuestBySlug } from "~/podcast/guests.server";
+import { guestOwnReview } from "~/podcast/reviews.server";
 import { episodeLabel } from "~/podcast/slug";
 import { thumbnailUrl } from "~/podcast/youtube";
 import type { Route } from "./+types/guest";
@@ -32,6 +34,7 @@ export async function loader({ params }: Route.LoaderArgs) {
   const found = await publicGuestBySlug(getDb(), params.slug);
   if (!found) throw data(null, { status: 404 });
   const g = found.guest;
+  const ownReview = await guestOwnReview(getDb(), g.id);
   const fmt = new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", {
     day: "numeric",
     month: "long",
@@ -39,6 +42,7 @@ export async function loader({ params }: Route.LoaderArgs) {
     timeZone: "UTC",
   });
   return {
+    ownReview,
     guest: {
       name: g.name,
       role: g.role,
@@ -110,6 +114,20 @@ export default function Guest({ loaderData }: Route.ComponentProps) {
           </div>
         </div>
       </section>
+
+      {loaderData.ownReview && (
+        <section className="mx-auto w-full max-w-page px-5 pt-16 sm:px-8 sm:pt-20">
+          <figure className="reveal max-w-3xl border-l-2 border-brand pl-6 sm:pl-8">
+            <Stars rating={loaderData.ownReview.rating} />
+            <blockquote className="mt-4 text-2xl font-light leading-snug tracking-[-0.02em] sm:text-3xl">
+              &ldquo;{loaderData.ownReview.body}&rdquo;
+            </blockquote>
+            <figcaption className="mt-4 text-sm text-ink-muted">
+              {loaderData.ownReview.name}, {t("guests.onTheShow")}
+            </figcaption>
+          </figure>
+        </section>
+      )}
 
       {links.length > 0 && (
         <section

@@ -2,6 +2,8 @@ import { ArrowRight, ArrowUpRight, Play } from "lucide-react";
 import { Link } from "react-router";
 import { localeOf } from "~/common-ground/public.server";
 import { PlayDialog } from "~/components/podcast/play-dialog";
+import { ReviewCard } from "~/components/podcast/reviews";
+import { SectionHeading } from "~/components/site/blocks";
 import { Button } from "~/components/ui/button";
 import { getDb } from "~/db";
 import { localizePath, useLocale, useT } from "~/i18n";
@@ -10,6 +12,7 @@ import { pageMeta, siteOrigin } from "~/lib/meta";
 import { revealDelay } from "~/lib/use-reveal";
 import { publishedEpisodes, syncIfStale } from "~/podcast/episodes.server";
 import { toPublicEpisode } from "~/podcast/public.server";
+import { featuredReviews, type PublicReview } from "~/podcast/reviews.server";
 import type { Route } from "./+types/home";
 
 export const meta = ({ location, matches }: Route.MetaArgs) =>
@@ -25,7 +28,53 @@ export async function loader({ params }: Route.LoaderArgs) {
     latest: episodes[0] ?? null,
     art: episodes.map((e) => ({ slug: e.slug, thumb: e.thumbLarge, title: e.title })),
     guests: episodes.map((e) => e.guestName).filter(Boolean),
+    reviews: await featuredReviews(getDb()),
   };
+}
+
+/** Featured reviews moving slowly across the page (after Acquired's listener wall). */
+function ReviewWall({
+  reviews,
+  label,
+  title,
+}: {
+  reviews: PublicReview[];
+  label: string;
+  title: string;
+}) {
+  if (reviews.length === 0) return null;
+  // Enough cards to fill a wide screen, then doubled for a seamless loop.
+  const cards = Array.from(
+    { length: Math.max(6, reviews.length) },
+    (_, i) => reviews[i % reviews.length],
+  );
+  const row = (hidden: boolean) => (
+    <ul aria-hidden={hidden || undefined} className="flex shrink-0 gap-4 pr-4">
+      {cards.map((r, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: cards repeat on purpose
+        <li key={`${r.id}-${i}`} className="w-80 shrink-0 sm:w-96">
+          <ReviewCard r={r} showEpisode />
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <section aria-labelledby="reviews-wall" className="overflow-hidden pb-16 sm:pb-24">
+      <SectionHeading
+        id="reviews-wall"
+        label={label}
+        title={title}
+        className="mx-auto mb-10 w-full max-w-page px-5 sm:px-8"
+      />
+      <div
+        className="flex w-max animate-marquee hover:[animation-play-state:paused]"
+        style={{ animationDuration: `${Math.max(40, cards.length * 9)}s` }}
+      >
+        {row(false)}
+        {row(true)}
+      </div>
+    </section>
+  );
 }
 
 const label = "text-xs font-semibold uppercase tracking-[0.18em]";
@@ -258,6 +307,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       </section>
 
       <GuestRibbons names={guests} label={t("home.guestsLabel")} title={t("home.guestsTitle")} />
+
+      <ReviewWall
+        reviews={loaderData.reviews}
+        label={t("reviews.label")}
+        title={t("reviews.title")}
+      />
 
       {/* Get involved: Common Ground and Subscribe */}
       <section

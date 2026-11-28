@@ -19,6 +19,7 @@ export default [
     index("routes/admin/index.tsx"),
     route("audit", "routes/admin/audit.tsx"),
     route("search", "routes/admin/search.tsx"),
+    route("reviews", "routes/admin/reviews.tsx"),
     route("design", "routes/admin/design.tsx"),
     route("gatherings", "routes/admin/gatherings/index.tsx"),
     route("gatherings/new", "routes/admin/gatherings/new.tsx"),
@@ -48,6 +49,7 @@ export default [
     route("common-ground", "routes/common-ground/index.tsx"),
     route("common-ground/apply", "routes/common-ground/apply.tsx"),
     route("a/:token", "routes/applicant.tsx"),
+    route("r/:token", "routes/guest-review.tsx"),
     route("privacy", "routes/privacy.tsx"),
   ]),
 ] satisfies RouteConfig;
