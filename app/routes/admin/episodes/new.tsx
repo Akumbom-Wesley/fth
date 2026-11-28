@@ -1,4 +1,4 @@
-import { Link, redirect } from "react-router";
+import { redirect } from "react-router";
 import { teamMemberContext } from "~/auth/session.server";
 import { EpisodeForm } from "~/components/admin/episode-form";
 import { getDb } from "~/db";
@@ -50,10 +50,7 @@ export async function action({ request, context }: Route.ActionArgs) {
 export default function NewEpisode({ loaderData, actionData }: Route.ComponentProps) {
   return (
     <div>
-      <Link to="/admin/episodes" className="text-sm font-semibold text-brand hover:underline">
-        All episodes
-      </Link>
-      <h1 className="mt-3 mb-8 text-3xl font-semibold tracking-tight">New episode</h1>
+      <h1 className="mb-8 text-3xl font-semibold tracking-tight">New episode</h1>
       <EpisodeForm
         values={actionData?.values ?? loaderData.values}
         errors={actionData?.errors ?? {}}

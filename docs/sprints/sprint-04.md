@@ -1,7 +1,7 @@
 # Sprint 4: Episodes and the public website
 
 - Dates: 28 Nov to 5 Dec 2026
-- Status: **In progress** (approved 28 Nov 2026)
+- Status: **Closed** (approved and accepted 28 Nov 2026)
 - Goal: **anyone can find Further Than Here online, watch every episode on a fast, clean site in English or French, and the team adds episodes in minutes because videos come in from YouTube on their own.**
 
 ## Backlog
@@ -16,14 +16,14 @@
 | 4.6 | **Navigation and search basics** | Header links (Episodes, Common Ground, About), page titles and descriptions, share previews, a sitemap and robots.txt |
 
 ## Acceptance criteria (Akumbom checks these on the test address, then production)
-- [ ] New YouTube videos appear in the team area without anyone typing them in.
-- [ ] A new full-length video becomes a published episode on its own, and the team can edit or hide it.
-- [ ] The home page shows the latest published episode and recent ones, in English and French.
-- [ ] `/episodes` lists every published episode, newest first. Drafts never appear.
-- [ ] An episode page shows the guest, the summary and a video that only loads when tapped.
-- [ ] Every page works at 360 px on a phone and on desktop, and stays under the 200 KB first-load budget.
-- [ ] Sharing an episode link on WhatsApp shows a proper preview (title, picture).
-- [ ] The About page reads well in both languages.
+- [x] New YouTube videos appear in the team area without anyone typing them in.
+- [x] A new full-length video becomes a published episode on its own, and the team can edit or hide it.
+- [x] The home page shows the latest published episode, in English and French. (Changed after review: no separate "recent episodes" row; the latest episode is in the hero with Play.)
+- [x] `/episodes` lists every published episode, newest first. Drafts never appear.
+- [x] An episode page shows the guest, the summary and a video that only loads when tapped.
+- [x] Every page works at 360 px on a phone and on desktop, and stays under the 200 KB first-load budget.
+- [x] Sharing an episode link on WhatsApp shows a proper preview (title, picture).
+- [x] The About page reads well in both languages.
 
 ## Decisions (28 Nov 2026)
 - **Podcast first:** S4 to S7 are the podcast side. Common Ground resumes after (see the backlog in README.md).
@@ -36,7 +36,19 @@
 - **Episode text is in English** (the podcast is English only). A French summary is optional; the site's own words are in both languages.
 
 ## Review
-_(at sprint end)_
+Akumbom reviewed the site on desktop and phone through many rounds on 28 Nov 2026, and merged PRs #14 and #15. Beyond the plan, the sprint also delivered: guest profiles with real photos, search and order on /episodes, the loading bar and picture placeholders, the pull-up on scroll, Inter as the font, and the mobile fixes. Sprint accepted.
 
 ## Retro
-_(at sprint end)_
+- **Went well:** once the references (acquired.fm, SoundCloud) were actually studied, the design moved quickly. Episodes now publish themselves from YouTube, so the site never looks empty.
+- **Didn't go well:**
+  - The first designs were built from rules (low data, light weights) instead of the references, and looked "bland and dry".
+  - Episodes needed manual steps at first, so the preview looked broken.
+  - Buttons that couldn't wrap made pages scroll sideways on phones.
+- **What we change:**
+  - Study the reference sites before designing any public page.
+  - Seed real content so no page starts empty.
+  - Check every page at 360 px for anything wider than the screen (no-wrap buttons, long words).
+
+## Carried into Sprint 5
+- Switch on Cloudflare R2 so the team can upload guest photos (the first five ship with the site).
+- Topic filters were removed; the empty `episodes.topic` column can be dropped later.

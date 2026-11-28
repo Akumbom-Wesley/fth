@@ -1,4 +1,4 @@
-import { data, Link, redirect } from "react-router";
+import { data, redirect } from "react-router";
 import { teamMemberContext } from "~/auth/session.server";
 import { EpisodeForm } from "~/components/admin/episode-form";
 import { getDb } from "~/db";
@@ -66,10 +66,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
 export default function EditEpisode({ loaderData, actionData }: Route.ComponentProps) {
   return (
     <div>
-      <Link to="/admin/episodes" className="text-sm font-semibold text-brand hover:underline">
-        All episodes
-      </Link>
-      <div className="mt-3 mb-8 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">Edit {loaderData.label}</h1>
         {loaderData.published && (
           <a

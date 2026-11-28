@@ -1,66 +1,203 @@
-import { Link } from "react-router";
-import { Badge } from "~/components/ui/badge";
+import { MoreHorizontal } from "lucide-react";
+import { useState } from "react";
+import { data, Link, redirect, useFetcher } from "react-router";
+import { teamMemberContext } from "~/auth/session.server";
+import { Button } from "~/components/ui/button";
 import { getDb } from "~/db";
-import { mediaUrl } from "~/lib/media.server";
-import { listGuestsForTeam } from "~/podcast/guests.server";
+import { logAudit, requestIp } from "~/lib/audit.server";
+import { cn } from "~/lib/utils";
+import { COLUMNS, isStage, STAGE_NAME, STAGES, type Stage } from "~/podcast/pipeline";
+import { boardGuests, setStage } from "~/podcast/pipeline.server";
 import type { Route } from "./+types/index";
 
 export const meta = () => [{ title: "Guests | Team" }];
 
+/** Status dot per column, as on a GitHub project board. Admin only (ADR 0008). */
+const DOT: Record<string, string> = {
+  Prospects: "bg-zinc-400",
+  "Request sent": "bg-sky-500",
+  Accepted: "bg-emerald-500",
+  Scheduled: "bg-violet-500",
+  Recorded: "bg-amber-500",
+  Released: "bg-brand",
+  "Declined or no reply": "bg-rose-400",
+};
+
+const day = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(
+    new Date(`${iso}T00:00:00Z`),
+  );
+
 export async function loader() {
-  const guests = await listGuestsForTeam(getDb());
-  return {
-    guests: guests.map((g) => ({
-      ...g,
-      photo: g.photoKey ? mediaUrl(g.photoKey) : null,
-      episodes: (g.episodes ?? "")
-        .split(",")
-        .filter(Boolean)
-        .map((n) => `EP${n.padStart(2, "0")}`)
-        .join(", "),
-    })),
-  };
+  return { guests: await boardGuests(getDb()) };
 }
 
-export default function Guests({ loaderData }: Route.ComponentProps) {
+export async function action({ request, context }: Route.ActionArgs) {
+  const member = context.get(teamMemberContext);
+  if (!member) throw redirect("/auth/sign-in");
+  const form = await request.formData();
+  const id = String(form.get("id") ?? "");
+  const stage = String(form.get("stage") ?? "");
+  if (!isStage(stage)) throw data(null, { status: 400 });
+  const db = getDb();
+  if (await setStage(db, id, stage, member.id)) {
+    await logAudit(db, {
+      actorType: "team",
+      actorId: member.id,
+      action: "guest.stage_changed",
+      targetType: "guest",
+      targetId: id,
+      details: { stage },
+      ip: requestIp(request),
+    });
+  }
+  return { ok: true };
+}
+
+type Card = Route.ComponentProps["loaderData"]["guests"][number];
+
+/** One guest: photo, name, one detail line. The ⋯ menu moves it without dragging. */
+function GuestCard({ g, onMove }: { g: Card; onMove: (id: string, stage: Stage) => void }) {
+  const detail =
+    g.status === "scheduled" && g.recordingDate
+      ? `Records ${day(g.recordingDate)}`
+      : g.status === "request_sent" && g.proposedDate
+        ? `Proposed ${day(g.proposedDate)}`
+        : [g.role, g.organisation].filter(Boolean).join(", ");
+  return (
+    <li
+      draggable
+      onDragStart={(e) => {
+        e.dataTransfer.setData("text/plain", g.id);
+        e.dataTransfer.effectAllowed = "move";
+      }}
+      className="group relative cursor-grab rounded-md border border-line bg-surface px-3 py-2.5 shadow-xs transition-shadow hover:shadow-sm active:cursor-grabbing"
+    >
+      <div className="flex items-start gap-2.5">
+        {g.photo ? (
+          <img src={g.photo} alt="" className="mt-0.5 size-6 shrink-0 rounded-full object-cover" />
+        ) : (
+          <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-alt text-[11px] font-semibold text-ink-muted">
+            {g.name.slice(0, 1)}
+          </span>
+        )}
+        <div className="min-w-0 flex-1 pr-6">
+          <Link
+            to={`/admin/guests/${g.id}`}
+            className="block truncate text-sm font-semibold hover:text-brand hover:underline"
+          >
+            {g.name}
+          </Link>
+          {detail && <p className="truncate text-xs text-ink-muted">{detail}</p>}
+          {g.waiting > 0 && <p className="mt-1 text-xs font-medium text-sky-700">In send queue</p>}
+        </div>
+      </div>
+      <details className="absolute top-1.5 right-1.5">
+        <summary
+          aria-label={`Move ${g.name}`}
+          className="flex size-7 cursor-pointer list-none items-center justify-center rounded-md text-ink-muted opacity-70 hover:bg-surface-alt hover:opacity-100 [&::-webkit-details-marker]:hidden"
+        >
+          <MoreHorizontal className="size-4" aria-hidden="true" />
+        </summary>
+        <ul className="absolute right-0 z-20 mt-1 w-44 rounded-md border border-line bg-surface p-1 text-sm shadow-lg">
+          <li className="px-2 py-1 text-xs font-semibold text-ink-muted">Move to</li>
+          {STAGES.filter((s) => s !== g.status).map((s) => (
+            <li key={s}>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.currentTarget.closest("details")?.removeAttribute("open");
+                  onMove(g.id, s);
+                }}
+                className="w-full rounded px-2 py-1.5 text-left hover:bg-surface-alt"
+              >
+                {STAGE_NAME[s]}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </li>
+  );
+}
+
+export default function GuestBoard({ loaderData }: Route.ComponentProps) {
+  const fetcher = useFetcher();
+  const [over, setOver] = useState<string | null>(null);
+
+  // Show a move straight away, before the server answers.
+  const pendingId = fetcher.formData?.get("id");
+  const pendingStage = fetcher.formData?.get("stage");
+  const guests = loaderData.guests.map((g) =>
+    g.id === pendingId && typeof pendingStage === "string" && isStage(pendingStage)
+      ? { ...g, status: pendingStage }
+      : g,
+  );
+  const move = (id: string, stage: Stage) => fetcher.submit({ id, stage }, { method: "post" });
+
   return (
     <div>
-      <h1 className="text-3xl font-semibold tracking-tight">Guests</h1>
-      <p className="mt-2 max-w-prose text-ink-muted">
-        Each guest with a published episode has a public page at /guests. Add their photo, profile
-        and the links people can follow.
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight">Guests</h1>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild size="sm" variant="outline">
+            <Link to="/admin/guests/bulk">Bulk requests</Link>
+          </Button>
+          <Button asChild size="sm">
+            <Link to="/admin/guests/new">Add a prospect</Link>
+          </Button>
+        </div>
+      </div>
+
+      <div className="-mx-5 mt-5 overflow-x-auto px-5 pb-3 sm:-mx-8 sm:px-8">
+        <div className="flex min-h-[calc(100dvh-12rem)] snap-x gap-3">
+          {COLUMNS.map((col) => {
+            const cards = guests.filter((g) => col.stages.includes(g.status));
+            return (
+              <section
+                key={col.title}
+                aria-label={col.title}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setOver(col.title);
+                }}
+                onDragLeave={() => setOver((o) => (o === col.title ? null : o))}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setOver(null);
+                  const id = e.dataTransfer.getData("text/plain");
+                  const g = guests.find((x) => x.id === id);
+                  if (g && !col.stages.includes(g.status)) move(id, col.stages[0]);
+                }}
+                className={cn(
+                  "flex w-[78vw] shrink-0 snap-start flex-col rounded-lg border bg-surface-alt transition-colors sm:w-64 xl:w-auto xl:min-w-0 xl:flex-1 xl:shrink",
+                  over === col.title ? "border-brand bg-brand-tint/40" : "border-line",
+                )}
+              >
+                <h2 className="flex min-w-0 items-center gap-2 px-3 pt-3 pb-2 text-sm font-semibold">
+                  <span
+                    className={cn("size-2.5 rounded-full", DOT[col.title])}
+                    aria-hidden="true"
+                  />
+                  {col.title}
+                  <span className="ml-auto rounded-full bg-line/70 px-2 text-xs font-medium text-ink-muted">
+                    {cards.length}
+                  </span>
+                </h2>
+                <ul className="flex flex-1 flex-col gap-2 px-2 pb-2">
+                  {cards.map((g) => (
+                    <GuestCard key={g.id} g={g} onMove={move} />
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
+      </div>
+      <p className="mt-2 text-xs text-ink-muted">
+        Drag a card to move it, or use its ⋯ menu. Open a guest for contact details, requests and
+        their profile.
       </p>
-      <ul className="mt-8 grid gap-3">
-        {loaderData.guests.map((g) => (
-          <li key={g.id}>
-            <Link
-              to={`/admin/guests/${g.id}`}
-              className="flex items-center gap-4 rounded-lg border border-line bg-surface p-3 transition-colors hover:border-brand"
-            >
-              {g.photo ? (
-                <img src={g.photo} alt="" className="size-14 rounded-sm object-cover" />
-              ) : (
-                <div className="flex size-14 items-center justify-center rounded-sm bg-surface-alt text-lg font-semibold text-ink-muted">
-                  {g.name.slice(0, 1)}
-                </div>
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold">{g.name}</p>
-                <p className="truncate text-sm text-ink-muted">
-                  {[g.role, g.organisation].filter(Boolean).join(" · ") || "No role yet"}
-                </p>
-              </div>
-              <div className="hidden flex-wrap items-center gap-2 sm:flex">
-                {g.episodes && <Badge variant="secondary">{g.episodes}</Badge>}
-                {!g.photo && <Badge variant="outline">No photo</Badge>}
-                <Badge variant="outline">
-                  {g.links} link{g.links === 1 ? "" : "s"}
-                </Badge>
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

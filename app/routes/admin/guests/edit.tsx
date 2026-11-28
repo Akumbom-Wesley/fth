@@ -1,5 +1,7 @@
-import { data, Form, Link, redirect, useNavigation } from "react-router";
+import { data, Form, redirect, useNavigation } from "react-router";
 import { teamMemberContext } from "~/auth/session.server";
+import { normalizePhone } from "~/common-ground/phone.server";
+import { GuestPipeline, type PipelineData } from "~/components/admin/guest-pipeline";
 import { Field } from "~/components/forms/field";
 import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
@@ -10,6 +12,13 @@ import { logAudit, requestIp } from "~/lib/audit.server";
 import { deleteMedia, mediaBucket, mediaUrl, savePhoto } from "~/lib/media.server";
 import { cleanUrl } from "~/podcast/guest-profile";
 import { guestForTeam, saveGuestProfile, setGuestPhoto } from "~/podcast/guests.server";
+import { isStage, STAGE_NAME } from "~/podcast/pipeline";
+import {
+  guestPipeline,
+  queueGuestRequests,
+  setStage,
+  updateContact,
+} from "~/podcast/pipeline.server";
 import type { Route } from "./+types/edit";
 
 export const meta = () => [{ title: "Edit guest | Team" }];
@@ -17,11 +26,62 @@ export const meta = () => [{ title: "Edit guest | Team" }];
 const BLANK_ROWS = 3;
 const MAX_LINKS = 12;
 
+const MESSAGE_STATUS: Record<string, string> = {
+  queued: "waiting in the queue",
+  opened: "opened in WhatsApp",
+  sent: "sent",
+  skipped: "skipped",
+  not_on_whatsapp: "not on WhatsApp",
+};
+
+const when = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Africa/Douala",
+  }).format(new Date(iso));
+
+function describeEvent(event: string) {
+  if (event === "created") return "Added to the pipeline";
+  if (event === "request_queued") return "Request queued";
+  if (event.startsWith("status:")) {
+    const s = event.slice(7);
+    return `Moved to ${isStage(s) ? STAGE_NAME[s] : s}`;
+  }
+  return event;
+}
+
 export async function loader({ params }: Route.LoaderArgs) {
-  const found = await guestForTeam(getDb(), params.id);
-  if (!found) throw data(null, { status: 404 });
+  const db = getDb();
+  const [found, pipe] = await Promise.all([
+    guestForTeam(db, params.id),
+    guestPipeline(db, params.id),
+  ]);
+  if (!found || !pipe) throw data(null, { status: 404 });
   const { guest: g, links } = found;
+  const pipeline: PipelineData = {
+    status: pipe.status,
+    phone: pipe.phone,
+    email: pipe.email,
+    language: pipe.language,
+    notes: pipe.notes,
+    proposedDate: pipe.proposedDate,
+    recordingDate: pipe.recordingDate,
+    waiting: pipe.messages.some((m) => m.status === "queued" || m.status === "opened"),
+    history: pipe.events.map((e) => ({
+      at: when(e.at),
+      text: `${describeEvent(e.event)}${e.by ? ` (${e.by})` : ""}`,
+    })),
+    messages: pipe.messages.map((m) => ({
+      at: when(m.createdAt),
+      label: m.label,
+      status: MESSAGE_STATUS[m.status] ?? m.status,
+    })),
+  };
   return {
+    pipeline,
     id: g.id,
     slug: g.slug,
     photo: g.photoKey ? mediaUrl(g.photoKey) : null,
@@ -57,6 +117,52 @@ export async function action({ request, params, context }: Route.ActionArgs) {
       ip: requestIp(request),
     });
 
+  if (intent === "pipeline") {
+    const text = (k: string, max: number) =>
+      String(form.get(k) ?? "")
+        .trim()
+        .slice(0, max);
+    const day = (k: string) => (/^\d{4}-\d{2}-\d{2}$/.test(text(k, 10)) ? text(k, 10) : null);
+    const pipelineErrors: Errors = {};
+    const rawPhone = text("phone", 30);
+    const phone = rawPhone ? normalizePhone("CM", rawPhone) : null;
+    if (phone && !phone.ok) {
+      pipelineErrors.phone =
+        "That doesn't look like a WhatsApp number. Use +country code for other countries.";
+    }
+    const email = text("email", 200);
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      pipelineErrors.email = "That email address doesn't look right.";
+    }
+    if (Object.keys(pipelineErrors).length > 0) return { pipelineErrors };
+    await updateContact(db, found.guest.id, {
+      name: found.guest.name,
+      phone: phone?.ok ? phone.e164 : null,
+      email,
+      language: text("language", 2) === "fr" ? "fr" : "en",
+      notes: text("notes", 2000),
+      proposedDate: day("proposedDate"),
+      recordingDate: day("recordingDate"),
+    });
+    const stage = text("status", 20);
+    if (isStage(stage)) await setStage(db, found.guest.id, stage, member.id);
+    await audit("guest.pipeline_updated");
+    return { notice: "Pipeline details saved." };
+  }
+  if (intent === "request") {
+    const pipe = await guestPipeline(db, found.guest.id);
+    const result = await queueGuestRequests(db, {
+      guestIds: [found.guest.id],
+      templateKey: pipe?.proposedDate ? "guest_request_single" : "guest_request_batch",
+      createdBy: member.id,
+      batchLabel: `Guest request, ${found.guest.name}`,
+    });
+    if (result.queued === 0) {
+      return { notice: "Not queued: add their WhatsApp number, or a message is already waiting." };
+    }
+    await audit("guest.request_queued");
+    throw redirect("/admin/queue");
+  }
   if (intent === "photo") {
     const file = form.get("photo");
     if (!(file instanceof File) || file.size === 0) return { photoError: "Choose a photo first." };
@@ -119,7 +225,10 @@ export default function EditGuest({ loaderData, actionData }: Route.ComponentPro
   const result = actionData as
     | { errors?: Errors; values?: typeof loaderData.values; links?: typeof loaderData.links }
     | { notice?: string; photoError?: string }
+    | { pipelineErrors?: Errors }
     | undefined;
+  const pipelineErrors: Errors =
+    (result && "pipelineErrors" in result && result.pipelineErrors) || {};
   const errors: Errors = (result && "errors" in result && result.errors) || {};
   const values = (result && "values" in result && result.values) || loaderData.values;
   const savedLinks = (result && "links" in result && result.links) || loaderData.links;
@@ -130,10 +239,7 @@ export default function EditGuest({ loaderData, actionData }: Route.ComponentPro
 
   return (
     <div className="max-w-3xl">
-      <Link to="/admin/guests" className="text-sm font-semibold text-brand hover:underline">
-        All guests
-      </Link>
-      <div className="mt-3 mb-8 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">{loaderData.values.name}</h1>
         {loaderData.slug && (
           <a
@@ -150,6 +256,8 @@ export default function EditGuest({ loaderData, actionData }: Route.ComponentPro
           <AlertDescription>{result.notice}</AlertDescription>
         </Alert>
       )}
+
+      <GuestPipeline p={loaderData.pipeline} errors={pipelineErrors} />
 
       {/* Photo: its own form, so a big upload never loses profile edits */}
       <section className="mb-8 grid gap-4 rounded-lg border border-line bg-surface p-6 sm:grid-cols-[8rem_1fr] sm:items-start">

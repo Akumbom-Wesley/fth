@@ -1,4 +1,4 @@
-import { data, Link, redirect } from "react-router";
+import { data, redirect } from "react-router";
 import { teamMemberContext } from "~/auth/session.server";
 import { parseGatheringForm } from "~/common-ground/gathering-form.server";
 import { getGathering, numberTaken, updateGathering } from "~/common-ground/gatherings.server";
@@ -54,13 +54,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
 export default function EditGathering({ loaderData, actionData }: Route.ComponentProps) {
   return (
     <div>
-      <Link
-        to={`/admin/gatherings/${loaderData.id}`}
-        className="text-sm font-semibold text-brand hover:underline"
-      >
-        Back to Common Ground #{loaderData.number}
-      </Link>
-      <h1 className="mt-3 mb-8 text-3xl font-semibold tracking-tight">Edit gathering</h1>
+      <h1 className="mb-8 text-3xl font-semibold tracking-tight">Edit gathering</h1>
       <GatheringForm
         values={actionData?.values ?? loaderData.values}
         errors={actionData?.errors ?? {}}

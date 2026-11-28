@@ -18,6 +18,7 @@ export default [
   route("admin", "routes/admin/layout.tsx", [
     index("routes/admin/index.tsx"),
     route("audit", "routes/admin/audit.tsx"),
+    route("search", "routes/admin/search.tsx"),
     route("design", "routes/admin/design.tsx"),
     route("gatherings", "routes/admin/gatherings/index.tsx"),
     route("gatherings/new", "routes/admin/gatherings/new.tsx"),
@@ -28,6 +29,8 @@ export default [
     route("episodes/new", "routes/admin/episodes/new.tsx"),
     route("episodes/:id/edit", "routes/admin/episodes/edit.tsx"),
     route("guests", "routes/admin/guests/index.tsx"),
+    route("guests/new", "routes/admin/guests/new.tsx"),
+    route("guests/bulk", "routes/admin/guests/bulk.tsx"),
     route("guests/:id", "routes/admin/guests/edit.tsx"),
     route("queue", "routes/admin/queue.tsx"),
     route("messages", "routes/admin/messages/index.tsx"),
