@@ -1,7 +1,7 @@
 # Sprint 3: Common Ground, confirm
 
 - Dates: 28 Nov to 4 Dec 2026
-- Status: **In progress** (approved 27 Nov 2026)
+- Status: **Built, review paused** (approved 27 Nov 2026; both PRs merged 28 Nov 2026). We switched to the podcast side before finishing the review. It resumes when we return to Common Ground.
 - Goal: **two days before a gathering, everyone with a place is asked to confirm. Anyone who can't come frees their place for the next person on the waitlist. The team sends every message from one queue on the FTH phone.**
 
 ## Backlog

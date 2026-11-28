@@ -1,39 +1,323 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Play } from "lucide-react";
+import { Link } from "react-router";
+import { localeOf } from "~/common-ground/public.server";
+import { PlayDialog } from "~/components/podcast/play-dialog";
 import { Button } from "~/components/ui/button";
-import { getTranslator, localeFromPath, useT } from "~/i18n";
+import { getDb } from "~/db";
+import { localizePath, useLocale, useT } from "~/i18n";
 import { CONTACT } from "~/lib/contact";
+import { pageMeta, siteOrigin } from "~/lib/meta";
+import { revealDelay } from "~/lib/use-reveal";
+import { publishedEpisodes, syncIfStale } from "~/podcast/episodes.server";
+import { toPublicEpisode } from "~/podcast/public.server";
 import type { Route } from "./+types/home";
 
-export function meta({ location }: Route.MetaArgs) {
-  const t = getTranslator(localeFromPath(location.pathname));
-  return [
-    { title: t("home.metaTitle") },
-    { name: "description", content: t("home.metaDescription") },
-    { tagName: "link", rel: "alternate", hrefLang: "en", href: "/" },
-    { tagName: "link", rel: "alternate", hrefLang: "fr", href: "/fr" },
-  ];
+export const meta = ({ location, matches }: Route.MetaArgs) =>
+  pageMeta(location.pathname, "home.metaTitle", "home.metaDescription", {
+    origin: siteOrigin(matches),
+  });
+
+export async function loader({ params }: Route.LoaderArgs) {
+  const locale = localeOf(params.lang);
+  await syncIfStale(getDb());
+  const episodes = (await publishedEpisodes(getDb())).map((e) => toPublicEpisode(e, locale));
+  return {
+    latest: episodes[0] ?? null,
+    art: episodes.map((e) => ({ slug: e.slug, thumb: e.thumbLarge, title: e.title })),
+    guests: episodes.map((e) => e.guestName).filter(Boolean),
+  };
 }
 
-/** Sprint placeholder. The real home page comes in a later sprint. */
-export default function Home() {
-  const t = useT();
+const label = "text-xs font-semibold uppercase tracking-[0.18em]";
+
+type Art = { slug: string; thumb: string; title: string };
+
+/**
+ * The hero's wall of episode artwork (after Acquired): three rows drifting
+ * slowly in alternating directions behind the headline.
+ */
+function ArtWall({ art }: { art: Art[] }) {
+  if (art.length === 0) return null;
+  // Enough tiles to fill a wide screen, then doubled for a seamless loop.
+  const tiles = Array.from({ length: Math.max(8, art.length) }, (_, i) => art[i % art.length]);
+  const rows = [0, 1, 2].map((r) => [
+    ...tiles.slice(r % tiles.length),
+    ...tiles.slice(0, r % tiles.length),
+  ]);
   return (
-    <section className="mx-auto flex w-full max-w-page flex-1 flex-col justify-center px-5 py-20 sm:px-8 sm:py-28">
-      <h1 className="max-w-3xl text-5xl font-light leading-[1.05] tracking-tight sm:text-7xl">
-        Listen. Model. <span className="font-semibold text-brand">Grow.</span>
-      </h1>
-      <p className="mt-6 max-w-prose text-lg text-ink-muted">{t("home.intro")}</p>
-      <div className="mt-10 flex flex-wrap gap-3">
-        <Button asChild size="lg">
-          <a href={CONTACT.youtube} rel="noopener noreferrer">
-            {t("home.watch")}
-            <ArrowUpRight data-icon="inline-end" />
-          </a>
-        </Button>
-        <Button asChild size="lg" variant="outline">
-          <a href={`mailto:${CONTACT.email}`}>{t("home.email")}</a>
-        </Button>
+    <div
+      aria-hidden="true"
+      className="absolute inset-0 flex flex-col justify-center gap-3 opacity-20 grayscale sm:opacity-35 [mask-image:linear-gradient(to_right,transparent_0%,transparent_25%,black_75%)] sm:gap-4"
+    >
+      {rows.map((row, r) => (
+        <div
+          // biome-ignore lint/suspicious/noArrayIndexKey: fixed set of three rows
+          key={r}
+          className="flex w-max animate-marquee gap-3 sm:gap-4"
+          style={{
+            animationDuration: `${90 + r * 25}s`,
+            animationDirection: r % 2 === 1 ? "reverse" : "normal",
+          }}
+        >
+          {[...row, ...row].map((a, i) => (
+            <img
+              // biome-ignore lint/suspicious/noArrayIndexKey: tiles repeat on purpose
+              key={`${a.slug}-${i}`}
+              src={a.thumb}
+              alt=""
+              width={640}
+              height={360}
+              className="shimmer-dark aspect-video w-60 rounded-sm object-cover sm:w-80 lg:w-96"
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Guests so far: two ribbons crossing the page at a slight angle, moving in
+ * opposite directions. The first carries the label and the names on FTH
+ * green; the second repeats them on the dark stage colour.
+ */
+function GuestRibbons({
+  names,
+  label: eyebrow,
+  title,
+}: {
+  names: string[];
+  label: string;
+  title: string;
+}) {
+  if (names.length === 0) return null;
+  // Repeat so each ribbon is wider than any screen, then double for a seamless loop.
+  const items = Array.from(
+    { length: Math.max(10, names.length * 2) },
+    (_, i) => names[i % names.length],
+  );
+  const run = (tone: "green" | "dark", hidden: boolean) => (
+    <ul
+      aria-hidden={hidden || undefined}
+      className="flex shrink-0 items-center gap-8 pr-8 sm:gap-12 sm:pr-12"
+    >
+      {items.map((n, i) => (
+        <li
+          // biome-ignore lint/suspicious/noArrayIndexKey: names repeat on purpose
+          key={`${n}-${i}`}
+          className="flex items-center gap-8 whitespace-nowrap text-xl font-light tracking-tight sm:gap-12 sm:text-3xl"
+        >
+          {n}
+          <span
+            aria-hidden="true"
+            className={`size-2 rounded-full ${tone === "green" ? "bg-brand-glow" : "bg-brand"}`}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <section
+      aria-labelledby="guests"
+      className="relative overflow-hidden pt-4 pb-8 sm:pt-6 sm:pb-10"
+    >
+      <div className="reveal mx-auto mb-10 w-full max-w-page px-5 sm:mb-14 sm:px-8">
+        <p className={`${label} text-brand`}>{eyebrow}</p>
+        <h2 id="guests" className="mt-3 text-3xl font-light tracking-[-0.03em] sm:text-4xl">
+          {title}
+        </h2>
+      </div>
+      <p className="sr-only">{names.join(", ")}</p>
+      <div className="relative z-10 -mx-24 -rotate-2 bg-brand py-5 text-white shadow-xl shadow-stage/20 sm:py-7">
+        <div className="flex w-max animate-marquee" style={{ animationDuration: "60s" }}>
+          {run("green", true)}
+          {run("green", true)}
+        </div>
+      </div>
+      <div className="-mx-24 -mt-3 rotate-2 bg-stage py-5 text-white/90 sm:-mt-4 sm:py-7">
+        <div
+          className="flex w-max animate-marquee"
+          style={{ animationDuration: "75s", animationDirection: "reverse" }}
+        >
+          {run("dark", true)}
+          {run("dark", true)}
+        </div>
       </div>
     </section>
+  );
+}
+
+export default function Home({ loaderData }: Route.ComponentProps) {
+  const t = useT();
+  const locale = useLocale();
+  const { latest, art, guests } = loaderData;
+  const to = (path: string) => localizePath(path, locale);
+
+  return (
+    <>
+      {/* Hero: the artwork wall, the idea, and Play */}
+      <section className="relative isolate flex min-h-[calc(100svh-4rem)] items-end overflow-hidden bg-stage text-white">
+        <ArtWall art={art} />
+        {/* Scrims keep the words readable over the artwork (after Acquired) */}
+
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-stage)_0%,transparent_45%)]"
+        />
+
+        <div className="relative mx-auto w-full max-w-page px-5 pt-32 pb-14 sm:px-8 sm:pb-20">
+          <p className={`${label} animate-rise text-brand-glow`}>{t("home.eyebrow")}</p>
+          <h1 className="mt-5 max-w-5xl text-5xl font-extralight leading-[0.95] tracking-[-0.04em] sm:text-6xl lg:text-7xl xl:text-8xl">
+            {["Listen.", "Model.", "Grow."].map((w, i) => (
+              <span
+                key={w}
+                className={`mr-[0.22em] inline-block animate-rise ${i === 2 ? "font-semibold" : ""}`}
+                style={{ animationDelay: `${120 + i * 130}ms` }}
+              >
+                {w}
+              </span>
+            ))}
+          </h1>
+          <p
+            className="mt-6 max-w-xl animate-rise text-base text-white/75 sm:text-lg"
+            style={{ animationDelay: "560ms" }}
+          >
+            {t("home.intro")}
+          </p>
+
+          {latest && (
+            <div
+              className="mt-10 flex animate-rise flex-col gap-6 border-t border-white/15 pt-8 sm:flex-row sm:items-center sm:justify-between"
+              style={{ animationDelay: "720ms" }}
+            >
+              <div>
+                <p className={`${label} text-white/60`}>
+                  {t("home.latest")} · {latest.label}
+                </p>
+                <p className="mt-2 text-lg font-semibold tracking-tight sm:text-xl">
+                  {latest.title}
+                </p>
+                <p className="mt-1 text-white/70">{latest.guestName}</p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <PlayDialog
+                  videoId={latest.videoId}
+                  title={latest.title}
+                  href={to(`/episodes/${latest.slug}`)}
+                  className="inline-flex h-12 items-center gap-3 rounded-sm bg-white px-6 font-semibold text-stage transition-colors hover:bg-white/90"
+                >
+                  <Play className="size-4 fill-current" aria-hidden="true" />
+                  {t("home.playLatest")}
+                </PlayDialog>
+                <Link
+                  to={to("/episodes")}
+                  className="inline-flex h-12 items-center gap-2 rounded-sm px-5 font-semibold text-white ring-1 ring-white/30 ring-inset transition-colors hover:bg-white/10"
+                >
+                  {t("home.allEpisodes")}
+                </Link>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* About the show (after Acquired's photo-and-story block) */}
+      <section className="mx-auto grid w-full max-w-page items-center gap-10 px-5 pt-20 pb-14 sm:px-8 sm:pt-28 sm:pb-20 lg:grid-cols-2 lg:gap-20">
+        {latest && (
+          <figure className="reveal">
+            <img
+              src={latest.thumbHd}
+              alt={`${latest.guestName}, Further Than Here ${latest.label}`}
+              width={1280}
+              height={720}
+              loading="lazy"
+              className="shimmer aspect-[4/3] w-full rounded-sm object-cover"
+            />
+            <figcaption className="mt-3 text-xs uppercase tracking-[0.14em] text-ink-muted">
+              {latest.label} · {latest.guestName}
+            </figcaption>
+          </figure>
+        )}
+        <div className="reveal" style={revealDelay(150)}>
+          <p className={`${label} text-brand`}>{t("home.missionLabel")}</p>
+          <h2 className="mt-4 text-3xl font-light leading-[1.1] tracking-[-0.03em] sm:text-5xl">
+            {t("about.title")}
+          </h2>
+          <p className="mt-5 text-base leading-relaxed text-ink-muted">{t("about.missionBody")}</p>
+          <Link
+            to={to("/about")}
+            className="group mt-8 inline-flex h-12 items-center gap-2 rounded-sm bg-ink px-6 font-semibold text-white transition-colors hover:bg-brand"
+          >
+            {t("home.aboutLink")}
+            <ArrowRight
+              className="size-4 transition-transform duration-200 group-hover:translate-x-1"
+              aria-hidden="true"
+            />
+          </Link>
+        </div>
+      </section>
+
+      <GuestRibbons names={guests} label={t("home.guestsLabel")} title={t("home.guestsTitle")} />
+
+      {/* Get involved: Common Ground and Subscribe */}
+      <section
+        aria-labelledby="involved"
+        className="mx-auto w-full max-w-page px-5 pt-8 pb-20 sm:px-8 sm:pt-10 sm:pb-28"
+      >
+        <div className="reveal mb-10 sm:mb-12">
+          <p className={`${label} text-brand`}>{t("home.involvedLabel")}</p>
+          <h2 id="involved" className="mt-3 text-3xl font-light tracking-[-0.03em] sm:text-4xl">
+            {t("home.involvedTitle")}
+          </h2>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Link
+            to={to("/common-ground")}
+            className="reveal group flex min-h-80 flex-col justify-between rounded-sm bg-brand p-8 text-white transition-colors hover:bg-brand-hover sm:p-12"
+          >
+            <div>
+              <p className={`${label} text-brand-glow`}>{t("home.inPerson")}</p>
+              <h3 className="mt-4 text-2xl font-light tracking-[-0.03em] sm:text-3xl">
+                Common Ground
+              </h3>
+              <p className="mt-4 max-w-md text-white/80">{t("home.cgBody")}</p>
+            </div>
+            <span className="mt-10 inline-flex items-center gap-2 font-semibold">
+              {t("home.cgLink")}
+              <ArrowRight
+                className="size-4 transition-transform duration-200 group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </span>
+          </Link>
+
+          <div
+            className="reveal flex min-h-80 flex-col justify-between rounded-sm bg-surface-alt p-8 sm:p-12"
+            style={revealDelay(150)}
+          >
+            <div>
+              <p className={`${label} text-brand`}>{t("home.online")}</p>
+              <h3 className="mt-4 text-2xl font-light tracking-[-0.03em] sm:text-3xl">
+                {t("home.subscribeTitle")}
+              </h3>
+              <p className="mt-4 max-w-md text-ink-muted">{t("home.subscribeBody")}</p>
+            </div>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <Button asChild size="lg" className="rounded-sm">
+                <a href={`${CONTACT.youtube}?sub_confirmation=1`} rel="noopener noreferrer">
+                  {t("home.subscribe")}
+                  <ArrowUpRight data-icon="inline-end" />
+                </a>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="rounded-sm">
+                <a href={CONTACT.whatsappUrl} rel="noopener noreferrer">
+                  {t("home.whatsapp")}
+                </a>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

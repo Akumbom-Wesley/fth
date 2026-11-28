@@ -25,7 +25,7 @@ Other constraints:
 4. **Flat and precise.** Hairline borders instead of shadows, small consistent radii, aligned to a strict spacing grid.
 5. **Light-first.** White and very light grey surfaces read best outdoors and in sunlight, and match the brand. A dark "stage" band (green-black) is allowed for hero or episode moments, echoing the studio. Dark mode is supported through tokens but isn't the main design target.
 6. **Mobile is the real design.** Design at 360 px wide first and scale up. A single column on phones, the primary action within thumb reach, and nothing that needs hover.
-7. **Fast is part of the look.** Real text instead of text in images, few fonts, small images, no decorative animation (ARCHITECTURE §12 budget).
+7. **Study the references, not low data.** (Changed 28 Nov 2026, Akumbom: "forget about designing for low connectivity or offline... i gave you websites to study and mimic.") Public pages follow acquired.fm (light site, full-height dark hero with an artwork wall, Play in the page, large episode cards) and SoundCloud (artwork supplies the colour, flat, square 4 px corners, very light huge headlines). Full-resolution images and rich motion are fine. Real text instead of text in images. Motion is CSS only, never a JavaScript animation library.
 
 ### Starting tokens (to refine in a design pass)
 | Token | Value | Use |
@@ -41,11 +41,12 @@ Other constraints:
 | `stage` | about `#0E1A13` | Optional dark hero/episode band |
 | status colours | muted green / amber / red | Admin statuses only, never decorative |
 
-- **Typography:** Poppins only (the brand rule is one family). Weights 300 (display only), 400 (body), 600 (headings and UI emphasis). Self-hosted, subset to Latin + Latin Extended for French accents. Body 16 to 17 px at about 1.6 line height. Display 40 to 64 px at weight 300 to 600 with slightly tight tracking. Small uppercase or lowercase labels with wide tracking for section labels and meta lines (from Acquired).
+- **Typography** (changed 28 Nov 2026, Akumbom: "change this poppins... use something more modern"): **Inter** only, the variable version with optical sizing. Display headlines can go as light as 100 to 300 at very large sizes with tight tracking (the SoundCloud look); body 400; headings and UI 600. Self-hosted; browsers fetch only the Latin and Latin Extended files.
 - **Spacing:** 4 px base. Section rhythm 56 px on mobile, 96 px on desktop. Max content width 1200 px, and about 680 px for reading text.
 - **Radius:** 6 px for controls, 8 px for cards and images, full rounding for pills/chips.
 - **Elevation:** none by default. Use a 1 px `line` border or inset hairline. A shadow only on floating layers (menus, dialogs, toasts).
-- **Motion:** 150 to 200 ms ease-out for state changes only. Respect `prefers-reduced-motion`.
+- **Motion** (updated 28 Nov 2026, after Akumbom found the home page "bland and dry"): 150 to 200 ms ease-out for state changes. Public pages may also use purposeful motion: headlines rising in on load, sections rising in as they scroll into view, a slow pulse on the main play button, a slowly moving guest strip, and cards lifting on hover. CSS only, and all of it switches off under `prefers-reduced-motion`.
+- **Stage band colours:** `stage-line` #1F3127 for hairlines and `brand-glow` #8FCAA4 (the brand green lightened) for accents on the dark band, where the logo green is too dark to read.
 
 ### Page patterns
 - **Public home:** hero with the latest episode (guest portrait, title, Watch). A "recent episodes" row. The FTH philosophy in one line ("Listen. Model. Grow."). A Common Ground band with the next gathering and an Apply button. Testimonial wall. WhatsApp community / YouTube subscribe calls to action. Footer.

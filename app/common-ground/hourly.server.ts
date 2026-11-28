@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { getDb } from "~/db";
 import { logAudit } from "~/lib/audit.server";
+import { syncYouTube } from "~/podcast/episodes.server";
 import { d1Sql, hourlyCheck } from "./lifecycle.server";
 import { queueEffects } from "./notify.server";
 
@@ -25,6 +26,13 @@ export async function runHourlyCheck(now = new Date(), triggeredBy: string | nul
         offered: effects.offers.length,
       },
     });
+  }
+  // Pick up new full-length videos (Sprint 4). A failure here must never
+  // stop the Common Ground work above.
+  try {
+    await syncYouTube(db);
+  } catch (error) {
+    console.error("YouTube sync failed", error);
   }
   return results;
 }

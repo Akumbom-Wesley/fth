@@ -32,7 +32,7 @@
     "deploy:plan": "node scripts/deploy.mjs --dry-run"
   },
   "dependencies": {
-    "@fontsource/poppins": "^5.2.6",
+    "@fontsource-variable/inter": "5",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "drizzle-orm": "^0.45.4",

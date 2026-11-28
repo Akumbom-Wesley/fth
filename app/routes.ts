@@ -2,6 +2,8 @@ import { index, prefix, type RouteConfig, route } from "@react-router/dev/routes
 
 export default [
   route("healthz", "routes/healthz.ts"),
+  route("robots.txt", "routes/seo/robots.ts"),
+  route("sitemap.xml", "routes/seo/sitemap.ts"),
 
   // Team sign-in (English only; team area).
   ...prefix("auth", [
@@ -21,6 +23,9 @@ export default [
     route("gatherings/:id", "routes/admin/gatherings/detail.tsx"),
     route("gatherings/:id/edit", "routes/admin/gatherings/edit.tsx"),
     route("applications/:id", "routes/admin/application.tsx"),
+    route("episodes", "routes/admin/episodes/index.tsx"),
+    route("episodes/new", "routes/admin/episodes/new.tsx"),
+    route("episodes/:id/edit", "routes/admin/episodes/edit.tsx"),
     route("queue", "routes/admin/queue.tsx"),
     route("messages", "routes/admin/messages/index.tsx"),
     route("messages/:key", "routes/admin/messages/edit.tsx"),
@@ -29,6 +34,9 @@ export default [
   // Public site. English at "/", French at "/fr/..." (ADR 0015).
   route(":lang?", "routes/site-layout.tsx", [
     index("routes/home.tsx"),
+    route("episodes", "routes/episodes/index.tsx"),
+    route("episodes/:slug", "routes/episodes/episode.tsx"),
+    route("about", "routes/about.tsx"),
     route("common-ground", "routes/common-ground/index.tsx"),
     route("common-ground/apply", "routes/common-ground/apply.tsx"),
     route("a/:token", "routes/applicant.tsx"),

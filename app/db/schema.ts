@@ -223,6 +223,55 @@ export const applicationEvents = sqliteTable(
   (t) => [index("application_events_application_idx").on(t.applicationId, t.at)],
 );
 
+export const guests = sqliteTable("guests", {
+  id: text("id").primaryKey(),
+  personId: text("person_id").references(() => people.id),
+  name: text("name").notNull(),
+  role: text("role").notNull().default(""),
+  bioEn: text("bio_en").notNull().default(""),
+  bioFr: text("bio_fr").notNull().default(""),
+  createdAt: text("created_at").notNull().default(now),
+  updatedAt: text("updated_at").notNull().default(now),
+});
+
+export const episodes = sqliteTable(
+  "episodes",
+  {
+    id: text("id").primaryKey(),
+    number: integer("number").notNull().unique(),
+    slug: text("slug").notNull().unique(),
+    title: text("title").notNull(),
+    guestId: text("guest_id").references(() => guests.id),
+    summaryEn: text("summary_en").notNull().default(""),
+    summaryFr: text("summary_fr").notNull().default(""),
+    youtubeVideoId: text("youtube_video_id").unique(),
+    topic: text("topic", { enum: ["", "business", "tech", "education", "growth", "faith", "arts"] })
+      .notNull()
+      .default(""),
+    releasedOn: text("released_on"),
+    status: text("status", { enum: ["draft", "published"] })
+      .notNull()
+      .default("draft"),
+    createdBy: text("created_by").references(() => teamMembers.id),
+    createdAt: text("created_at").notNull().default(now),
+    updatedAt: text("updated_at").notNull().default(now),
+  },
+  (t) => [index("episodes_status_idx").on(t.status, t.releasedOn)],
+);
+
+export const youtubeVideos = sqliteTable("youtube_videos", {
+  videoId: text("video_id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull().default(""),
+  publishedAt: text("published_at").notNull(),
+  views: integer("views"),
+  dismissed: integer("dismissed", { mode: "boolean" }).notNull().default(false),
+  firstSeenAt: text("first_seen_at").notNull().default(now),
+  updatedAt: text("updated_at").notNull().default(now),
+});
+
+export type Episode = typeof episodes.$inferSelect;
+export type Guest = typeof guests.$inferSelect;
 export type MessageTemplate = typeof messageTemplates.$inferSelect;
 export type OutboundMessage = typeof outboundMessages.$inferSelect;
 export type TeamMember = typeof teamMembers.$inferSelect;
