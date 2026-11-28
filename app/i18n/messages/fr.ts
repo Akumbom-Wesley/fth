@@ -87,6 +87,12 @@ export const fr: Messages = {
     "Pourquoi Further Than Here existe, ce que veut dire Listen. Model. Grow., et qui est derrière.",
   "about.title":
     "Nous nous asseyons avec ceux qui sont plus loin, pour que vous alliez plus loin aussi.",
+  "about.eyebrow": "À propos de Further Than Here",
+  "about.intro":
+    "Un podcast de Bamenda. Un invité, un animateur, et une conversation sincère sur la façon dont ils sont allés plus loin.",
+  "about.storyLabel": "Notre histoire",
+  "about.howLabel": "Le format",
+  "about.guestLabel": "Proposer un invité",
   "about.storyTitle": "Pourquoi nous avons commencé",
   "about.storyBody":
     "Further Than Here est né à Bamenda d'une idée simple : si vous écoutez assez longtemps des personnes qui ont fait quelque chose de leur vie, vous commencez à modeler votre vie sur la leur. La plupart des jeunes d'ici n'ont jamais l'occasion de s'asseoir en face d'un fondateur, d'un auteur ou d'un leader pour lui demander comment il a vraiment réussi. Alors nous vous apportons ces conversations.",
@@ -99,9 +105,6 @@ export const fr: Messages = {
     "Pas de script ni de panel. L'animateur pose les questions que vous voudriez poser.",
   "about.how3":
     "Chaque épisode se termine par une carte avec un verset biblique offerte à l'invité, une petite tradition pour clore chaque conversation.",
-  "about.hostTitle": "L'animateur",
-  "about.hostBody":
-    "Akumbom Wesley, dit Duke, est pianiste et directeur musical à Bamenda. Enseigner aux musiciens lui a appris qu'écouter est la meilleure façon de s'exercer. Further Than Here applique cela à la vie et au travail.",
   "about.guestTitle": "Vous connaissez quelqu'un que nous devrions recevoir ?",
   "about.guestBody":
     "Nous cherchons toujours des Camerounais avec une histoire qui mérite d'être entendue. Dites-nous qui et pourquoi.",
@@ -125,6 +128,10 @@ export const fr: Messages = {
   "cg.title": "De vraies conversations, en personne.",
   "cg.intro":
     "Common Ground est une rencontre à Bamenda où des jeunes s'assoient ensemble pour parler franchement d'une vraie question. Un petit cercle intérieur parle devant la caméra. Les autres écoutent, participent hors caméra, ou partagent sans donner leur nom.",
+  "cg.howLabel": "Le format",
+  "cg.promptsSoon": "Les questions de la prochaine rencontre seront partagées ici et sur WhatsApp.",
+  "cg.questionsTitle": "Des questions sur Common Ground ?",
+  "cg.questionsBody": "Écrivez à l'équipe sur WhatsApp et nous vous répondrons.",
   "cg.howTitle": "Comment ça marche",
   "cg.how1":
     "Environ 8 à 10 personnes s'assoient dans le cercle intérieur et mènent la discussion devant la caméra.",

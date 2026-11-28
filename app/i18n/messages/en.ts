@@ -83,6 +83,12 @@ export const en = {
   "about.metaDescription":
     "Why Further Than Here exists, what Listen. Model. Grow. means, and who is behind it.",
   "about.title": "We sit with people who are further along, so you can go further too.",
+  "about.eyebrow": "About Further Than Here",
+  "about.intro":
+    "A podcast from Bamenda. One guest, one host, and an honest conversation about how they got further than here.",
+  "about.storyLabel": "Our story",
+  "about.howLabel": "The format",
+  "about.guestLabel": "Suggest a guest",
   "about.storyTitle": "Why we started",
   "about.storyBody":
     "Further Than Here started in Bamenda with a simple belief: if you listen long enough to people who have done something with their lives, you begin to model your own life after theirs. Most young people here never get to sit across the table from a founder, an author or a leader and ask how they really did it. So we bring those conversations to you.",
@@ -94,9 +100,6 @@ export const en = {
   "about.how2": "No scripts and no panels. The host asks what you would want to ask.",
   "about.how3":
     "Every episode ends with a Bible verse card for the guest, a small tradition to close each conversation.",
-  "about.hostTitle": "The host",
-  "about.hostBody":
-    "Akumbom Wesley, known as Duke, is a pianist and music director from Bamenda. Teaching musicians taught him that listening is the most important way to practise. Further Than Here applies that to life and work.",
   "about.guestTitle": "Know someone we should talk to?",
   "about.guestBody":
     "We're always looking for people from Cameroon with a story worth hearing. Tell us who they are and why.",
@@ -120,6 +123,10 @@ export const en = {
   "cg.title": "Real conversations, in person.",
   "cg.intro":
     "Common Ground is a gathering in Bamenda where young people sit together and talk honestly about one real question. A small inner circle speaks on camera. Everyone else listens, joins in off camera, or shares without their name.",
+  "cg.howLabel": "The format",
+  "cg.promptsSoon": "The questions for the next gathering will be shared here and on WhatsApp.",
+  "cg.questionsTitle": "Questions about Common Ground?",
+  "cg.questionsBody": "Message the team on WhatsApp and we'll get back to you.",
   "cg.howTitle": "How it works",
   "cg.how1": "About 8 to 10 people sit in the inner circle and lead the conversation on camera.",
   "cg.how2":

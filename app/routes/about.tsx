@@ -1,9 +1,12 @@
-import { ArrowUpRight } from "lucide-react";
-import { Button } from "~/components/ui/button";
+import { localeOf } from "~/common-ground/public.server";
+import { CtaBand, labelClass, PageHero, SectionHeading, Steps } from "~/components/site/blocks";
+import { getDb } from "~/db";
 import { useT } from "~/i18n";
 import { CONTACT } from "~/lib/contact";
 import { pageMeta, siteOrigin } from "~/lib/meta";
 import { revealDelay } from "~/lib/use-reveal";
+import { publishedEpisodes } from "~/podcast/episodes.server";
+import { toPublicEpisode } from "~/podcast/public.server";
 import type { Route } from "./+types/about";
 
 export const meta = ({ location, matches }: Route.MetaArgs) =>
@@ -11,67 +14,77 @@ export const meta = ({ location, matches }: Route.MetaArgs) =>
     origin: siteOrigin(matches),
   });
 
-const label = "text-xs font-semibold uppercase tracking-[0.14em] text-brand";
+export async function loader({ params }: Route.LoaderArgs) {
+  const [latest] = await publishedEpisodes(getDb(), 1);
+  return { photo: latest ? toPublicEpisode(latest, localeOf(params.lang)) : null };
+}
 
-export default function About() {
+export default function About({ loaderData }: Route.ComponentProps) {
   const t = useT();
+  const { photo } = loaderData;
   const suggestUrl = `${CONTACT.whatsappUrl}?text=${encodeURIComponent(t("about.suggestMessage"))}`;
 
   return (
-    <article>
-      <header className="mx-auto w-full max-w-page px-5 pt-14 pb-12 sm:px-8 sm:pt-24 sm:pb-16">
-        <p className={label}>Listen. Model. Grow.</p>
-        <h1 className="mt-4 max-w-4xl text-3xl font-light leading-[1.15] tracking-tight sm:text-5xl">
-          {t("about.title")}
-        </h1>
-      </header>
+    <>
+      <PageHero
+        label={t("about.eyebrow")}
+        title={t("about.title")}
+        intro={t("about.intro")}
+        aside={
+          photo ? (
+            <figure>
+              <img
+                src={photo.thumbHd}
+                alt={`${photo.guestName}, Further Than Here ${photo.label}`}
+                width={1280}
+                height={720}
+                className="shimmer-dark aspect-[4/3] w-full rounded-sm object-cover"
+              />
+              <figcaption className="mt-3 text-xs uppercase tracking-[0.14em] text-white/50">
+                {photo.label} · {photo.guestName}
+              </figcaption>
+            </figure>
+          ) : undefined
+        }
+      />
 
-      <div className="mx-auto grid w-full max-w-page gap-12 px-5 pb-14 sm:px-8 sm:pb-24 lg:grid-cols-2 lg:gap-16">
-        <section className="reveal">
-          <h2 className="text-2xl font-semibold tracking-tight">{t("about.storyTitle")}</h2>
-          <p className="mt-4 text-base leading-relaxed text-ink-muted">{t("about.storyBody")}</p>
-        </section>
-        <section className="reveal" style={revealDelay(150)}>
-          <h2 className="text-2xl font-semibold tracking-tight">{t("about.missionTitle")}</h2>
-          <p className="mt-4 text-base leading-relaxed text-ink-muted">{t("about.missionBody")}</p>
-        </section>
-      </div>
-
-      <section className="reveal border-y border-line bg-surface-alt">
-        <div className="mx-auto w-full max-w-page px-5 py-14 sm:px-8 sm:py-24">
-          <h2 className="text-2xl font-semibold tracking-tight">{t("about.howTitle")}</h2>
-          <ol className="mt-8 grid gap-8 md:grid-cols-3">
-            {(["about.how1", "about.how2", "about.how3"] as const).map((k, i) => (
-              <li key={k}>
-                <span className="text-3xl font-light text-brand">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <p className="mt-3 text-base text-ink">{t(k)}</p>
-              </li>
-            ))}
-          </ol>
+      {/* Why we started, and the mission */}
+      <section className="mx-auto grid w-full max-w-page gap-12 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-2 lg:gap-20">
+        <div>
+          <SectionHeading id="story" label={t("about.storyLabel")} title={t("about.storyTitle")} />
+          <p className="reveal mt-6 leading-relaxed text-ink-muted" style={revealDelay(100)}>
+            {t("about.storyBody")}
+          </p>
         </div>
+        <figure className="reveal self-center" style={revealDelay(150)}>
+          <p className={`${labelClass} text-brand`}>{t("about.missionTitle")}</p>
+          <blockquote className="mt-5 border-l-2 border-brand pl-6 text-2xl font-light leading-snug tracking-[-0.02em] text-ink sm:pl-8 sm:text-3xl">
+            {t("about.missionBody")}
+          </blockquote>
+        </figure>
       </section>
 
-      <div className="mx-auto grid w-full max-w-page gap-12 px-5 py-14 sm:px-8 sm:py-24 lg:grid-cols-2 lg:gap-16">
-        <section className="reveal">
-          <h2 className="text-2xl font-semibold tracking-tight">{t("about.hostTitle")}</h2>
-          <p className="mt-4 text-base leading-relaxed text-ink-muted">{t("about.hostBody")}</p>
-        </section>
-        <section
-          className="reveal rounded-xl border border-line bg-surface p-6 sm:p-8"
-          style={revealDelay(150)}
-        >
-          <h2 className="text-2xl font-semibold tracking-tight">{t("about.guestTitle")}</h2>
-          <p className="mt-3 text-ink-muted">{t("about.guestBody")}</p>
-          <Button asChild className="mt-6">
-            <a href={suggestUrl} rel="noopener noreferrer">
-              {t("about.suggest")}
-              <ArrowUpRight data-icon="inline-end" />
-            </a>
-          </Button>
-        </section>
-      </div>
-    </article>
+      {/* How we do it */}
+      <section
+        aria-labelledby="how"
+        className="mx-auto w-full max-w-page px-5 pb-20 sm:px-8 sm:pb-24"
+      >
+        <SectionHeading
+          id="how"
+          label={t("about.howLabel")}
+          title={t("about.howTitle")}
+          className="mb-10 sm:mb-12"
+        />
+        <Steps columns={3} steps={[t("about.how1"), t("about.how2"), t("about.how3")]} />
+      </section>
+
+      <CtaBand
+        label={t("about.guestLabel")}
+        title={t("about.guestTitle")}
+        body={t("about.guestBody")}
+        action={t("about.suggest")}
+        href={suggestUrl}
+      />
+    </>
   );
 }

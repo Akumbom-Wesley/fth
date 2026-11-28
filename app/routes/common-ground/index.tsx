@@ -1,13 +1,13 @@
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 import { localeOf, publicGathering } from "~/common-ground/public.server";
 import { acceptsApplications } from "~/common-ground/state";
 import { GatheringFacts } from "~/components/common-ground/gathering-facts";
-import { Button } from "~/components/ui/button";
+import { CtaBand, labelClass, PageHero, SectionHeading, Steps } from "~/components/site/blocks";
 import { getDb } from "~/db";
 import { localizePath, useLocale, useT } from "~/i18n";
 import { CONTACT } from "~/lib/contact";
 import { pageMeta, siteOrigin } from "~/lib/meta";
-import { revealDelay } from "~/lib/use-reveal";
 import type { Route } from "./+types/index";
 
 export const meta = ({ location, matches }: Route.MetaArgs) =>
@@ -23,108 +23,121 @@ export default function CommonGround({ loaderData }: Route.ComponentProps) {
   const t = useT();
   const locale = useLocale();
   const g = loaderData.gathering;
+  const canApply = g ? acceptsApplications(g.state) : false;
 
   return (
-    <div className="mx-auto w-full max-w-page px-5 py-14 sm:px-8 sm:py-20">
-      <section className="max-w-3xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">
-          {t("cg.eyebrow")}
-        </p>
-        <h1 className="mt-3 text-3xl font-light leading-[1.15] tracking-tight sm:text-5xl">
-          {t("cg.title")}
-        </h1>
-        <p className="mt-5 max-w-prose text-base text-ink-muted">{t("cg.intro")}</p>
-      </section>
+    <>
+      <PageHero label={t("cg.eyebrow")} title={t("cg.title")} intro={t("cg.intro")} overlap />
 
-      <div className="mt-14 grid gap-10 lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-16">
-        <section
-          aria-labelledby="next"
-          className="reveal rounded-xl border border-line bg-surface p-6 sm:p-8"
+      {/* The next gathering, across the edge of the dark band */}
+      <section
+        aria-labelledby="next"
+        className="relative z-10 mx-auto -mt-24 w-full max-w-page px-5 sm:-mt-32 sm:px-8"
+      >
+        <div
+          className="animate-rise grid overflow-hidden rounded-sm bg-surface shadow-2xl shadow-stage/25 ring-1 ring-line lg:grid-cols-[3fr_2fr]"
+          style={{ animationDelay: "500ms" }}
         >
-          <h2
-            id="next"
-            className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted"
-          >
-            {g ? t("cg.nextTitle") : t("cg.noneTitle")}
-          </h2>
+          <div className="p-7 sm:p-10">
+            <h2 id="next" className={`${labelClass} text-brand`}>
+              {g ? t("cg.nextTitle") : t("cg.noneTitle")}
+            </h2>
 
-          {!g ? (
-            <>
-              <p className="mt-4 text-ink-muted">{t("cg.noneBody")}</p>
-              <Button asChild variant="outline" className="mt-6">
-                <a href={CONTACT.whatsappUrl} rel="noopener noreferrer">
+            {!g ? (
+              <>
+                <p className="mt-4 max-w-xl text-ink-muted">{t("cg.noneBody")}</p>
+                <a
+                  href={CONTACT.whatsappUrl}
+                  rel="noopener noreferrer"
+                  className="mt-6 inline-flex h-12 items-center gap-2 rounded-sm px-5 font-semibold ring-1 ring-line ring-inset hover:ring-ink"
+                >
                   {t("cg.messageUs")}
                 </a>
-              </Button>
-            </>
-          ) : (
-            <>
-              <p className="mt-3 text-sm font-semibold text-ink-muted">Common Ground #{g.number}</p>
-              <h3 className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">{g.title}</h3>
-              {g.topic && <p className="mt-3 text-ink-muted">{g.topic}</p>}
+              </>
+            ) : (
+              <>
+                <p className="mt-4 text-sm font-semibold text-ink-muted">
+                  Common Ground #{g.number}
+                </p>
+                <p className="mt-1 text-2xl font-light tracking-[-0.02em] sm:text-3xl">{g.title}</p>
+                {g.topic && <p className="mt-3 max-w-xl text-ink-muted">{g.topic}</p>}
 
-              <GatheringFacts
-                className="mt-6"
-                when={g.when}
-                venue={g.venue}
-                places={
-                  g.state === "open"
-                    ? t("cg.placesLeft", { left: g.placesLeft, total: g.capacity })
-                    : undefined
-                }
-              />
+                <GatheringFacts
+                  className="mt-6"
+                  when={g.when}
+                  venue={g.venue}
+                  places={
+                    g.state === "open"
+                      ? t("cg.placesLeft", { left: g.placesLeft, total: g.capacity })
+                      : undefined
+                  }
+                />
 
-              <p className="mt-6 font-medium" data-state={g.state}>
-                {g.state === "upcoming" && t("cg.stateUpcoming", { date: g.opens })}
-                {g.state === "open" && t("cg.stateOpen", { date: g.closes })}
-                {g.state === "waitlist" && t("cg.stateWaitlist")}
-                {g.state === "full" && t("cg.stateFull")}
-                {g.state === "closed" && t("cg.stateClosed")}
-              </p>
+                <p className="mt-6 font-semibold" data-state={g.state}>
+                  {g.state === "upcoming" && t("cg.stateUpcoming", { date: g.opens })}
+                  {g.state === "open" && t("cg.stateOpen", { date: g.closes })}
+                  {g.state === "waitlist" && t("cg.stateWaitlist")}
+                  {g.state === "full" && t("cg.stateFull")}
+                  {g.state === "closed" && t("cg.stateClosed")}
+                </p>
 
-              {acceptsApplications(g.state) && (
-                <Button asChild size="lg" className="mt-6 w-full sm:w-auto">
-                  <Link to={localizePath("/common-ground/apply", locale)}>
+                {canApply && (
+                  <Link
+                    to={localizePath("/common-ground/apply", locale)}
+                    className="group mt-6 inline-flex h-12 items-center gap-2 rounded-sm bg-ink px-6 font-semibold text-white transition-colors hover:bg-brand"
+                  >
                     {g.state === "open" ? t("cg.apply") : t("cg.joinWaitlist")}
+                    <ArrowRight
+                      className="size-4 transition-transform duration-200 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
                   </Link>
-                </Button>
-              )}
+                )}
+              </>
+            )}
+          </div>
 
-              {g.prompts.length > 0 && (
-                <div className="mt-8 border-t border-line pt-6">
-                  <h4 className="text-sm font-semibold">{t("cg.prompts")}</h4>
-                  <ul className="mt-3 grid gap-2 text-ink-muted">
-                    {g.prompts.map((p) => (
-                      <li key={p} className="flex gap-3">
-                        <span aria-hidden="true" className="text-brand">
-                          •
-                        </span>
-                        {p}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </>
-          )}
-        </section>
+          <div className="border-t border-line bg-surface-alt p-7 sm:p-10 lg:border-t-0 lg:border-l">
+            <p className={`${labelClass} text-ink-muted`}>{t("cg.prompts")}</p>
+            {g && g.prompts.length > 0 ? (
+              <ol className="mt-5 grid gap-4">
+                {g.prompts.map((p, i) => (
+                  <li key={p} className="flex gap-4">
+                    <span className="w-6 shrink-0 text-sm font-semibold text-brand">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="text-ink">{p}</span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="mt-5 text-ink-muted">{t("cg.promptsSoon")}</p>
+            )}
+          </div>
+        </div>
+      </section>
 
-        <section aria-labelledby="how" className="reveal" style={revealDelay(150)}>
-          <h2 id="how" className="text-xl font-semibold tracking-tight">
-            {t("cg.howTitle")}
-          </h2>
-          <ol className="mt-5 grid gap-5">
-            {(["cg.how1", "cg.how2", "cg.how3", "cg.how4"] as const).map((key, i) => (
-              <li key={key} className="flex gap-4">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-tint text-sm font-semibold text-brand">
-                  {i + 1}
-                </span>
-                <p className="pt-1 text-ink-muted">{t(key)}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-      </div>
-    </div>
+      {/* How it works */}
+      <section
+        aria-labelledby="how"
+        className="mx-auto w-full max-w-page px-5 py-20 sm:px-8 sm:py-24"
+      >
+        <SectionHeading
+          id="how"
+          label={t("cg.howLabel")}
+          title={t("cg.howTitle")}
+          className="mb-10 sm:mb-12"
+        />
+        <Steps steps={[t("cg.how1"), t("cg.how2"), t("cg.how3"), t("cg.how4")]} />
+      </section>
+
+      <CtaBand
+        label="WhatsApp"
+        title={t("cg.questionsTitle")}
+        body={t("cg.questionsBody")}
+        action={t("cg.messageUs")}
+        href={CONTACT.whatsappUrl}
+      />
+    </>
   );
 }
