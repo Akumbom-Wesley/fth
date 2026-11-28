@@ -2,15 +2,11 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Poppins only (ADR 0008): 300 display, 400 body, 600 headings/emphasis.
-   Fontsource ships unicode-range subsets, so browsers fetch only Latin /
-   Latin Extended (French accents) files. */
-@import "@fontsource/poppins/latin-300.css";
-@import "@fontsource/poppins/latin-ext-300.css";
-@import "@fontsource/poppins/latin-400.css";
-@import "@fontsource/poppins/latin-ext-400.css";
-@import "@fontsource/poppins/latin-600.css";
-@import "@fontsource/poppins/latin-ext-600.css";
+/* Inter (ADR 0008, changed 28 Nov 2026 from Poppins): one variable font,
+   weights 100 to 900, with optical sizing so huge headlines stay crisp and
+   small text stays readable. unicode-range means browsers only fetch the
+   Latin and Latin Extended files (French accents). */
+@import "@fontsource-variable/inter/opsz.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -20,7 +16,9 @@
  * and mapped onto shadcn's semantic variables below.
  */
 @theme {
-  --font-sans: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans:
+    "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
 
   --color-brand: #0d4528; /* matches the logo (decided 27 Nov 2026) */
   --color-brand-hover: #0a361f;

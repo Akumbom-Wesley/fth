@@ -84,7 +84,10 @@ export default function DesignSystem() {
         </ul>
       </Section>
 
-      <Section title="Type" note="Poppins only. 300 for display, 400 for text, 600 for headings.">
+      <Section
+        title="Type"
+        note="Inter only. 100 to 300 for very large display, 400 for text, 600 for headings."
+      >
         <div className="space-y-5">
           <p className="text-5xl font-light leading-tight tracking-tight sm:text-6xl">
             Display, light

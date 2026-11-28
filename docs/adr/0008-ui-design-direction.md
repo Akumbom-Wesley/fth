@@ -41,7 +41,7 @@ Other constraints:
 | `stage` | about `#0E1A13` | Optional dark hero/episode band |
 | status colours | muted green / amber / red | Admin statuses only, never decorative |
 
-- **Typography:** Poppins only (the brand rule is one family). Weights 300 (display only), 400 (body), 600 (headings and UI emphasis). Self-hosted, subset to Latin + Latin Extended for French accents. Body 16 to 17 px at about 1.6 line height. Display 40 to 64 px at weight 300 to 600 with slightly tight tracking. Small uppercase or lowercase labels with wide tracking for section labels and meta lines (from Acquired).
+- **Typography** (changed 28 Nov 2026, Akumbom: "change this poppins... use something more modern"): **Inter** only, the variable version with optical sizing. Display headlines can go as light as 100 to 300 at very large sizes with tight tracking (the SoundCloud look); body 400; headings and UI 600. Self-hosted; browsers fetch only the Latin and Latin Extended files.
 - **Spacing:** 4 px base. Section rhythm 56 px on mobile, 96 px on desktop. Max content width 1200 px, and about 680 px for reading text.
 - **Radius:** 6 px for controls, 8 px for cards and images, full rounding for pills/chips.
 - **Elevation:** none by default. Use a 1 px `line` border or inset hairline. A shadow only on floating layers (menus, dialogs, toasts).
