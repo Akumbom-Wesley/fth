@@ -52,9 +52,9 @@ export default function Episodes({ loaderData }: Route.ComponentProps) {
         <div className="mx-auto grid w-full max-w-page gap-8 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[1fr_auto] lg:items-end">
           <div className="animate-rise">
             <p className={`${label} text-brand-glow`}>Further Than Here</p>
-            <h1 className="mt-3 text-5xl font-extralight tracking-[-0.04em] sm:text-7xl">
+            <h1 className="mt-3 text-4xl font-extralight tracking-[-0.04em] sm:text-6xl">
               {t("episodes.title")}
-              <span className="ml-4 align-top text-2xl font-semibold text-white/50 sm:text-3xl">
+              <span className="ml-3 align-top text-xl font-semibold text-white/50 sm:text-2xl">
                 {count}
               </span>
             </h1>
@@ -137,7 +137,7 @@ export default function Episodes({ loaderData }: Route.ComponentProps) {
       <div className="mx-auto w-full max-w-page px-5 py-10 sm:px-8 sm:py-14">
         {items.length === 0 ? (
           <div className="rounded-sm bg-surface-alt px-6 py-16 text-center">
-            <p className="text-lg">{count === 0 ? t("episodes.none") : t("episodes.noMatch")}</p>
+            <p className="text-base">{count === 0 ? t("episodes.none") : t("episodes.noMatch")}</p>
             {filtered && (
               <Link
                 to={base}
@@ -182,7 +182,7 @@ export default function Episodes({ loaderData }: Route.ComponentProps) {
                     <span className="font-normal normal-case tracking-normal">{e.released}</span>
                   )}
                 </p>
-                <h2 className="mt-2 text-xl font-semibold leading-snug tracking-tight">
+                <h2 className="mt-2 text-lg font-semibold leading-snug tracking-tight">
                   <Link to={ep(e.slug)} className="hover:text-brand">
                     {e.title}
                   </Link>

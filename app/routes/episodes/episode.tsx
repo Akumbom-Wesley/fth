@@ -61,10 +61,10 @@ export default function Episode({ loaderData }: Route.ComponentProps) {
             {e.label}
             {e.released ? ` · ${e.released}` : ""}
           </p>
-          <h1 className="mt-2 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+          <h1 className="mt-2 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
             {e.title}
           </h1>
-          <p className="mt-3 text-lg text-white/80">
+          <p className="mt-3 text-base text-white/80">
             {e.guestName}
             {e.guestRole ? `, ${e.guestRole}` : ""}
           </p>
@@ -80,7 +80,7 @@ export default function Episode({ loaderData }: Route.ComponentProps) {
       <div className="mx-auto grid w-full max-w-5xl gap-12 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[2fr_1fr]">
         <div className="reveal max-w-prose">
           {e.summary.map((p) => (
-            <p key={p} className="mb-5 text-lg leading-relaxed text-ink">
+            <p key={p} className="mb-5 text-base leading-relaxed text-ink">
               {p}
             </p>
           ))}
@@ -102,7 +102,7 @@ export default function Episode({ loaderData }: Route.ComponentProps) {
             <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
               {t("episodes.aboutGuest", { name: e.guestName })}
             </h2>
-            <p className="mt-3 text-lg font-semibold">{e.guestName}</p>
+            <p className="mt-3 text-base font-semibold">{e.guestName}</p>
             {e.guestRole && <p className="text-sm text-ink-muted">{e.guestRole}</p>}
             {e.guestBio && <p className="mt-4 text-ink-muted">{e.guestBio}</p>}
           </aside>

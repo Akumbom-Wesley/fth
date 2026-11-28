@@ -105,7 +105,7 @@ function GuestRibbons({
         <li
           // biome-ignore lint/suspicious/noArrayIndexKey: names repeat on purpose
           key={`${n}-${i}`}
-          className="flex items-center gap-8 whitespace-nowrap text-2xl font-light tracking-tight sm:gap-12 sm:text-4xl"
+          className="flex items-center gap-8 whitespace-nowrap text-xl font-light tracking-tight sm:gap-12 sm:text-3xl"
         >
           {n}
           <span
@@ -123,7 +123,7 @@ function GuestRibbons({
     >
       <div className="reveal mx-auto mb-10 w-full max-w-page px-5 sm:mb-14 sm:px-8">
         <p className={`${label} text-brand`}>{eyebrow}</p>
-        <h2 id="guests" className="mt-3 text-4xl font-light tracking-[-0.03em] sm:text-5xl">
+        <h2 id="guests" className="mt-3 text-3xl font-light tracking-[-0.03em] sm:text-4xl">
           {title}
         </h2>
       </div>
@@ -167,7 +167,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
         <div className="relative mx-auto w-full max-w-page px-5 pt-32 pb-14 sm:px-8 sm:pb-20">
           <p className={`${label} animate-rise text-brand-glow`}>{t("home.eyebrow")}</p>
-          <h1 className="mt-5 max-w-5xl text-6xl font-extralight leading-[0.95] tracking-[-0.04em] sm:text-7xl lg:text-8xl xl:text-[7.5rem]">
+          <h1 className="mt-5 max-w-5xl text-5xl font-extralight leading-[0.95] tracking-[-0.04em] sm:text-6xl lg:text-7xl xl:text-8xl">
             {["Listen.", "Model.", "Grow."].map((w, i) => (
               <span
                 key={w}
@@ -179,7 +179,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             ))}
           </h1>
           <p
-            className="mt-7 max-w-xl animate-rise text-lg text-white/75 sm:text-xl"
+            className="mt-6 max-w-xl animate-rise text-base text-white/75 sm:text-lg"
             style={{ animationDelay: "560ms" }}
           >
             {t("home.intro")}
@@ -194,7 +194,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 <p className={`${label} text-white/60`}>
                   {t("home.latest")} · {latest.label}
                 </p>
-                <p className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">
+                <p className="mt-2 text-lg font-semibold tracking-tight sm:text-xl">
                   {latest.title}
                 </p>
                 <p className="mt-1 text-white/70">{latest.guestName}</p>
@@ -240,10 +240,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         )}
         <div className="reveal" style={revealDelay(150)}>
           <p className={`${label} text-brand`}>{t("home.missionLabel")}</p>
-          <h2 className="mt-4 text-4xl font-light leading-[1.05] tracking-[-0.03em] sm:text-6xl">
+          <h2 className="mt-4 text-3xl font-light leading-[1.1] tracking-[-0.03em] sm:text-5xl">
             {t("about.title")}
           </h2>
-          <p className="mt-6 text-lg leading-relaxed text-ink-muted">{t("about.missionBody")}</p>
+          <p className="mt-5 text-base leading-relaxed text-ink-muted">{t("about.missionBody")}</p>
           <Link
             to={to("/about")}
             className="group mt-8 inline-flex h-12 items-center gap-2 rounded-sm bg-ink px-6 font-semibold text-white transition-colors hover:bg-brand"
@@ -259,51 +259,62 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       <GuestRibbons names={guests} label={t("home.guestsLabel")} title={t("home.guestsTitle")} />
 
-      {/* Common Ground and Subscribe */}
-      <section className="mx-auto grid w-full max-w-page gap-4 px-5 pt-8 pb-20 sm:px-8 sm:pt-10 sm:pb-28 md:grid-cols-2">
-        <Link
-          to={to("/common-ground")}
-          className="reveal group flex min-h-80 flex-col justify-between rounded-sm bg-brand p-8 text-white transition-colors hover:bg-brand-hover sm:p-12"
-        >
-          <div>
-            <p className={`${label} text-brand-glow`}>FTH</p>
-            <h2 className="mt-4 text-4xl font-light tracking-[-0.03em] sm:text-5xl">
-              Common Ground
-            </h2>
-            <p className="mt-4 max-w-md text-white/80">{t("home.cgBody")}</p>
-          </div>
-          <span className="mt-10 inline-flex items-center gap-2 font-semibold">
-            {t("home.cgLink")}
-            <ArrowRight
-              className="size-4 transition-transform duration-200 group-hover:translate-x-1"
-              aria-hidden="true"
-            />
-          </span>
-        </Link>
+      {/* Get involved: Common Ground and Subscribe */}
+      <section
+        aria-labelledby="involved"
+        className="mx-auto w-full max-w-page px-5 pt-8 pb-20 sm:px-8 sm:pt-10 sm:pb-28"
+      >
+        <div className="reveal mb-10 sm:mb-12">
+          <p className={`${label} text-brand`}>{t("home.involvedLabel")}</p>
+          <h2 id="involved" className="mt-3 text-3xl font-light tracking-[-0.03em] sm:text-4xl">
+            {t("home.involvedTitle")}
+          </h2>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Link
+            to={to("/common-ground")}
+            className="reveal group flex min-h-80 flex-col justify-between rounded-sm bg-brand p-8 text-white transition-colors hover:bg-brand-hover sm:p-12"
+          >
+            <div>
+              <p className={`${label} text-brand-glow`}>{t("home.inPerson")}</p>
+              <h3 className="mt-4 text-2xl font-light tracking-[-0.03em] sm:text-3xl">
+                Common Ground
+              </h3>
+              <p className="mt-4 max-w-md text-white/80">{t("home.cgBody")}</p>
+            </div>
+            <span className="mt-10 inline-flex items-center gap-2 font-semibold">
+              {t("home.cgLink")}
+              <ArrowRight
+                className="size-4 transition-transform duration-200 group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </span>
+          </Link>
 
-        <div
-          className="reveal flex min-h-80 flex-col justify-between rounded-sm bg-surface-alt p-8 sm:p-12"
-          style={revealDelay(150)}
-        >
-          <div>
-            <p className={`${label} text-brand`}>YouTube</p>
-            <h2 className="mt-4 text-4xl font-light tracking-[-0.03em] sm:text-5xl">
-              {t("home.subscribeTitle")}
-            </h2>
-            <p className="mt-4 max-w-md text-ink-muted">{t("home.subscribeBody")}</p>
-          </div>
-          <div className="mt-10 flex flex-wrap gap-3">
-            <Button asChild size="lg" className="rounded-sm">
-              <a href={`${CONTACT.youtube}?sub_confirmation=1`} rel="noopener noreferrer">
-                {t("home.subscribe")}
-                <ArrowUpRight data-icon="inline-end" />
-              </a>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="rounded-sm">
-              <a href={CONTACT.whatsappUrl} rel="noopener noreferrer">
-                {t("home.whatsapp")}
-              </a>
-            </Button>
+          <div
+            className="reveal flex min-h-80 flex-col justify-between rounded-sm bg-surface-alt p-8 sm:p-12"
+            style={revealDelay(150)}
+          >
+            <div>
+              <p className={`${label} text-brand`}>{t("home.online")}</p>
+              <h3 className="mt-4 text-2xl font-light tracking-[-0.03em] sm:text-3xl">
+                {t("home.subscribeTitle")}
+              </h3>
+              <p className="mt-4 max-w-md text-ink-muted">{t("home.subscribeBody")}</p>
+            </div>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <Button asChild size="lg" className="rounded-sm">
+                <a href={`${CONTACT.youtube}?sub_confirmation=1`} rel="noopener noreferrer">
+                  {t("home.subscribe")}
+                  <ArrowUpRight data-icon="inline-end" />
+                </a>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="rounded-sm">
+                <a href={CONTACT.whatsappUrl} rel="noopener noreferrer">
+                  {t("home.whatsapp")}
+                </a>
+              </Button>
+            </div>
           </div>
         </div>
       </section>

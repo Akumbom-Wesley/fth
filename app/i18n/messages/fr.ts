@@ -31,6 +31,10 @@ export const fr: Messages = {
   "home.latest": "Dernier épisode",
   "home.guestsLabel": "Nos invités",
   "home.guestsTitle": "Les personnes que nous avons reçues",
+  "home.involvedLabel": "Participer",
+  "home.involvedTitle": "Rejoignez la conversation",
+  "home.inPerson": "En personne",
+  "home.online": "En ligne",
   "home.missionLabel": "Notre mission",
   "home.cgBody":
     "Notre rencontre en personne à Bamenda, où des jeunes parlent franchement d'une vraie question.",

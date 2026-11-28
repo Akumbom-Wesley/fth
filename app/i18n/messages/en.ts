@@ -30,6 +30,10 @@ export const en = {
   "home.latest": "Latest episode",
   "home.guestsLabel": "Guests so far",
   "home.guestsTitle": "The people we've sat with",
+  "home.involvedLabel": "Get involved",
+  "home.involvedTitle": "Join the conversation",
+  "home.inPerson": "In person",
+  "home.online": "Online",
   "home.missionLabel": "Our mission",
   "home.cgBody":
     "Our in-person gathering in Bamenda, where young people talk honestly about one real question.",

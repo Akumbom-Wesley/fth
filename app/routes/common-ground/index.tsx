@@ -30,10 +30,10 @@ export default function CommonGround({ loaderData }: Route.ComponentProps) {
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">
           {t("cg.eyebrow")}
         </p>
-        <h1 className="mt-3 text-4xl font-light leading-[1.1] tracking-tight sm:text-6xl">
+        <h1 className="mt-3 text-3xl font-light leading-[1.15] tracking-tight sm:text-5xl">
           {t("cg.title")}
         </h1>
-        <p className="mt-6 max-w-prose text-lg text-ink-muted">{t("cg.intro")}</p>
+        <p className="mt-5 max-w-prose text-base text-ink-muted">{t("cg.intro")}</p>
       </section>
 
       <div className="mt-14 grid gap-10 lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-16">
@@ -60,7 +60,7 @@ export default function CommonGround({ loaderData }: Route.ComponentProps) {
           ) : (
             <>
               <p className="mt-3 text-sm font-semibold text-ink-muted">Common Ground #{g.number}</p>
-              <h3 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">{g.title}</h3>
+              <h3 className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">{g.title}</h3>
               {g.topic && <p className="mt-3 text-ink-muted">{g.topic}</p>}
 
               <GatheringFacts
