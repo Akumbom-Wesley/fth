@@ -198,6 +198,12 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Nothing may ever make a page scroll sideways on a phone. "clip" (not
+     "hidden") keeps sticky headers working. */
+  html,
+  body {
+    overflow-x: clip;
+  }
   html {
     @apply font-sans antialiased;
     color-scheme: light;

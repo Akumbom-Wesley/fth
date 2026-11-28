@@ -71,7 +71,7 @@ export default function Episodes({ loaderData }: Route.ComponentProps) {
             <label htmlFor="q" className="sr-only">
               {t("episodes.searchLabel")}
             </label>
-            <div className="relative flex-1">
+            <div className="relative min-w-0 flex-1">
               <Search
                 className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-white/50"
                 aria-hidden="true"

@@ -172,3 +172,30 @@ describe("browsing episodes", async () => {
     );
   });
 });
+
+describe("guest profiles", async () => {
+  const { cleanUrl, guestSlug, linkKind } = await import("./guest-profile");
+
+  it("makes readable addresses from names", () => {
+    expect(guestSlug("Che Dilan Achidi")).toBe("che-dilan-achidi");
+    expect(guestSlug("Fonguong Édrick")).toBe("fonguong-edrick");
+    expect(guestSlug("Ryan King's")).toBe("ryan-kings");
+  });
+
+  it("recognises the usual networks", () => {
+    expect(linkKind("https://www.instagram.com/afriq")).toBe("instagram");
+    expect(linkKind("https://linkedin.com/in/someone")).toBe("linkedin");
+    expect(linkKind("https://x.com/someone")).toBe("x");
+    expect(linkKind("https://twitter.com/someone")).toBe("x");
+    expect(linkKind("https://wa.me/237600000000")).toBe("whatsapp");
+    expect(linkKind("https://afriqcm.com")).toBe("website");
+  });
+
+  it("cleans up links and refuses unsafe ones", () => {
+    expect(cleanUrl("afriqcm.com")).toBe("https://afriqcm.com/");
+    expect(cleanUrl(" https://instagram.com/afriq ")).toBe("https://instagram.com/afriq");
+    expect(cleanUrl("javascript:alert(1)")).toBeNull();
+    expect(cleanUrl("not a link")).toBeNull();
+    expect(cleanUrl("")).toBeNull();
+  });
+});

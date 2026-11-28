@@ -38,7 +38,7 @@ export default function CommonGround({ loaderData }: Route.ComponentProps) {
           className="animate-rise grid overflow-hidden rounded-sm bg-surface shadow-2xl shadow-stage/25 ring-1 ring-line lg:grid-cols-[3fr_2fr]"
           style={{ animationDelay: "500ms" }}
         >
-          <div className="p-7 sm:p-10">
+          <div className="p-6 sm:p-10">
             <h2 id="next" className={`${labelClass} text-brand`}>
               {g ? t("cg.nextTitle") : t("cg.noneTitle")}
             </h2>
@@ -49,7 +49,7 @@ export default function CommonGround({ loaderData }: Route.ComponentProps) {
                 <a
                   href={CONTACT.whatsappUrl}
                   rel="noopener noreferrer"
-                  className="mt-6 inline-flex h-12 items-center gap-2 rounded-sm px-5 font-semibold ring-1 ring-line ring-inset hover:ring-ink"
+                  className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-sm px-5 py-3 text-center font-semibold ring-1 ring-line ring-inset hover:ring-ink sm:w-auto"
                 >
                   {t("cg.messageUs")}
                 </a>
@@ -84,7 +84,7 @@ export default function CommonGround({ loaderData }: Route.ComponentProps) {
                 {canApply && (
                   <Link
                     to={localizePath("/common-ground/apply", locale)}
-                    className="group mt-6 inline-flex h-12 items-center gap-2 rounded-sm bg-ink px-6 font-semibold text-white transition-colors hover:bg-brand"
+                    className="group mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-sm bg-ink px-6 py-3 font-semibold text-white transition-colors hover:bg-brand sm:w-auto"
                   >
                     {g.state === "open" ? t("cg.apply") : t("cg.joinWaitlist")}
                     <ArrowRight
@@ -97,7 +97,7 @@ export default function CommonGround({ loaderData }: Route.ComponentProps) {
             )}
           </div>
 
-          <div className="border-t border-line bg-surface-alt p-7 sm:p-10 lg:border-t-0 lg:border-l">
+          <div className="border-t border-line bg-surface-alt p-6 sm:p-10 lg:border-t-0 lg:border-l">
             <p className={`${labelClass} text-ink-muted`}>{t("cg.prompts")}</p>
             {g && g.prompts.length > 0 ? (
               <ol className="mt-5 grid gap-4">

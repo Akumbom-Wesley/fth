@@ -16,6 +16,28 @@ export const en = {
 
   "nav.episodes": "Episodes",
   "nav.menu": "Main menu",
+  "nav.guests": "Guests",
+  "guests.metaTitle": "Guests | Further Than Here",
+  "guests.metaDescription":
+    "The people who have sat down with Further Than Here, and where to follow them and their work.",
+  "guests.title": "Guests",
+  "guests.intro":
+    "The people who have sat across the table, and where to follow them and their work.",
+  "guests.none": "Our first guests will appear here soon.",
+  "guests.back": "All guests",
+  "guests.guestLabel": "Guest",
+  "guests.followLabel": "Follow",
+  "guests.followTitle": "Follow {name} and their work",
+  "guests.episodesWith": "Episodes with {name}",
+  "guests.profile": "See {name}'s profile",
+  "link.instagram": "Instagram",
+  "link.linkedin": "LinkedIn",
+  "link.x": "X",
+  "link.facebook": "Facebook",
+  "link.tiktok": "TikTok",
+  "link.youtube": "YouTube",
+  "link.whatsapp": "WhatsApp",
+  "link.website": "Website",
   "nav.about": "About",
 
   "home.metaTitle": "Further Than Here | Listen. Model. Grow.",
@@ -108,6 +130,7 @@ export const en = {
 
   "footer.about": "A podcast from Bamenda about listening to people who are further ahead.",
   "footer.watchHeading": "Watch",
+  "footer.exploreHeading": "Explore",
   "footer.contactHeading": "Contact",
   "footer.youtube": "YouTube",
   "footer.whatsapp": "WhatsApp",

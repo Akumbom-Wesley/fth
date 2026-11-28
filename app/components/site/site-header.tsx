@@ -6,6 +6,7 @@ import { LanguageSwitch } from "./language-switch";
 
 const LINKS: { path: string; label: MessageKey }[] = [
   { path: "/episodes", label: "nav.episodes" },
+  { path: "/guests", label: "nav.guests" },
   { path: "/common-ground", label: "nav.commonGround" },
   { path: "/about", label: "nav.about" },
 ];

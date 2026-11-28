@@ -1,6 +1,7 @@
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { type Db, schema } from "~/db";
 import type { EpisodeInput } from "./episode-form.server";
+import { uniqueGuestSlug } from "./guests.server";
 import { episodeSlug } from "./slug";
 import { LONG_VIDEOS_FEED, parseFeed, suggestFromVideo } from "./youtube";
 
@@ -303,7 +304,9 @@ export async function saveEpisode(
           .update(schema.guests)
           .set({ ...guest, updatedAt: nowIso() })
           .where(eq(schema.guests.id, guestId))
-      : db.insert(schema.guests).values({ id: guestId, ...guest }),
+      : db
+          .insert(schema.guests)
+          .values({ id: guestId, ...guest, slug: await uniqueGuestSlug(db, data.guestName) }),
     opts.id
       ? db
           .update(schema.episodes)

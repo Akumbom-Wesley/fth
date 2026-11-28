@@ -45,7 +45,7 @@ export function Steps({ steps, columns = 4 }: { steps: string[]; columns?: 3 | 4
       {steps.map((text, i) => (
         <li
           key={text}
-          className="reveal flex flex-col rounded-sm bg-surface-alt p-6 sm:p-8"
+          className="reveal flex flex-col rounded-sm bg-surface-alt p-5 sm:p-8"
           style={revealDelay(i * 100)}
         >
           <span className="text-4xl font-extralight tracking-tight text-brand">
@@ -74,7 +74,7 @@ export function CtaBand({
 }) {
   return (
     <section className="mx-auto w-full max-w-page px-5 pb-20 sm:px-8 sm:pb-28">
-      <div className="reveal flex flex-col gap-8 rounded-sm bg-brand p-8 text-white sm:p-12 lg:flex-row lg:items-end lg:justify-between">
+      <div className="reveal flex flex-col gap-8 rounded-sm bg-brand p-6 text-white sm:p-12 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
           <p className={cn(labelClass, "text-brand-glow")}>{label}</p>
           <h2 className="mt-3 text-3xl font-light tracking-[-0.03em] sm:text-4xl">{title}</h2>
@@ -83,7 +83,7 @@ export function CtaBand({
         <a
           href={href}
           rel="noopener noreferrer"
-          className="inline-flex h-12 shrink-0 items-center gap-2 self-start rounded-sm bg-white px-6 font-semibold text-stage transition-colors hover:bg-white/90 lg:self-auto"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-sm bg-white px-6 py-3 text-center font-semibold text-stage transition-colors hover:bg-white/90 sm:w-auto sm:self-start lg:shrink-0 lg:self-auto"
         >
           {action}
           <ArrowUpRight className="size-4" aria-hidden="true" />
