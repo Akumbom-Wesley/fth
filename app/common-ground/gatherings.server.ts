@@ -8,14 +8,17 @@ import type { Counts } from "./state";
 
 const nowIso = () => new Date().toISOString();
 
+/** Places taken (including open offers) and people still waiting. */
 export async function countsFor(db: Db, gatheringId: string): Promise<Counts> {
-  const rows = await db
-    .select({ status: schema.applications.status, n: sql<number>`count(*)` })
-    .from(schema.applications)
-    .where(eq(schema.applications.gatheringId, gatheringId))
-    .groupBy(schema.applications.status);
-  const get = (s: string) => Number(rows.find((r) => r.status === s)?.n ?? 0);
-  return { seated: get("seated"), waitlisted: get("waitlisted") };
+  const a = schema.applications;
+  const [row] = await db
+    .select({
+      seated: sql<number>`sum(case when ${a.status} = 'seated' or (${a.status} = 'waitlisted' and ${a.offerExpiresAt} is not null) then 1 else 0 end)`,
+      waitlisted: sql<number>`sum(case when ${a.status} = 'waitlisted' and ${a.offerExpiresAt} is null then 1 else 0 end)`,
+    })
+    .from(a)
+    .where(eq(a.gatheringId, gatheringId));
+  return { seated: Number(row?.seated ?? 0), waitlisted: Number(row?.waitlisted ?? 0) };
 }
 
 export async function listGatherings(db: Db) {
@@ -84,6 +87,9 @@ export async function listApplications(db: Db, gatheringId: string) {
       filmingConsent: schema.applications.filmingConsent,
       language: schema.applications.language,
       createdAt: schema.applications.createdAt,
+      confirmation: schema.applications.confirmation,
+      offerExpiresAt: schema.applications.offerExpiresAt,
+      endedReason: schema.applications.endedReason,
     })
     .from(schema.applications)
     .innerJoin(schema.people, eq(schema.people.id, schema.applications.personId))

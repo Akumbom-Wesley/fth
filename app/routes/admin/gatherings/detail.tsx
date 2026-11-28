@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import { and, eq } from "drizzle-orm";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { linkKey } from "~/auth/link-key.server";
@@ -8,11 +9,14 @@ import {
   listApplications,
   reissueApplicationLink,
 } from "~/common-ground/gatherings.server";
+import { runHourlyCheck } from "~/common-ground/hourly.server";
+import { d1Sql, startConfirmations } from "~/common-ground/lifecycle.server";
+import { queueEffects } from "~/common-ground/notify.server";
 import { gatheringState } from "~/common-ground/state";
 import { formatBamendaDateTime } from "~/common-ground/time";
+import { ApplicationStatus } from "~/components/admin/application-status";
 import { StateBadge } from "~/components/admin/state-badge";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import {
@@ -77,13 +81,23 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
       capacity: g.capacity,
       waitlistLimit: g.waitlistLimit,
       state: gatheringState(g, counts),
+      policy: g.noAnswerPolicy,
+      hasGroup: Boolean(g.whatsappGroupUrl),
+      confirmationsStarted: g.confirmationsStartedAt
+        ? formatBamendaDateTime(g.confirmationsStartedAt, "en")
+        : null,
+      started: Date.parse(g.startsAt) <= Date.now(),
     },
     counts,
+    confirmedCount: applications.filter(
+      (a) => a.status === "seated" && a.confirmation === "confirmed",
+    ).length,
     consentCount: applications.filter((a) => a.filmingConsent && a.status !== "cancelled").length,
     applications: applications.map((a) => ({
       ...a,
       applied: timeFormat.format(new Date(a.createdAt)),
-      position: a.status === "waitlisted" ? ++waitlistPosition : null,
+      position: a.status === "waitlisted" && !a.offerExpiresAt ? ++waitlistPosition : null,
+      offerEnds: a.offerExpiresAt ? timeFormat.format(new Date(a.offerExpiresAt)) : null,
     })),
   };
 }
@@ -97,6 +111,36 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   const db = getDb();
   const g = await getGathering(db, params.id);
   if (!g) throw data(null, { status: 404 });
+
+  // Sprint 3: ask to confirm now, or run the hourly check by hand.
+  if (intent === "askConfirm") {
+    const effects = await startConfirmations(d1Sql(env.DB), g.id, new Date(), {
+      type: "team",
+      id: member.id,
+    });
+    await queueEffects(db, g.id, effects, member.id);
+    await logAudit(db, {
+      actorType: "team",
+      actorId: member.id,
+      action: "gathering.confirmations_started",
+      targetType: "gathering",
+      targetId: g.id,
+      details: { asked: effects.confirmRequests.length },
+      ip: requestIp(request),
+    });
+    return {
+      notice: `Asked ${effects.confirmRequests.length} people to confirm. Their messages are in the send queue.`,
+    };
+  }
+  if (intent === "hourly") {
+    const results = await runHourlyCheck(new Date(), member.id);
+    const e = results.get(g.id);
+    return {
+      notice: e
+        ? `Done. Asked ${e.confirmRequests.length} to confirm, offered ${e.offers.length} places. Messages are in the send queue.`
+        : "Done. Nothing needed doing right now.",
+    };
+  }
 
   // Queue the "private link" message for one, some or everyone (ADR 0016).
   if (intent === "queueOne" || intent === "queueSelected" || intent === "queueAll") {
@@ -187,9 +231,10 @@ export default function GatheringDetail({ loaderData, actionData }: Route.Compon
         </div>
       </div>
 
-      <dl className="mt-8 grid grid-cols-3 gap-3">
+      <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           ["Places", `${counts.seated} / ${g.capacity}`],
+          ["Confirmed", String(loaderData.confirmedCount)],
           ["Waitlist", `${counts.waitlisted} / ${g.waitlistLimit}`],
           ["Happy to be filmed", String(consentCount)],
         ].map(([label, value]) => (
@@ -201,6 +246,49 @@ export default function GatheringDetail({ loaderData, actionData }: Route.Compon
           </div>
         ))}
       </dl>
+
+      {!g.started && (
+        <section className="mt-6 rounded-lg border border-line bg-surface p-4 text-sm">
+          <p className="text-ink-muted">
+            {g.confirmationsStarted
+              ? `Confirmations started ${g.confirmationsStarted}.`
+              : "Everyone with a place is asked to confirm 48 hours before."}{" "}
+            No answer by the day before at 18:00:{" "}
+            <strong>
+              {g.policy === "release" ? "place goes to the waitlist" : "the team decides"}
+            </strong>
+            .{!g.hasGroup && " No WhatsApp group link yet (add it in Edit)."}
+          </p>
+          <Form method="post" className="mt-3 flex flex-wrap gap-2">
+            {!g.confirmationsStarted && (
+              <Button type="submit" name="intent" value="askConfirm" size="sm" disabled={busy}>
+                Ask everyone to confirm now
+              </Button>
+            )}
+            <Button
+              type="submit"
+              name="intent"
+              value="hourly"
+              variant="outline"
+              size="sm"
+              disabled={busy}
+            >
+              Run the hourly check now
+            </Button>
+          </Form>
+        </section>
+      )}
+
+      {actionData && "notice" in actionData && actionData.notice && (
+        <Alert className="mt-8">
+          <AlertDescription>
+            {actionData.notice}{" "}
+            <Link to="/admin/queue" className="font-semibold text-brand underline">
+              Open the send queue
+            </Link>
+          </AlertDescription>
+        </Alert>
+      )}
 
       {actionData && "link" in actionData && actionData.link && (
         <Alert className="mt-8">
@@ -309,16 +397,14 @@ export default function GatheringDetail({ loaderData, actionData }: Route.Compon
                     />
                   </TableCell>
                   <TableCell className="font-medium">
-                    {a.name}
+                    <Link to={`/admin/applications/${a.id}`} className="text-brand hover:underline">
+                      {a.name}
+                    </Link>
                     {a.language === "fr" && <span className="ml-2 text-xs text-ink-muted">FR</span>}
                   </TableCell>
                   <TableCell className="whitespace-nowrap font-mono text-sm">{a.phone}</TableCell>
                   <TableCell>
-                    {a.status === "seated" && <Badge>Place</Badge>}
-                    {a.status === "waitlisted" && (
-                      <Badge variant="secondary">Waitlist #{a.position}</Badge>
-                    )}
-                    {a.status === "cancelled" && <Badge variant="outline">Cancelled</Badge>}
+                    <ApplicationStatus a={a} />
                   </TableCell>
                   <TableCell>{a.filmingConsent ? "Yes" : "No"}</TableCell>
                   <TableCell className="text-ink-muted">

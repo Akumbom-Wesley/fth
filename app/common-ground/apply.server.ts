@@ -8,6 +8,9 @@
  *      An existing application for the same person inserts nothing too.
  *   3. create the private link, only if step 2 inserted a row
  *
+ * Someone offered a freed place (Sprint 3) holds it, so offers count as
+ * taken places, not as waitlist spots.
+ *
  * The statements are plain SQL so the same logic runs on D1 and in tests.
  */
 export type Statement = { sql: string; params: (string | number | null)[] };
@@ -45,16 +48,19 @@ export function applyStatements(i: ApplyInput): Statement[] {
                filming_consent, consent_version, ground_rules_version, language, ip_hash)
             SELECT ?, g.id, p.id, ?,
               CASE WHEN (SELECT COUNT(*) FROM applications a
-                         WHERE a.gathering_id = g.id AND a.status = 'seated') < g.capacity
+                         WHERE a.gathering_id = g.id AND (a.status = 'seated'
+                           OR (a.status = 'waitlisted' AND a.offer_expires_at IS NOT NULL))) < g.capacity
                    THEN 'seated' ELSE 'waitlisted' END,
               ?, 1, ?, ?, ?, ?, ?
             FROM gatherings g, people p
             WHERE g.id = ? AND p.phone_e164 = ?
               AND g.status = 'published'
               AND ( (SELECT COUNT(*) FROM applications a
-                     WHERE a.gathering_id = g.id AND a.status = 'seated') < g.capacity
+                         WHERE a.gathering_id = g.id AND (a.status = 'seated'
+                           OR (a.status = 'waitlisted' AND a.offer_expires_at IS NOT NULL))) < g.capacity
                  OR (SELECT COUNT(*) FROM applications a
-                     WHERE a.gathering_id = g.id AND a.status = 'waitlisted') < g.waitlist_limit )
+                     WHERE a.gathering_id = g.id AND a.status = 'waitlisted'
+                       AND a.offer_expires_at IS NULL) < g.waitlist_limit )
             ON CONFLICT(gathering_id, person_id) DO NOTHING`,
       params: [
         i.applicationId,
@@ -108,7 +114,7 @@ export function readOutcome(row: { status: string | null; existing: number }): O
 /** Position on the waitlist: 1 for the earliest waitlisted application. */
 export const waitlistPositionStatement = (applicationId: string): Statement => ({
   sql: `SELECT COUNT(*) AS position FROM applications a, applications me
-        WHERE me.id = ? AND a.gathering_id = me.gathering_id AND a.status = 'waitlisted'
+        WHERE me.id = ? AND a.gathering_id = me.gathering_id AND a.status = 'waitlisted' AND a.offer_expires_at IS NULL
           AND (a.created_at < me.created_at OR (a.created_at = me.created_at AND a.id <= me.id))`,
   params: [applicationId],
 });

@@ -69,3 +69,20 @@ describe("gathering form", () => {
     }
   });
 });
+
+describe("confirmation settings", () => {
+  it("holds places by default and accepts an empty group link", () => {
+    const r = parseGatheringForm(form());
+    expect(r.ok && r.data.noAnswerPolicy).toBe("hold");
+    expect(r.ok && r.data.whatsappGroupUrl).toBe("");
+  });
+
+  it("accepts release and a proper link, rejects a broken link", () => {
+    const ok = parseGatheringForm(
+      form({ noAnswerPolicy: "release", whatsappGroupUrl: "https://chat.whatsapp.com/AbC123" }),
+    );
+    expect(ok.ok && ok.data.noAnswerPolicy).toBe("release");
+    const bad = parseGatheringForm(form({ whatsappGroupUrl: "chat.whatsapp.com/x" }));
+    expect(!bad.ok && bad.errors.whatsappGroupUrl).toMatch(/https/);
+  });
+});

@@ -65,9 +65,14 @@ export type ApplicantView = {
   name: string;
   phoneE164: string | null;
   status: "seated" | "waitlisted" | "cancelled";
+  confirmation: "requested" | "confirmed" | null;
+  offerExpiresAt: string | null;
+  endedReason: "cant_come" | "no_answer" | "offer_declined" | "offer_expired" | "team" | null;
   position: number | null;
   filmingConsent: boolean;
   gathering: {
+    id: string;
+    whatsappGroupUrl: string;
     number: number;
     titleEn: string;
     titleFr: string;
@@ -91,7 +96,8 @@ export async function findByToken(
   const row = await db
     .prepare(
       `SELECT l.id AS link_id, l.expires_at, a.id, a.name, a.status, a.filming_consent, p.phone_e164,
-              g.number, g.title_en, g.title_fr, g.venue, g.starts_at
+              a.confirmation, a.offer_expires_at, a.ended_reason,
+              g.id AS gathering_id, g.whatsapp_group_url, g.number, g.title_en, g.title_fr, g.venue, g.starts_at
        FROM access_links l
        JOIN applications a ON a.id = l.scope_id
        JOIN gatherings g ON g.id = a.gathering_id
@@ -107,6 +113,11 @@ export async function findByToken(
       status: ApplicantView["status"];
       filming_consent: number;
       phone_e164: string | null;
+      confirmation: ApplicantView["confirmation"];
+      offer_expires_at: string | null;
+      ended_reason: ApplicantView["endedReason"];
+      gathering_id: string;
+      whatsapp_group_url: string;
       number: number;
       title_en: string;
       title_fr: string;
@@ -117,7 +128,7 @@ export async function findByToken(
   if (row.expires_at && Date.parse(row.expires_at) <= now.getTime()) return null;
 
   let position: number | null = null;
-  if (row.status === "waitlisted") {
+  if (row.status === "waitlisted" && !row.offer_expires_at) {
     const p = await prepare(db, waitlistPositionStatement(row.id)).first<{ position: number }>();
     position = p?.position ?? null;
   }
@@ -131,9 +142,14 @@ export async function findByToken(
     name: row.name,
     phoneE164: row.phone_e164,
     status: row.status,
+    confirmation: row.confirmation,
+    offerExpiresAt: row.offer_expires_at,
+    endedReason: row.ended_reason,
     position,
     filmingConsent: row.filming_consent === 1,
     gathering: {
+      id: row.gathering_id,
+      whatsappGroupUrl: row.whatsapp_group_url,
       number: row.number,
       titleEn: row.title_en,
       titleFr: row.title_fr,

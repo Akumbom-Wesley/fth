@@ -89,6 +89,11 @@ export const gatherings = sqliteTable("gatherings", {
   createdBy: text("created_by").references(() => teamMembers.id),
   createdAt: text("created_at").notNull().default(now),
   updatedAt: text("updated_at").notNull().default(now),
+  noAnswerPolicy: text("no_answer_policy", { enum: ["hold", "release"] })
+    .notNull()
+    .default("hold"),
+  whatsappGroupUrl: text("whatsapp_group_url").notNull().default(""),
+  confirmationsStartedAt: text("confirmations_started_at"),
 });
 
 export const applications = sqliteTable(
@@ -112,11 +117,20 @@ export const applications = sqliteTable(
     ipHash: text("ip_hash"),
     createdAt: text("created_at").notNull().default(now),
     updatedAt: text("updated_at").notNull().default(now),
+    confirmation: text("confirmation", { enum: ["requested", "confirmed"] }),
+    confirmationRequestedAt: text("confirmation_requested_at"),
+    confirmedAt: text("confirmed_at"),
+    offerExpiresAt: text("offer_expires_at"),
+    endedReason: text("ended_reason", {
+      enum: ["cant_come", "no_answer", "offer_declined", "offer_expired", "team"],
+    }),
+    endedAt: text("ended_at"),
   },
   (t) => [
     unique().on(t.gatheringId, t.personId),
     index("applications_gathering_status_idx").on(t.gatheringId, t.status, t.createdAt),
     index("applications_ip_hash_idx").on(t.ipHash, t.createdAt),
+    index("applications_offer_idx").on(t.gatheringId, t.offerExpiresAt),
   ],
 );
 
@@ -192,6 +206,21 @@ export const outboundMessages = sqliteTable(
     index("outbound_messages_batch_idx").on(t.batchId),
     index("outbound_messages_application_idx").on(t.applicationId),
   ],
+);
+
+export const applicationEvents = sqliteTable(
+  "application_events",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    applicationId: text("application_id")
+      .notNull()
+      .references(() => applications.id, { onDelete: "cascade" }),
+    at: text("at").notNull().default(now),
+    event: text("event").notNull(),
+    actorType: text("actor_type", { enum: ["applicant", "team", "system"] }).notNull(),
+    actorId: text("actor_id"),
+  },
+  (t) => [index("application_events_application_idx").on(t.applicationId, t.at)],
 );
 
 export type MessageTemplate = typeof messageTemplates.$inferSelect;
