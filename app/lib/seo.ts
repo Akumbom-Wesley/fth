@@ -4,7 +4,7 @@ import { localizePath } from "~/i18n";
  * Search-engine basics (Sprint 4): /robots.txt and /sitemap.xml. Private
  * pages (team area, sign-in, applicants' links) are kept out.
  */
-export const PUBLIC_PAGES = ["/", "/episodes", "/common-ground", "/about", "/privacy"];
+export const PUBLIC_PAGES = ["/", "/episodes", "/guests", "/common-ground", "/about", "/privacy"];
 
 const escapeXml = (s: string) =>
   s.replace(

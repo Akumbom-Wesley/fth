@@ -1,0 +1,286 @@
+import { data, Form, Link, redirect, useNavigation } from "react-router";
+import { teamMemberContext } from "~/auth/session.server";
+import { Field } from "~/components/forms/field";
+import { Alert, AlertDescription } from "~/components/ui/alert";
+import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
+import { Textarea } from "~/components/ui/textarea";
+import { getDb } from "~/db";
+import { logAudit, requestIp } from "~/lib/audit.server";
+import { deleteMedia, mediaBucket, mediaUrl, savePhoto } from "~/lib/media.server";
+import { cleanUrl } from "~/podcast/guest-profile";
+import { guestForTeam, saveGuestProfile, setGuestPhoto } from "~/podcast/guests.server";
+import type { Route } from "./+types/edit";
+
+export const meta = () => [{ title: "Edit guest | Team" }];
+
+const BLANK_ROWS = 3;
+const MAX_LINKS = 12;
+
+export async function loader({ params }: Route.LoaderArgs) {
+  const found = await guestForTeam(getDb(), params.id);
+  if (!found) throw data(null, { status: 404 });
+  const { guest: g, links } = found;
+  return {
+    id: g.id,
+    slug: g.slug,
+    photo: g.photoKey ? mediaUrl(g.photoKey) : null,
+    uploadsOn: Boolean(mediaBucket()),
+    values: {
+      name: g.name,
+      role: g.role,
+      organisation: g.organisation,
+      bioEn: g.bioEn,
+      bioFr: g.bioFr,
+    },
+    links: links.map((l) => ({ label: l.label, url: l.url, description: l.description })),
+  };
+}
+
+type Errors = Record<string, string>;
+
+export async function action({ request, params, context }: Route.ActionArgs) {
+  const member = context.get(teamMemberContext);
+  if (!member) throw redirect("/auth/sign-in");
+  const db = getDb();
+  const found = await guestForTeam(db, params.id);
+  if (!found) throw data(null, { status: 404 });
+  const form = await request.formData();
+  const intent = form.get("intent");
+  const audit = (action: string) =>
+    logAudit(db, {
+      actorType: "team",
+      actorId: member.id,
+      action,
+      targetType: "guest",
+      targetId: found.guest.id,
+      ip: requestIp(request),
+    });
+
+  if (intent === "photo") {
+    const file = form.get("photo");
+    if (!(file instanceof File) || file.size === 0) return { photoError: "Choose a photo first." };
+    const saved = await savePhoto(`guests/${found.guest.id}`, file);
+    if (!saved.ok) return { photoError: saved.error };
+    await setGuestPhoto(db, found.guest.id, saved.key);
+    await deleteMedia(found.guest.photoKey);
+    await audit("guest.photo_updated");
+    return { notice: "Photo saved." };
+  }
+  if (intent === "removePhoto") {
+    await setGuestPhoto(db, found.guest.id, null);
+    await deleteMedia(found.guest.photoKey);
+    await audit("guest.photo_removed");
+    return { notice: "Photo removed. The episode picture is used instead." };
+  }
+
+  // Profile and links
+  const text = (k: string, max: number) =>
+    String(form.get(k) ?? "")
+      .trim()
+      .slice(0, max);
+  const values = {
+    name: text("name", 120),
+    role: text("role", 150),
+    organisation: text("organisation", 150),
+    bioEn: text("bioEn", 2000),
+    bioFr: text("bioFr", 2000),
+  };
+  const errors: Errors = {};
+  if (!values.name) errors.name = "Name is required.";
+
+  const labels = form.getAll("linkLabel").map(String);
+  const urls = form.getAll("linkUrl").map(String);
+  const descriptions = form.getAll("linkDescription").map(String);
+  const rows = labels.map((label, i) => ({
+    label: label.trim().slice(0, 80),
+    url: (urls[i] ?? "").trim(),
+    description: (descriptions[i] ?? "").trim().slice(0, 200),
+  }));
+  const links: { label: string; url: string; description: string }[] = [];
+  rows.forEach((r, i) => {
+    if (!r.label && !r.url && !r.description) return;
+    const url = cleanUrl(r.url);
+    if (!url) errors[`link${i}`] = "Add a full web address, for example instagram.com/name.";
+    else if (!r.label)
+      errors[`link${i}`] = 'Give the link a name, for example "AFRIQ on Instagram".';
+    else links.push({ ...r, url });
+  });
+  if (links.length > MAX_LINKS) errors.links = `Up to ${MAX_LINKS} links.`;
+
+  if (Object.keys(errors).length > 0) return { errors, values, links: rows };
+  await saveGuestProfile(db, found.guest.id, { ...values, links });
+  await audit("guest.updated");
+  throw redirect("/admin/guests");
+}
+
+export default function EditGuest({ loaderData, actionData }: Route.ComponentProps) {
+  const busy = useNavigation().state !== "idle";
+  const result = actionData as
+    | { errors?: Errors; values?: typeof loaderData.values; links?: typeof loaderData.links }
+    | { notice?: string; photoError?: string }
+    | undefined;
+  const errors: Errors = (result && "errors" in result && result.errors) || {};
+  const values = (result && "values" in result && result.values) || loaderData.values;
+  const savedLinks = (result && "links" in result && result.links) || loaderData.links;
+  const rows = [
+    ...savedLinks,
+    ...Array.from({ length: BLANK_ROWS }, () => ({ label: "", url: "", description: "" })),
+  ];
+
+  return (
+    <div className="max-w-3xl">
+      <Link to="/admin/guests" className="text-sm font-semibold text-brand hover:underline">
+        All guests
+      </Link>
+      <div className="mt-3 mb-8 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-semibold tracking-tight">{loaderData.values.name}</h1>
+        {loaderData.slug && (
+          <a
+            href={`/guests/${loaderData.slug}`}
+            className="text-sm font-semibold text-brand hover:underline"
+          >
+            See the public page
+          </a>
+        )}
+      </div>
+
+      {result && "notice" in result && result.notice && (
+        <Alert className="mb-6">
+          <AlertDescription>{result.notice}</AlertDescription>
+        </Alert>
+      )}
+
+      {/* Photo: its own form, so a big upload never loses profile edits */}
+      <section className="mb-8 grid gap-4 rounded-lg border border-line bg-surface p-6 sm:grid-cols-[8rem_1fr] sm:items-start">
+        {loaderData.photo ? (
+          <img
+            src={loaderData.photo}
+            alt=""
+            className="aspect-square w-32 rounded-sm object-cover"
+          />
+        ) : (
+          <div className="flex aspect-square w-32 items-center justify-center rounded-sm bg-surface-alt text-center text-xs text-ink-muted">
+            No photo yet
+          </div>
+        )}
+        <div>
+          <h2 className="font-semibold">Photo</h2>
+          <p className="mt-1 text-sm text-ink-muted">
+            A clear portrait works best, square or upright. JPG, PNG or WebP, up to 8 MB. Without a
+            photo, the site uses the episode picture.
+          </p>
+          {!loaderData.uploadsOn && (
+            <p className="mt-2 text-sm text-destructive">
+              Uploads aren't switched on for this copy of the site yet (Cloudflare R2).
+            </p>
+          )}
+          {result && "photoError" in result && result.photoError && (
+            <p className="mt-2 text-sm text-destructive">{result.photoError}</p>
+          )}
+          <Form method="post" encType="multipart/form-data" className="mt-4 flex flex-wrap gap-2">
+            <input
+              type="file"
+              name="photo"
+              accept="image/jpeg,image/png,image/webp"
+              aria-label="Photo"
+              className="max-w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-surface-alt file:px-3 file:py-2 file:font-semibold"
+            />
+            <Button type="submit" name="intent" value="photo" size="sm" disabled={busy}>
+              Upload photo
+            </Button>
+            {loaderData.photo && (
+              <Button
+                type="submit"
+                name="intent"
+                value="removePhoto"
+                size="sm"
+                variant="ghost"
+                disabled={busy}
+              >
+                Remove
+              </Button>
+            )}
+          </Form>
+        </div>
+      </section>
+
+      <Form method="post" className="grid gap-8" noValidate>
+        <fieldset className="grid gap-6 rounded-lg border border-line bg-surface p-6">
+          <legend className="px-1 text-sm font-semibold uppercase tracking-[0.1em] text-ink-muted">
+            Profile
+          </legend>
+          <Field id="name" label="Name" error={errors.name}>
+            {(a) => <Input {...a} name="name" defaultValue={values.name} />}
+          </Field>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <Field id="role" label="Role" help="For example: Founder">
+              {(a) => <Input {...a} name="role" defaultValue={values.role} />}
+            </Field>
+            <Field id="organisation" label="Organisation" help="For example: AFRIQ">
+              {(a) => <Input {...a} name="organisation" defaultValue={values.organisation} />}
+            </Field>
+          </div>
+          <Field id="bioEn" label="Bio" help="A few sentences about who they are and their work.">
+            {(a) => <Textarea {...a} name="bioEn" rows={5} defaultValue={values.bioEn} />}
+          </Field>
+          <Field id="bioFr" label="Bio in French (optional)">
+            {(a) => <Textarea {...a} name="bioFr" rows={4} defaultValue={values.bioFr} />}
+          </Field>
+        </fieldset>
+
+        <fieldset className="grid gap-4 rounded-lg border border-line bg-surface p-6">
+          <legend className="px-1 text-sm font-semibold uppercase tracking-[0.1em] text-ink-muted">
+            Links to follow
+          </legend>
+          <p className="-mt-2 text-sm text-ink-muted">
+            Their own accounts and their organisation's. Empty rows are ignored. To remove a link,
+            clear its row.
+          </p>
+          {errors.links && <p className="text-sm text-destructive">{errors.links}</p>}
+          {rows.map((l, i) => (
+            <div
+              // biome-ignore lint/suspicious/noArrayIndexKey: rows are positional form fields
+              key={i}
+              className="grid gap-3 rounded-md bg-surface-alt p-4 sm:grid-cols-2"
+            >
+              <Input
+                name="linkLabel"
+                defaultValue={l.label}
+                placeholder="Name, e.g. AFRIQ on Instagram"
+                aria-label={`Link ${i + 1} name`}
+              />
+              <Input
+                name="linkUrl"
+                defaultValue={l.url}
+                placeholder="Address, e.g. instagram.com/afriq"
+                aria-label={`Link ${i + 1} address`}
+                aria-invalid={errors[`link${i}`] ? true : undefined}
+              />
+              <Input
+                name="linkDescription"
+                defaultValue={l.description}
+                placeholder="What it is, e.g. Concours preparation and creative services"
+                aria-label={`Link ${i + 1} description`}
+                className="sm:col-span-2"
+              />
+              {errors[`link${i}`] && (
+                <p className="text-sm text-destructive sm:col-span-2">{errors[`link${i}`]}</p>
+              )}
+            </div>
+          ))}
+          <p className="text-xs text-ink-muted">
+            Need more rows? Save, then open this guest again: there are always {BLANK_ROWS} empty
+            rows at the end.
+          </p>
+        </fieldset>
+
+        <div>
+          <Button type="submit" size="lg" disabled={busy}>
+            Save profile
+          </Button>
+        </div>
+      </Form>
+    </div>
+  );
+}

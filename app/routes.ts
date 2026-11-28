@@ -4,6 +4,7 @@ export default [
   route("healthz", "routes/healthz.ts"),
   route("robots.txt", "routes/seo/robots.ts"),
   route("sitemap.xml", "routes/seo/sitemap.ts"),
+  route("media/*", "routes/media.ts"),
 
   // Team sign-in (English only; team area).
   ...prefix("auth", [
@@ -26,6 +27,8 @@ export default [
     route("episodes", "routes/admin/episodes/index.tsx"),
     route("episodes/new", "routes/admin/episodes/new.tsx"),
     route("episodes/:id/edit", "routes/admin/episodes/edit.tsx"),
+    route("guests", "routes/admin/guests/index.tsx"),
+    route("guests/:id", "routes/admin/guests/edit.tsx"),
     route("queue", "routes/admin/queue.tsx"),
     route("messages", "routes/admin/messages/index.tsx"),
     route("messages/:key", "routes/admin/messages/edit.tsx"),
@@ -36,6 +39,8 @@ export default [
     index("routes/home.tsx"),
     route("episodes", "routes/episodes/index.tsx"),
     route("episodes/:slug", "routes/episodes/episode.tsx"),
+    route("guests", "routes/guests/index.tsx"),
+    route("guests/:slug", "routes/guests/guest.tsx"),
     route("about", "routes/about.tsx"),
     route("common-ground", "routes/common-ground/index.tsx"),
     route("common-ground/apply", "routes/common-ground/apply.tsx"),

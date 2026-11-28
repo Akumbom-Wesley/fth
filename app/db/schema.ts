@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
+import { index, integer, sqliteTable, text, unique, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 /**
  * Typed mirror of the SQL in /migrations. The SQL files are the source of
@@ -223,16 +223,40 @@ export const applicationEvents = sqliteTable(
   (t) => [index("application_events_application_idx").on(t.applicationId, t.at)],
 );
 
-export const guests = sqliteTable("guests", {
-  id: text("id").primaryKey(),
-  personId: text("person_id").references(() => people.id),
-  name: text("name").notNull(),
-  role: text("role").notNull().default(""),
-  bioEn: text("bio_en").notNull().default(""),
-  bioFr: text("bio_fr").notNull().default(""),
-  createdAt: text("created_at").notNull().default(now),
-  updatedAt: text("updated_at").notNull().default(now),
-});
+export const guests = sqliteTable(
+  "guests",
+  {
+    id: text("id").primaryKey(),
+    personId: text("person_id").references(() => people.id),
+    name: text("name").notNull(),
+    role: text("role").notNull().default(""),
+    bioEn: text("bio_en").notNull().default(""),
+    bioFr: text("bio_fr").notNull().default(""),
+    createdAt: text("created_at").notNull().default(now),
+    updatedAt: text("updated_at").notNull().default(now),
+    slug: text("slug"),
+    organisation: text("organisation").notNull().default(""),
+    photoKey: text("photo_key"),
+    photoUpdatedAt: text("photo_updated_at"),
+  },
+  (t) => [uniqueIndex("guests_slug_idx").on(t.slug)],
+);
+
+export const guestLinks = sqliteTable(
+  "guest_links",
+  {
+    id: text("id").primaryKey(),
+    guestId: text("guest_id")
+      .notNull()
+      .references(() => guests.id, { onDelete: "cascade" }),
+    label: text("label").notNull(),
+    url: text("url").notNull(),
+    description: text("description").notNull().default(""),
+    sort: integer("sort").notNull().default(0),
+    createdAt: text("created_at").notNull().default(now),
+  },
+  (t) => [index("guest_links_guest_idx").on(t.guestId, t.sort)],
+);
 
 export const episodes = sqliteTable(
   "episodes",

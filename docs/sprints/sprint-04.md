@@ -31,6 +31,8 @@
 - **YouTube without a key, full videos only:** we read the public feed of the channel's long-videos playlist (`UULFJrJ_BbEMLNDL-KbP42B9eA`, channel `UCJrJ_BbEMLNDL-KbP42B9eA`). It lists the latest 15 full-length videos and never Shorts (Akumbom, 28 Nov 2026: "no shorts"). Subscriber counts need the YouTube Data API and come with the dashboard in Sprint 7.
 - **Episodes publish themselves** (28 Nov 2026, after review): waiting for the team to turn each video into an episode left the site empty. Now every new full-length video is published automatically, and public pages check YouTube if the last check is more than 6 hours old.
 - **Episodes page** (28 Nov 2026, after review): search by guest name or episode title, newest or oldest first, and pages of 6. Topic filters were tried and removed at Akumbom's request; the unused `episodes.topic` column from migration 0008 stays empty.
+- **Guest profiles** (28 Nov 2026, added at Akumbom's request): a public Guests page and a profile for each guest at `/guests/<name>`, with photo, role, organisation, bio and links to follow them and their organisation, each with a short description. The team edits these in Team > Guests. Photos are stored in Cloudflare R2 (bucket `fth-media`, previews `fth-media-preview`), served from `/media/...`. Without a photo, the episode picture is used.
+- **Phones** (28 Nov 2026): nothing may make a page scroll sideways; buttons go full width and wrap on phones; on the home hero the artwork fades out above the words.
 - **Episode text is in English** (the podcast is English only). A French summary is optional; the site's own words are in both languages.
 
 ## Review

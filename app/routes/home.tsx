@@ -47,7 +47,7 @@ function ArtWall({ art }: { art: Art[] }) {
   return (
     <div
       aria-hidden="true"
-      className="absolute inset-0 flex flex-col justify-center gap-3 opacity-20 grayscale sm:opacity-35 [mask-image:linear-gradient(to_right,transparent_0%,transparent_25%,black_75%)] sm:gap-4"
+      className="absolute inset-0 flex flex-col justify-start gap-3 pt-4 opacity-35 grayscale [mask-image:linear-gradient(to_bottom,black_0%,black_18%,transparent_42%)] sm:justify-center sm:gap-4 sm:pt-0 sm:[mask-image:linear-gradient(to_right,transparent_0%,transparent_25%,black_75%)]"
     >
       {rows.map((row, r) => (
         <div
@@ -156,7 +156,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   return (
     <>
       {/* Hero: the artwork wall, the idea, and Play */}
-      <section className="relative isolate flex min-h-[calc(100svh-4rem)] items-end overflow-hidden bg-stage text-white">
+      <section className="relative isolate flex min-h-[80svh] items-end overflow-hidden bg-stage text-white sm:min-h-[calc(100svh-4rem)]">
         <ArtWall art={art} />
         {/* Scrims keep the words readable over the artwork (after Acquired) */}
 
@@ -204,14 +204,14 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                   videoId={latest.videoId}
                   title={latest.title}
                   href={to(`/episodes/${latest.slug}`)}
-                  className="inline-flex h-12 items-center gap-3 rounded-sm bg-white px-6 font-semibold text-stage transition-colors hover:bg-white/90"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-sm bg-white px-6 py-3 text-center font-semibold text-stage transition-colors hover:bg-white/90 sm:w-auto"
                 >
                   <Play className="size-4 fill-current" aria-hidden="true" />
                   {t("home.playLatest")}
                 </PlayDialog>
                 <Link
                   to={to("/episodes")}
-                  className="inline-flex h-12 items-center gap-2 rounded-sm px-5 font-semibold text-white ring-1 ring-white/30 ring-inset transition-colors hover:bg-white/10"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-sm px-5 py-3 font-semibold text-white ring-1 ring-white/30 ring-inset transition-colors hover:bg-white/10 sm:w-auto"
                 >
                   {t("home.allEpisodes")}
                 </Link>
@@ -246,7 +246,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <p className="mt-5 text-base leading-relaxed text-ink-muted">{t("about.missionBody")}</p>
           <Link
             to={to("/about")}
-            className="group mt-8 inline-flex h-12 items-center gap-2 rounded-sm bg-ink px-6 font-semibold text-white transition-colors hover:bg-brand"
+            className="group mt-8 inline-flex min-h-12 items-center gap-2 rounded-sm bg-ink px-6 py-3 font-semibold text-white transition-colors hover:bg-brand"
           >
             {t("home.aboutLink")}
             <ArrowRight
@@ -273,7 +273,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <div className="grid gap-4 md:grid-cols-2">
           <Link
             to={to("/common-ground")}
-            className="reveal group flex min-h-80 flex-col justify-between rounded-sm bg-brand p-8 text-white transition-colors hover:bg-brand-hover sm:p-12"
+            className="reveal group flex min-h-80 flex-col justify-between rounded-sm bg-brand p-6 text-white transition-colors hover:bg-brand-hover sm:p-12"
           >
             <div>
               <p className={`${label} text-brand-glow`}>{t("home.inPerson")}</p>
@@ -292,7 +292,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </Link>
 
           <div
-            className="reveal flex min-h-80 flex-col justify-between rounded-sm bg-surface-alt p-8 sm:p-12"
+            className="reveal flex min-h-80 flex-col justify-between rounded-sm bg-surface-alt p-6 sm:p-12"
             style={revealDelay(150)}
           >
             <div>
@@ -303,13 +303,18 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               <p className="mt-4 max-w-md text-ink-muted">{t("home.subscribeBody")}</p>
             </div>
             <div className="mt-10 flex flex-wrap gap-3">
-              <Button asChild size="lg" className="rounded-sm">
+              <Button asChild size="lg" className="w-full rounded-sm whitespace-normal sm:w-auto">
                 <a href={`${CONTACT.youtube}?sub_confirmation=1`} rel="noopener noreferrer">
                   {t("home.subscribe")}
                   <ArrowUpRight data-icon="inline-end" />
                 </a>
               </Button>
-              <Button asChild size="lg" variant="outline" className="rounded-sm">
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="w-full rounded-sm whitespace-normal sm:w-auto"
+              >
                 <a href={CONTACT.whatsappUrl} rel="noopener noreferrer">
                   {t("home.whatsapp")}
                 </a>

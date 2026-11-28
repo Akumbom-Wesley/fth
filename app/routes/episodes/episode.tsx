@@ -1,12 +1,14 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { data, Link, redirect } from "react-router";
 import { localeOf } from "~/common-ground/public.server";
+import { FollowLinks } from "~/components/podcast/follow-links";
 import { VideoPlayer } from "~/components/podcast/video-player";
 import { getDb } from "~/db";
 import { localizePath, useLocale, useT } from "~/i18n";
 import { pageMeta, siteOrigin } from "~/lib/meta";
 import { revealDelay } from "~/lib/use-reveal";
 import { neighbours, publishedEpisodeByNumber } from "~/podcast/episodes.server";
+import { guestPublicBits } from "~/podcast/guests.server";
 import { toPublicEpisode } from "~/podcast/public.server";
 import { episodeLabel, numberFromSlug } from "~/podcast/slug";
 import { watchUrl } from "~/podcast/youtube";
@@ -37,13 +39,14 @@ export async function loader({ params }: Route.LoaderArgs) {
   const { prev, next } = await neighbours(db, number);
   const nav = (n: typeof prev) =>
     n ? { slug: n.slug, title: n.title, label: episodeLabel(n.number) } : null;
-  return { episode: toPublicEpisode(row, locale), prev: nav(prev), next: nav(next) };
+  const guest = row.guestId ? await guestPublicBits(db, row.guestId) : null;
+  return { episode: toPublicEpisode(row, locale), guest, prev: nav(prev), next: nav(next) };
 }
 
 export default function Episode({ loaderData }: Route.ComponentProps) {
   const t = useT();
   const locale = useLocale();
-  const { episode: e, prev, next } = loaderData;
+  const { episode: e, guest, prev, next } = loaderData;
   const to = (path: string) => localizePath(path, locale);
 
   return (
@@ -94,19 +97,46 @@ export default function Episode({ loaderData }: Route.ComponentProps) {
           </a>
         </div>
 
-        {(e.guestBio || e.guestRole) && (
-          <aside
-            className="reveal h-fit rounded-xl border border-line bg-surface-alt p-6"
-            style={revealDelay(150)}
-          >
-            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
-              {t("episodes.aboutGuest", { name: e.guestName })}
-            </h2>
-            <p className="mt-3 text-base font-semibold">{e.guestName}</p>
-            {e.guestRole && <p className="text-sm text-ink-muted">{e.guestRole}</p>}
-            {e.guestBio && <p className="mt-4 text-ink-muted">{e.guestBio}</p>}
-          </aside>
-        )}
+        <aside className="reveal h-fit rounded-sm bg-surface-alt p-6" style={revealDelay(150)}>
+          <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
+            {t("episodes.aboutGuest", { name: e.guestName })}
+          </h2>
+          <div className="mt-4 flex items-center gap-4">
+            {guest?.photo && (
+              <img
+                src={guest.photo}
+                alt=""
+                width={96}
+                height={96}
+                className="shimmer size-16 shrink-0 rounded-sm object-cover"
+              />
+            )}
+            <div className="min-w-0">
+              <p className="font-semibold">{e.guestName}</p>
+              {e.guestRole && <p className="text-sm text-ink-muted">{e.guestRole}</p>}
+            </div>
+          </div>
+          {e.guestBio && (
+            <p className="mt-4 text-sm leading-relaxed text-ink-muted">{e.guestBio}</p>
+          )}
+          {guest && guest.links.length > 0 && (
+            <div className="mt-5">
+              <FollowLinks links={guest.links.slice(0, 3)} compact />
+            </div>
+          )}
+          {guest?.slug && (
+            <Link
+              to={to(`/guests/${guest.slug}`)}
+              className="group mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand"
+            >
+              {t("guests.profile", { name: e.guestName.split(" ")[0] })}
+              <ArrowRight
+                className="size-4 transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          )}
+        </aside>
       </div>
 
       {(prev || next) && (
