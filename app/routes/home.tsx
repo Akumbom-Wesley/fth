@@ -119,7 +119,7 @@ function GuestRibbons({
   return (
     <section
       aria-labelledby="guests"
-      className="relative overflow-hidden pt-4 pb-16 sm:pt-6 sm:pb-24"
+      className="relative overflow-hidden pt-4 pb-8 sm:pt-6 sm:pb-10"
     >
       <div className="reveal mx-auto mb-10 w-full max-w-page px-5 sm:mb-14 sm:px-8">
         <p className={`${label} text-brand`}>{eyebrow}</p>
@@ -128,13 +128,13 @@ function GuestRibbons({
         </h2>
       </div>
       <p className="sr-only">{names.join(", ")}</p>
-      <div className="relative z-10 -mx-8 -rotate-2 bg-brand py-5 text-white shadow-xl shadow-stage/20 sm:py-7">
+      <div className="relative z-10 -mx-24 -rotate-2 bg-brand py-5 text-white shadow-xl shadow-stage/20 sm:py-7">
         <div className="flex w-max animate-marquee" style={{ animationDuration: "60s" }}>
           {run("green", true)}
           {run("green", true)}
         </div>
       </div>
-      <div className="-mx-8 -mt-3 rotate-2 bg-stage py-5 text-white/90 sm:-mt-4 sm:py-7">
+      <div className="-mx-24 -mt-3 rotate-2 bg-stage py-5 text-white/90 sm:-mt-4 sm:py-7">
         <div
           className="flex w-max animate-marquee"
           style={{ animationDuration: "75s", animationDirection: "reverse" }}
@@ -260,7 +260,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <GuestRibbons names={guests} label={t("home.guestsLabel")} title={t("home.guestsTitle")} />
 
       {/* Common Ground and Subscribe */}
-      <section className="mx-auto grid w-full max-w-page gap-4 px-5 py-20 sm:px-8 sm:py-28 md:grid-cols-2">
+      <section className="mx-auto grid w-full max-w-page gap-4 px-5 pt-8 pb-20 sm:px-8 sm:pt-10 sm:pb-28 md:grid-cols-2">
         <Link
           to={to("/common-ground")}
           className="reveal group flex min-h-80 flex-col justify-between rounded-sm bg-brand p-8 text-white transition-colors hover:bg-brand-hover sm:p-12"
