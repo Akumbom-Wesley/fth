@@ -1,13 +1,15 @@
 import { ArrowRight, ArrowUpRight, Play } from "lucide-react";
+import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router";
 import { localeOf } from "~/common-ground/public.server";
 import { PlayDialog } from "~/components/podcast/play-dialog";
 import { ReviewCard } from "~/components/podcast/reviews";
 import { SectionHeading } from "~/components/site/blocks";
 import { Button } from "~/components/ui/button";
+import { imageUrl, type SectionId } from "~/content/settings";
+import { useContact, useSiteSettings } from "~/content/use-settings";
 import { getDb } from "~/db";
 import { localizePath, useLocale, useT } from "~/i18n";
-import { CONTACT } from "~/lib/contact";
 import { pageMeta, siteBits } from "~/lib/meta";
 import { revealDelay } from "~/lib/use-reveal";
 import { publishedEpisodes, syncIfStale } from "~/podcast/episodes.server";
@@ -23,9 +25,10 @@ export const meta = ({ location, matches }: Route.MetaArgs) =>
 export async function loader({ params }: Route.LoaderArgs) {
   const locale = localeOf(params.lang);
   await syncIfStale(getDb());
-  const episodes = (await publishedEpisodes(getDb())).map((e) => toPublicEpisode(e, locale));
+  const rows = await publishedEpisodes(getDb());
+  const episodes = rows.map((e) => ({ id: e.id, ...toPublicEpisode(e, locale) }));
   return {
-    latest: episodes[0] ?? null,
+    episodes,
     art: episodes.map((e) => ({ slug: e.slug, thumb: e.thumbLarge, title: e.title })),
     guests: episodes.map((e) => e.guestName).filter(Boolean),
     reviews: await featuredReviews(getDb()),
@@ -197,187 +200,219 @@ function GuestRibbons({
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
+  const CONTACT = useContact();
   const t = useT();
   const locale = useLocale();
-  const { latest, art, guests } = loaderData;
+  const { art, guests, episodes } = loaderData;
   const to = (path: string) => localizePath(path, locale);
+  const settings = useSiteSettings();
+  // The featured episode is chosen in the Website CMS (Home page layout).
+  const latest =
+    (settings.featuredEpisode !== "latest" &&
+      episodes.find((e) => e.id === settings.featuredEpisode)) ||
+    episodes[0] ||
+    null;
+  const aboutPhoto = settings.aboutImage ? imageUrl(settings.aboutImage) : latest?.thumbHd;
 
-  return (
-    <>
-      {/* Hero: the artwork wall, the idea, and Play */}
-      <section className="relative isolate flex min-h-[80svh] items-end overflow-hidden bg-stage text-white sm:min-h-[calc(100svh-4rem)]">
-        <ArtWall art={art} />
-        {/* Scrims keep the words readable over the artwork (after Acquired) */}
+  const sections: Record<SectionId, ReactNode> = {
+    hero: (
+      <>
+        {/* Hero: the artwork wall, the idea, and Play */}
+        <section className="relative isolate flex min-h-[80svh] items-end overflow-hidden bg-stage text-white sm:min-h-[calc(100svh-4rem)]">
+          <ArtWall art={art} />
+          {/* Scrims keep the words readable over the artwork (after Acquired) */}
 
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-stage)_0%,transparent_45%)]"
-        />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-stage)_0%,transparent_45%)]"
+          />
 
-        <div className="relative mx-auto w-full max-w-page px-5 pt-32 pb-14 sm:px-8 sm:pb-20">
-          <p className={`${label} animate-rise text-brand-glow`}>{t("home.eyebrow")}</p>
-          <h1 className="mt-5 max-w-5xl text-5xl font-extralight leading-[0.95] tracking-[-0.04em] sm:text-6xl lg:text-7xl xl:text-8xl">
-            {["Listen.", "Model.", "Grow."].map((w, i) => (
-              <span
-                key={w}
-                className={`mr-[0.22em] inline-block animate-rise ${i === 2 ? "font-semibold" : ""}`}
-                style={{ animationDelay: `${120 + i * 130}ms` }}
-              >
-                {w}
-              </span>
-            ))}
-          </h1>
-          <p
-            className="mt-6 max-w-xl animate-rise text-base text-white/75 sm:text-lg"
-            style={{ animationDelay: "560ms" }}
-          >
-            {t("home.intro")}
-          </p>
-
-          {latest && (
-            <div
-              className="mt-10 flex animate-rise flex-col gap-6 border-t border-white/15 pt-8 sm:flex-row sm:items-center sm:justify-between"
-              style={{ animationDelay: "720ms" }}
+          <div className="relative mx-auto w-full max-w-page px-5 pt-32 pb-14 sm:px-8 sm:pb-20">
+            <p className={`${label} animate-rise text-brand-glow`}>{t("home.eyebrow")}</p>
+            <h1 className="mt-5 max-w-5xl text-5xl font-extralight leading-[0.95] tracking-[-0.04em] sm:text-6xl lg:text-7xl xl:text-8xl">
+              {["Listen.", "Model.", "Grow."].map((w, i) => (
+                <span
+                  key={w}
+                  className={`mr-[0.22em] inline-block animate-rise ${i === 2 ? "font-semibold" : ""}`}
+                  style={{ animationDelay: `${120 + i * 130}ms` }}
+                >
+                  {w}
+                </span>
+              ))}
+            </h1>
+            <p
+              className="mt-6 max-w-xl animate-rise text-base text-white/75 sm:text-lg"
+              style={{ animationDelay: "560ms" }}
             >
-              <div>
-                <p className={`${label} text-white/60`}>
-                  {t("home.latest")} · {latest.label}
-                </p>
-                <p className="mt-2 text-lg font-semibold tracking-tight sm:text-xl">
-                  {latest.title}
-                </p>
-                <p className="mt-1 text-white/70">{latest.guestName}</p>
+              {t("home.intro")}
+            </p>
+
+            {latest && (
+              <div
+                className="mt-10 flex animate-rise flex-col gap-6 border-t border-white/15 pt-8 sm:flex-row sm:items-center sm:justify-between"
+                style={{ animationDelay: "720ms" }}
+              >
+                <div>
+                  <p className={`${label} text-white/60`}>
+                    {t("home.latest")} · {latest.label}
+                  </p>
+                  <p className="mt-2 text-lg font-semibold tracking-tight sm:text-xl">
+                    {latest.title}
+                  </p>
+                  <p className="mt-1 text-white/70">{latest.guestName}</p>
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  <PlayDialog
+                    videoId={latest.videoId}
+                    title={latest.title}
+                    href={to(`/episodes/${latest.slug}`)}
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-sm bg-white px-6 py-3 text-center font-semibold text-stage transition-colors hover:bg-white/90 sm:w-auto"
+                  >
+                    <Play className="size-4 fill-current" aria-hidden="true" />
+                    {t("home.playLatest")}
+                  </PlayDialog>
+                  <Link
+                    to={to("/episodes")}
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-sm px-5 py-3 font-semibold text-white ring-1 ring-white/30 ring-inset transition-colors hover:bg-white/10 sm:w-auto"
+                  >
+                    {t("home.allEpisodes")}
+                  </Link>
+                </div>
               </div>
-              <div className="flex flex-wrap gap-3">
-                <PlayDialog
-                  videoId={latest.videoId}
-                  title={latest.title}
-                  href={to(`/episodes/${latest.slug}`)}
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-sm bg-white px-6 py-3 text-center font-semibold text-stage transition-colors hover:bg-white/90 sm:w-auto"
-                >
-                  <Play className="size-4 fill-current" aria-hidden="true" />
-                  {t("home.playLatest")}
-                </PlayDialog>
-                <Link
-                  to={to("/episodes")}
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-sm px-5 py-3 font-semibold text-white ring-1 ring-white/30 ring-inset transition-colors hover:bg-white/10 sm:w-auto"
-                >
-                  {t("home.allEpisodes")}
-                </Link>
-              </div>
-            </div>
+            )}
+          </div>
+        </section>
+      </>
+    ),
+    about: (
+      <>
+        {/* About the show (after Acquired's photo-and-story block) */}
+        <section className="mx-auto grid w-full max-w-page items-center gap-10 px-5 pt-20 pb-14 sm:px-8 sm:pt-28 sm:pb-20 lg:grid-cols-2 lg:gap-20">
+          {latest && (
+            <figure className="reveal">
+              <img
+                src={aboutPhoto}
+                alt={`${latest.guestName}, Further Than Here ${latest.label}`}
+                width={1280}
+                height={720}
+                loading="lazy"
+                className="shimmer aspect-[4/3] w-full rounded-sm object-cover"
+              />
+              <figcaption className="mt-3 text-xs uppercase tracking-[0.14em] text-ink-muted">
+                {latest.label} · {latest.guestName}
+              </figcaption>
+            </figure>
           )}
-        </div>
-      </section>
-
-      {/* About the show (after Acquired's photo-and-story block) */}
-      <section className="mx-auto grid w-full max-w-page items-center gap-10 px-5 pt-20 pb-14 sm:px-8 sm:pt-28 sm:pb-20 lg:grid-cols-2 lg:gap-20">
-        {latest && (
-          <figure className="reveal">
-            <img
-              src={latest.thumbHd}
-              alt={`${latest.guestName}, Further Than Here ${latest.label}`}
-              width={1280}
-              height={720}
-              loading="lazy"
-              className="shimmer aspect-[4/3] w-full rounded-sm object-cover"
-            />
-            <figcaption className="mt-3 text-xs uppercase tracking-[0.14em] text-ink-muted">
-              {latest.label} · {latest.guestName}
-            </figcaption>
-          </figure>
-        )}
-        <div className="reveal" style={revealDelay(150)}>
-          <p className={`${label} text-brand`}>{t("home.missionLabel")}</p>
-          <h2 className="mt-4 text-3xl font-light leading-[1.1] tracking-[-0.03em] sm:text-5xl">
-            {t("about.title")}
-          </h2>
-          <p className="mt-5 text-base leading-relaxed text-ink-muted">{t("about.missionBody")}</p>
-          <Link
-            to={to("/about")}
-            className="group mt-8 inline-flex min-h-12 items-center gap-2 rounded-sm bg-ink px-6 py-3 font-semibold text-white transition-colors hover:bg-brand"
-          >
-            {t("home.aboutLink")}
-            <ArrowRight
-              className="size-4 transition-transform duration-200 group-hover:translate-x-1"
-              aria-hidden="true"
-            />
-          </Link>
-        </div>
-      </section>
-
+          <div className="reveal" style={revealDelay(150)}>
+            <p className={`${label} text-brand`}>{t("home.missionLabel")}</p>
+            <h2 className="mt-4 text-3xl font-light leading-[1.1] tracking-[-0.03em] sm:text-5xl">
+              {t("about.title")}
+            </h2>
+            <p className="mt-5 text-base leading-relaxed text-ink-muted">
+              {t("about.missionBody")}
+            </p>
+            <Link
+              to={to("/about")}
+              className="group mt-8 inline-flex min-h-12 items-center gap-2 rounded-sm bg-ink px-6 py-3 font-semibold text-white transition-colors hover:bg-brand"
+            >
+              {t("home.aboutLink")}
+              <ArrowRight
+                className="size-4 transition-transform duration-200 group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
+        </section>
+      </>
+    ),
+    guests: (
       <GuestRibbons names={guests} label={t("home.guestsLabel")} title={t("home.guestsTitle")} />
-
+    ),
+    reviews: (
       <ReviewWall
         reviews={loaderData.reviews}
         label={t("reviews.label")}
         title={t("reviews.title")}
       />
+    ),
+    involved: (
+      <>
+        {/* Get involved: Common Ground and Subscribe */}
+        <section
+          aria-labelledby="involved"
+          className="mx-auto w-full max-w-page px-5 pt-8 pb-20 sm:px-8 sm:pt-10 sm:pb-28"
+        >
+          <div className="reveal mb-10 sm:mb-12">
+            <p className={`${label} text-brand`}>{t("home.involvedLabel")}</p>
+            <h2 id="involved" className="mt-3 text-3xl font-light tracking-[-0.03em] sm:text-4xl">
+              {t("home.involvedTitle")}
+            </h2>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Link
+              to={to("/common-ground")}
+              className="reveal group flex min-h-80 flex-col justify-between rounded-sm bg-brand p-6 text-white transition-colors hover:bg-brand-hover sm:p-12"
+            >
+              <div>
+                <p className={`${label} text-brand-glow`}>{t("home.inPerson")}</p>
+                <h3 className="mt-4 text-2xl font-light tracking-[-0.03em] sm:text-3xl">
+                  Common Ground
+                </h3>
+                <p className="mt-4 max-w-md text-white/80">{t("home.cgBody")}</p>
+              </div>
+              <span className="mt-10 inline-flex items-center gap-2 font-semibold">
+                {t("home.cgLink")}
+                <ArrowRight
+                  className="size-4 transition-transform duration-200 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </span>
+            </Link>
 
-      {/* Get involved: Common Ground and Subscribe */}
-      <section
-        aria-labelledby="involved"
-        className="mx-auto w-full max-w-page px-5 pt-8 pb-20 sm:px-8 sm:pt-10 sm:pb-28"
-      >
-        <div className="reveal mb-10 sm:mb-12">
-          <p className={`${label} text-brand`}>{t("home.involvedLabel")}</p>
-          <h2 id="involved" className="mt-3 text-3xl font-light tracking-[-0.03em] sm:text-4xl">
-            {t("home.involvedTitle")}
-          </h2>
-        </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          <Link
-            to={to("/common-ground")}
-            className="reveal group flex min-h-80 flex-col justify-between rounded-sm bg-brand p-6 text-white transition-colors hover:bg-brand-hover sm:p-12"
-          >
-            <div>
-              <p className={`${label} text-brand-glow`}>{t("home.inPerson")}</p>
-              <h3 className="mt-4 text-2xl font-light tracking-[-0.03em] sm:text-3xl">
-                Common Ground
-              </h3>
-              <p className="mt-4 max-w-md text-white/80">{t("home.cgBody")}</p>
-            </div>
-            <span className="mt-10 inline-flex items-center gap-2 font-semibold">
-              {t("home.cgLink")}
-              <ArrowRight
-                className="size-4 transition-transform duration-200 group-hover:translate-x-1"
-                aria-hidden="true"
-              />
-            </span>
-          </Link>
-
-          <div
-            className="reveal flex min-h-80 flex-col justify-between rounded-sm bg-surface-alt p-6 sm:p-12"
-            style={revealDelay(150)}
-          >
-            <div>
-              <p className={`${label} text-brand`}>{t("home.online")}</p>
-              <h3 className="mt-4 text-2xl font-light tracking-[-0.03em] sm:text-3xl">
-                {t("home.subscribeTitle")}
-              </h3>
-              <p className="mt-4 max-w-md text-ink-muted">{t("home.subscribeBody")}</p>
-            </div>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <Button asChild size="lg" className="w-full rounded-sm whitespace-normal sm:w-auto">
-                <a href={`${CONTACT.youtube}?sub_confirmation=1`} rel="noopener noreferrer">
-                  {t("home.subscribe")}
-                  <ArrowUpRight data-icon="inline-end" />
-                </a>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="w-full rounded-sm whitespace-normal sm:w-auto"
-              >
-                <a href={CONTACT.whatsappUrl} rel="noopener noreferrer">
-                  {t("home.whatsapp")}
-                </a>
-              </Button>
+            <div
+              className="reveal flex min-h-80 flex-col justify-between rounded-sm bg-surface-alt p-6 sm:p-12"
+              style={revealDelay(150)}
+            >
+              <div>
+                <p className={`${label} text-brand`}>{t("home.online")}</p>
+                <h3 className="mt-4 text-2xl font-light tracking-[-0.03em] sm:text-3xl">
+                  {t("home.subscribeTitle")}
+                </h3>
+                <p className="mt-4 max-w-md text-ink-muted">{t("home.subscribeBody")}</p>
+              </div>
+              <div className="mt-10 flex flex-wrap gap-3">
+                <Button asChild size="lg" className="w-full rounded-sm whitespace-normal sm:w-auto">
+                  <a href={`${CONTACT.youtube}?sub_confirmation=1`} rel="noopener noreferrer">
+                    {t("home.subscribe")}
+                    <ArrowUpRight data-icon="inline-end" />
+                  </a>
+                </Button>
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="w-full rounded-sm whitespace-normal sm:w-auto"
+                >
+                  <a href={CONTACT.whatsappUrl} rel="noopener noreferrer">
+                    {t("home.whatsapp")}
+                  </a>
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </>
+    ),
+  };
+
+  // Order and visibility come from the Website CMS (Home page layout).
+  return (
+    <>
+      {settings.homeSections
+        .filter((sec) => sec.visible)
+        .map((sec) => (
+          <Fragment key={sec.id}>{sections[sec.id]}</Fragment>
+        ))}
     </>
   );
 }

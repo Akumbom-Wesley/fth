@@ -1,8 +1,9 @@
 import { localeOf } from "~/common-ground/public.server";
 import { CtaBand, labelClass, PageHero, SectionHeading, Steps } from "~/components/site/blocks";
+import { imageUrl } from "~/content/settings";
+import { useContact, useSiteSettings } from "~/content/use-settings";
 import { getDb } from "~/db";
 import { useT } from "~/i18n";
-import { CONTACT } from "~/lib/contact";
 import { pageMeta, siteBits } from "~/lib/meta";
 import { revealDelay } from "~/lib/use-reveal";
 import { publishedEpisodes } from "~/podcast/episodes.server";
@@ -20,6 +21,8 @@ export async function loader({ params }: Route.LoaderArgs) {
 }
 
 export default function About({ loaderData }: Route.ComponentProps) {
+  const CONTACT = useContact();
+  const settings = useSiteSettings();
   const t = useT();
   const { photo } = loaderData;
   const suggestUrl = `${CONTACT.whatsappUrl}?text=${encodeURIComponent(t("about.suggestMessage"))}`;
@@ -34,7 +37,7 @@ export default function About({ loaderData }: Route.ComponentProps) {
           photo ? (
             <figure>
               <img
-                src={photo.thumbHd}
+                src={settings.aboutImage ? imageUrl(settings.aboutImage) : photo.thumbHd}
                 alt={`${photo.guestName}, Further Than Here ${photo.label}`}
                 width={1280}
                 height={720}

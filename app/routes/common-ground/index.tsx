@@ -4,9 +4,9 @@ import { localeOf, publicGathering } from "~/common-ground/public.server";
 import { acceptsApplications } from "~/common-ground/state";
 import { GatheringFacts } from "~/components/common-ground/gathering-facts";
 import { CtaBand, labelClass, PageHero, SectionHeading, Steps } from "~/components/site/blocks";
+import { useContact } from "~/content/use-settings";
 import { getDb } from "~/db";
 import { localizePath, useLocale, useT } from "~/i18n";
-import { CONTACT } from "~/lib/contact";
 import { pageMeta, siteBits } from "~/lib/meta";
 import type { Route } from "./+types/index";
 
@@ -20,6 +20,7 @@ export async function loader({ params }: Route.LoaderArgs) {
 }
 
 export default function CommonGround({ loaderData }: Route.ComponentProps) {
+  const CONTACT = useContact();
   const t = useT();
   const locale = useLocale();
   const g = loaderData.gathering;

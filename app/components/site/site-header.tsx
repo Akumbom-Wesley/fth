@@ -1,24 +1,23 @@
 import { NavLink } from "react-router";
 import { Logo } from "~/components/brand/logo";
-import { localizePath, type MessageKey, useLocale, useT } from "~/i18n";
+import { NAV_ITEMS } from "~/content/settings";
+import { useSiteSettings } from "~/content/use-settings";
+import { localizePath, useLocale, useT } from "~/i18n";
 import { cn } from "~/lib/utils";
 import { LanguageSwitch } from "./language-switch";
-
-const LINKS: { path: string; label: MessageKey }[] = [
-  { path: "/episodes", label: "nav.episodes" },
-  { path: "/guests", label: "nav.guests" },
-  { path: "/common-ground", label: "nav.commonGround" },
-  { path: "/about", label: "nav.about" },
-];
 
 /** Logo, the main links and EN | FR. On phones the links move to a second row. */
 export function SiteHeader() {
   const t = useT();
   const locale = useLocale();
+  // Order and visibility come from the Website CMS (Menus).
+  const navLinks = useSiteSettings()
+    .headerMenu.filter((m) => m.visible)
+    .map((m) => NAV_ITEMS[m.id]);
 
   const links = (className: string) => (
     <ul className={className}>
-      {LINKS.map((l) => (
+      {navLinks.map((l) => (
         <li key={l.path}>
           <NavLink
             to={localizePath(l.path, locale)}
@@ -44,7 +43,7 @@ export function SiteHeader() {
           aria-label={t("site.homeLink")}
           className="-m-2 shrink-0 p-2"
         >
-          <Logo height={28} />
+          <Logo height={28} slot="header" />
         </NavLink>
         <div className="flex items-center gap-6">
           <nav aria-label={t("nav.menu")} className="hidden sm:block">

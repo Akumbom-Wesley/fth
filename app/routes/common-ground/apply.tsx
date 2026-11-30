@@ -19,10 +19,10 @@ import { Field } from "~/components/forms/field";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
+import { useContact } from "~/content/use-settings";
 import { getDb } from "~/db";
 import { localizePath, type MessageKey, useLocale, useT } from "~/i18n";
 import { logAudit } from "~/lib/audit.server";
-import { CONTACT } from "~/lib/contact";
 import { pageMeta, siteBits } from "~/lib/meta";
 import { cn } from "~/lib/utils";
 import type { Route } from "./+types/apply";
@@ -156,6 +156,7 @@ function ErrorText({ id, message }: { id: string; message?: MessageKey }) {
 }
 
 export default function Apply({ loaderData, actionData }: Route.ComponentProps) {
+  const CONTACT = useContact();
   const t = useT();
   const locale = useLocale();
   const busy = useNavigation().state === "submitting";

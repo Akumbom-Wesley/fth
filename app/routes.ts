@@ -22,6 +22,7 @@ export default [
     route("reviews", "routes/admin/reviews.tsx"),
     route("website", "routes/admin/website/index.tsx"),
     route("website/preview", "routes/admin/website/preview.ts"),
+    route("website/settings/:area", "routes/admin/website/settings.tsx"),
     route("website/:group", "routes/admin/website/group.tsx"),
     route("design", "routes/admin/design.tsx"),
     route("gatherings", "routes/admin/gatherings/index.tsx"),

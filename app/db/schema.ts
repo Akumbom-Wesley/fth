@@ -1,5 +1,13 @@
 import { sql } from "drizzle-orm";
-import { index, integer, sqliteTable, text, unique, uniqueIndex } from "drizzle-orm/sqlite-core";
+import {
+  blob,
+  index,
+  integer,
+  sqliteTable,
+  text,
+  unique,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
 
 /**
  * Typed mirror of the SQL in /migrations. The SQL files are the source of
@@ -394,6 +402,34 @@ export const siteTextHistory = sqliteTable(
   },
   (t) => [index("site_text_history_key_idx").on(t.key, t.id)],
 );
+
+export const siteSettings = sqliteTable("site_settings", {
+  key: text("key").primaryKey(),
+  hasDraft: integer("has_draft", { mode: "boolean" }).notNull().default(false),
+  draftJson: text("draft_json"),
+  draftBy: text("draft_by").references(() => teamMembers.id),
+  draftAt: text("draft_at"),
+  publishedJson: text("published_json"),
+  publishedBy: text("published_by").references(() => teamMembers.id),
+  publishedAt: text("published_at"),
+});
+
+export const siteSettingsHistory = sqliteTable("site_settings_history", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  json: text("json").notNull(),
+  publishedBy: text("published_by").references(() => teamMembers.id),
+  publishedAt: text("published_at").notNull().default(now),
+});
+
+export const mediaFiles = sqliteTable("media_files", {
+  id: text("id").primaryKey(),
+  label: text("label").notNull().default(""),
+  contentType: text("content_type", { enum: ["image/jpeg", "image/png", "image/webp"] }).notNull(),
+  size: integer("size").notNull(),
+  bytes: blob("bytes", { mode: "buffer" }).notNull(),
+  createdBy: text("created_by").references(() => teamMembers.id),
+  createdAt: text("created_at").notNull().default(now),
+});
 
 export type MessageTemplate = typeof messageTemplates.$inferSelect;
 export type OutboundMessage = typeof outboundMessages.$inferSelect;
