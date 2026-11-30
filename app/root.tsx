@@ -13,8 +13,12 @@ import {
 import type { Route } from "./+types/root";
 import "./app.css";
 import { LoadingBar } from "~/components/site/loading-bar";
+import { getSignedInMember } from "./auth/session.server";
 import { SiteFooter } from "./components/site/site-footer";
 import { SiteHeader } from "./components/site/site-header";
+import { loadTextOverrides, wantsPreview } from "./content/texts.server";
+import { getDb } from "./db";
+import type { TextOverrides } from "./i18n";
 import { localeFromPath, localizePath, useLocale, useT } from "./i18n";
 import { nonceContext } from "./lib/nonce";
 
@@ -25,9 +29,21 @@ export const links: Route.LinksFunction = () => [
   { rel: "manifest", href: "/site.webmanifest" },
 ];
 
-/** Hands this request's CSP nonce to the inline scripts below. */
-export function loader({ context }: Route.LoaderArgs) {
-  return { nonce: context.get(nonceContext) };
+/**
+ * Hands this request's CSP nonce to the inline scripts below, and loads the
+ * texts the team has edited (Team > Website). Team members in preview see
+ * drafts; everyone else sees what's published.
+ */
+export async function loader({ context, request }: Route.LoaderArgs) {
+  const preview = wantsPreview(request) && Boolean(await getSignedInMember(request));
+  let texts: TextOverrides = {};
+  try {
+    texts = await loadTextOverrides(getDb(), preview);
+  } catch (error) {
+    // Never let edited texts take the site down: fall back to the shipped wording.
+    console.error("loading website texts failed", error);
+  }
+  return { nonce: context.get(nonceContext), texts, preview };
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {

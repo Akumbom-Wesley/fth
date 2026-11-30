@@ -9,7 +9,7 @@ import { VideoPlayer } from "~/components/podcast/video-player";
 import { SectionHeading } from "~/components/site/blocks";
 import { getDb } from "~/db";
 import { localizePath, useLocale, useT } from "~/i18n";
-import { pageMeta, siteOrigin } from "~/lib/meta";
+import { pageMeta, siteBits } from "~/lib/meta";
 import { revealDelay } from "~/lib/use-reveal";
 import { neighbours, publishedEpisodeByNumber } from "~/podcast/episodes.server";
 import { guestPublicBits } from "~/podcast/guests.server";
@@ -27,7 +27,7 @@ export const meta = ({ location, matches, loaderData }: Route.MetaArgs) => {
     location.pathname,
     { text: `${e.title} | ${e.guestName} | Further Than Here` },
     { text: e.summary[0]?.slice(0, 200) ?? e.title },
-    { origin: siteOrigin(matches), image: e.thumbLarge, type: "video.episode" },
+    { ...siteBits(matches), image: e.thumbLarge, type: "video.episode" },
   );
 };
 

@@ -52,3 +52,18 @@ describe("translator", () => {
     );
   });
 });
+
+describe("edited texts", () => {
+  it("use the team's wording when there is one, and the shipped wording otherwise", () => {
+    const t = getTranslator("fr", { "home.intro": { en: "Edited EN", fr: "Modifié FR" } });
+    expect(t("home.intro")).toBe("Modifié FR");
+    expect(t("nav.about")).toBe("À propos");
+    const onlyEn = getTranslator("fr", { "home.intro": { en: "Edited EN", fr: null } });
+    expect(onlyEn("home.intro")).not.toBe("Edited EN");
+  });
+
+  it("still fills in values", () => {
+    const t = getTranslator("en", { "footer.copyright": { en: "(c) {year} FTH" } });
+    expect(t("footer.copyright", { year: 2027 })).toBe("(c) 2027 FTH");
+  });
+});

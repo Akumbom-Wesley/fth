@@ -6,7 +6,7 @@ import { Stars } from "~/components/podcast/reviews";
 import { SectionHeading } from "~/components/site/blocks";
 import { getDb } from "~/db";
 import { localizePath, useLocale, useT } from "~/i18n";
-import { pageMeta, siteOrigin } from "~/lib/meta";
+import { pageMeta, siteOrigin, siteTexts } from "~/lib/meta";
 import { revealDelay } from "~/lib/use-reveal";
 import { publicGuestBySlug } from "~/podcast/guests.server";
 import { guestOwnReview } from "~/podcast/reviews.server";
@@ -24,6 +24,7 @@ export const meta = ({ location, matches, loaderData }: Route.MetaArgs) => {
     { text: g.bio.slice(0, 200) || [g.role, g.organisation].filter(Boolean).join(", ") || g.name },
     {
       origin,
+      texts: siteTexts(matches),
       image: g.photo ? (g.photo.startsWith("/") ? `${origin}${g.photo}` : g.photo) : undefined,
     },
   );

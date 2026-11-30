@@ -8,7 +8,7 @@ import { Button } from "~/components/ui/button";
 import { getDb } from "~/db";
 import { localizePath, useLocale, useT } from "~/i18n";
 import { CONTACT } from "~/lib/contact";
-import { pageMeta, siteOrigin } from "~/lib/meta";
+import { pageMeta, siteBits } from "~/lib/meta";
 import { revealDelay } from "~/lib/use-reveal";
 import { publishedEpisodes, syncIfStale } from "~/podcast/episodes.server";
 import { toPublicEpisode } from "~/podcast/public.server";
@@ -17,7 +17,7 @@ import type { Route } from "./+types/home";
 
 export const meta = ({ location, matches }: Route.MetaArgs) =>
   pageMeta(location.pathname, "home.metaTitle", "home.metaDescription", {
-    origin: siteOrigin(matches),
+    ...siteBits(matches),
   });
 
 export async function loader({ params }: Route.LoaderArgs) {

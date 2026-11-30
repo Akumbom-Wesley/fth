@@ -4,6 +4,7 @@ import {
   ClipboardList,
   Clock3,
   ExternalLink,
+  Globe,
   LayoutDashboard,
   LogOut,
   Mail,
@@ -75,6 +76,10 @@ const MENU: { title?: string; items: Item[] }[] = [
       { to: "/admin/guests", label: "Guests", icon: UsersRound },
       { to: "/admin/reviews", label: "Reviews", icon: Star },
     ],
+  },
+  {
+    title: "Website",
+    items: [{ to: "/admin/website", label: "Website CMS", icon: Globe }],
   },
   {
     title: "Common Ground",

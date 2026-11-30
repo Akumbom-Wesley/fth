@@ -1,4 +1,10 @@
-import { getTranslator, localeFromPath, localizePath, type MessageKey } from "~/i18n";
+import {
+  getTranslator,
+  localeFromPath,
+  localizePath,
+  type MessageKey,
+  type TextOverrides,
+} from "~/i18n";
 
 type Match = { id: string; data?: unknown } | undefined;
 
@@ -8,6 +14,18 @@ export function siteOrigin(matches: readonly Match[]): string {
   const origin = (layout?.data as { origin?: string } | undefined)?.origin;
   return origin ?? "";
 }
+
+/** The texts the team has edited, from the root loader. */
+export function siteTexts(matches: readonly Match[]): TextOverrides | undefined {
+  const root = matches.find((m) => m?.id === "root");
+  return (root?.data as { texts?: TextOverrides } | undefined)?.texts;
+}
+
+/** Address and edited texts together, for pageMeta's options. */
+export const siteBits = (matches: readonly Match[]) => ({
+  origin: siteOrigin(matches),
+  texts: siteTexts(matches),
+});
 
 /**
  * Title, description, EN/FR alternate links and share previews (WhatsApp,
@@ -22,10 +40,11 @@ export function pageMeta(
     origin?: string;
     image?: string;
     type?: "website" | "video.episode";
+    texts?: TextOverrides;
   } = {},
 ) {
   const locale = localeFromPath(pathname);
-  const t = getTranslator(locale);
+  const t = getTranslator(locale, opts.texts);
   const say = (v: MessageKey | { text: string }) => (typeof v === "string" ? t(v) : v.text);
   const titleText = say(title);
   const descText = description ? say(description) : undefined;

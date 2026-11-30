@@ -369,6 +369,32 @@ export const reviews = sqliteTable(
   ],
 );
 
+export const siteTexts = sqliteTable("site_texts", {
+  key: text("key").primaryKey(),
+  hasDraft: integer("has_draft", { mode: "boolean" }).notNull().default(false),
+  draftEn: text("draft_en"),
+  draftFr: text("draft_fr"),
+  draftBy: text("draft_by").references(() => teamMembers.id),
+  draftAt: text("draft_at"),
+  publishedEn: text("published_en"),
+  publishedFr: text("published_fr"),
+  publishedBy: text("published_by").references(() => teamMembers.id),
+  publishedAt: text("published_at"),
+});
+
+export const siteTextHistory = sqliteTable(
+  "site_text_history",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    key: text("key").notNull(),
+    en: text("en"),
+    fr: text("fr"),
+    publishedBy: text("published_by").references(() => teamMembers.id),
+    publishedAt: text("published_at").notNull().default(now),
+  },
+  (t) => [index("site_text_history_key_idx").on(t.key, t.id)],
+);
+
 export type MessageTemplate = typeof messageTemplates.$inferSelect;
 export type OutboundMessage = typeof outboundMessages.$inferSelect;
 export type TeamMember = typeof teamMembers.$inferSelect;

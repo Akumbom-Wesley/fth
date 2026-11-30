@@ -7,12 +7,12 @@ import { CtaBand, labelClass, PageHero, SectionHeading, Steps } from "~/componen
 import { getDb } from "~/db";
 import { localizePath, useLocale, useT } from "~/i18n";
 import { CONTACT } from "~/lib/contact";
-import { pageMeta, siteOrigin } from "~/lib/meta";
+import { pageMeta, siteBits } from "~/lib/meta";
 import type { Route } from "./+types/index";
 
 export const meta = ({ location, matches }: Route.MetaArgs) =>
   pageMeta(location.pathname, "cg.metaTitle", "cg.metaDescription", {
-    origin: siteOrigin(matches),
+    ...siteBits(matches),
   });
 
 export async function loader({ params }: Route.LoaderArgs) {
