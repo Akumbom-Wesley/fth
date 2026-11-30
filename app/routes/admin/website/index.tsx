@@ -6,7 +6,7 @@ import { textCounts } from "~/content/texts.server";
 import { getDb } from "~/db";
 import type { Route } from "./+types/index";
 
-export const meta = () => [{ title: "Website | Team" }];
+export const meta = () => [{ title: "Website CMS | Team" }];
 
 export async function loader() {
   const rows = await textCounts(getDb());
@@ -34,7 +34,7 @@ export default function Website({ loaderData }: Route.ComponentProps) {
   const drafts = loaderData.groups.reduce((n, g) => n + g.drafts, 0);
   return (
     <div className="max-w-4xl">
-      <h1 className="text-2xl font-semibold tracking-tight">Website</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Website CMS</h1>
       <p className="mt-1 max-w-prose text-sm text-ink-muted">
         Every text on the public site, in English and French. Changes are saved as drafts first.
         Preview them on the real page, then publish to put them live.

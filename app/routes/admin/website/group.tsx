@@ -18,7 +18,7 @@ import { en, fr, type MessageKey } from "~/i18n";
 import { logAudit, requestIp } from "~/lib/audit.server";
 import type { Route } from "./+types/group";
 
-export const meta = () => [{ title: "Edit website texts | Team" }];
+export const meta = () => [{ title: "Website CMS | Team" }];
 
 const when = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", {

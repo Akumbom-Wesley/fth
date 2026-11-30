@@ -79,7 +79,7 @@ const MENU: { title?: string; items: Item[] }[] = [
   },
   {
     title: "Website",
-    items: [{ to: "/admin/website", label: "Website texts", icon: Globe }],
+    items: [{ to: "/admin/website", label: "Website CMS", icon: Globe }],
   },
   {
     title: "Common Ground",
