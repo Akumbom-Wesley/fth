@@ -4,7 +4,7 @@ import { localeOf } from "~/common-ground/public.server";
 import { PlayDialog } from "~/components/podcast/play-dialog";
 import { getDb } from "~/db";
 import { localizePath, useLocale, useT } from "~/i18n";
-import { pageMeta, siteOrigin } from "~/lib/meta";
+import { pageMeta, siteBits } from "~/lib/meta";
 import { revealDelay } from "~/lib/use-reveal";
 import { cn } from "~/lib/utils";
 import { type BrowseQuery, browse, queryHref, readQuery } from "~/podcast/browse";
@@ -15,7 +15,7 @@ import type { Route } from "./+types/index";
 
 export const meta = ({ location, matches }: Route.MetaArgs) =>
   pageMeta(location.pathname, "episodes.metaTitle", "episodes.metaDescription", {
-    origin: siteOrigin(matches),
+    ...siteBits(matches),
   });
 
 const NEW_FOR_DAYS = 30;

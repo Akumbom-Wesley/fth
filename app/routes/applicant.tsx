@@ -9,6 +9,7 @@ import { formatBamendaDateTime } from "~/common-ground/time";
 import { GatheringFacts } from "~/components/common-ground/gathering-facts";
 import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
+import { loadTextOverrides } from "~/content/texts.server";
 import { getDb } from "~/db";
 import { getTranslator, type MessageKey, useT } from "~/i18n";
 import { CONTACT } from "~/lib/contact";
@@ -44,7 +45,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   if (!view) return data({ found: false as const }, { status: 404 });
   const g = view.gathering;
   const { origin, pathname } = new URL(request.url);
-  const t = getTranslator(locale);
+  const t = getTranslator(locale, await loadTextOverrides(getDb(), false));
   const message = t("status.selfMessage", { number: g.number, link: `${origin}${pathname}` });
 
   let stage: Stage;

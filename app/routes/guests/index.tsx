@@ -1,14 +1,14 @@
 import { Link } from "react-router";
 import { getDb } from "~/db";
 import { localizePath, useLocale, useT } from "~/i18n";
-import { pageMeta, siteOrigin } from "~/lib/meta";
+import { pageMeta, siteBits } from "~/lib/meta";
 import { revealDelay } from "~/lib/use-reveal";
 import { publicGuests } from "~/podcast/guests.server";
 import type { Route } from "./+types/index";
 
 export const meta = ({ location, matches }: Route.MetaArgs) =>
   pageMeta(location.pathname, "guests.metaTitle", "guests.metaDescription", {
-    origin: siteOrigin(matches),
+    ...siteBits(matches),
   });
 
 export async function loader() {
