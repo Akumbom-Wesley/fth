@@ -14,7 +14,7 @@ import {
   STAGES,
   type Stage,
 } from "~/podcast/pipeline";
-import { boardGuests, setStage } from "~/podcast/pipeline.server";
+import { boardGuests, deleteGuest, setStage } from "~/podcast/pipeline.server";
 import type { Route } from "./+types/index";
 
 export const meta = () => [{ title: "Guests | Team" }];
@@ -42,9 +42,24 @@ export async function action({ request, context }: Route.ActionArgs) {
   if (!member) throw redirect("/auth/sign-in");
   const form = await request.formData();
   const id = String(form.get("id") ?? "");
+  const db = getDb();
+  if (form.get("intent") === "delete") {
+    const result = await deleteGuest(db, id);
+    if (result.ok) {
+      await logAudit(db, {
+        actorType: "team",
+        actorId: member.id,
+        action: "guest.deleted",
+        targetType: "guest",
+        targetId: id,
+        details: { name: result.name },
+        ip: requestIp(request),
+      });
+    }
+    return { ok: result.ok };
+  }
   const stage = String(form.get("stage") ?? "");
   if (!isStage(stage)) throw data(null, { status: 400 });
-  const db = getDb();
   if (await setStage(db, id, stage, member.id)) {
     await logAudit(db, {
       actorType: "team",
@@ -65,10 +80,12 @@ type Card = Route.ComponentProps["loaderData"]["guests"][number];
 function GuestCard({
   g,
   onMove,
+  onDelete,
   showStage,
 }: {
   g: Card;
   onMove: (id: string, stage: Stage) => void;
+  onDelete: (id: string) => void;
   showStage: boolean;
 }) {
   const detail =
@@ -136,6 +153,26 @@ function GuestCard({
               </button>
             </li>
           ))}
+          {g.canDelete && (
+            <li className="mt-1 border-line border-t pt-1">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.currentTarget.closest("details")?.removeAttribute("open");
+                  if (
+                    window.confirm(
+                      `Delete ${g.name}? Their details, history and messages are removed. This can't be undone.`,
+                    )
+                  ) {
+                    onDelete(g.id);
+                  }
+                }}
+                className="w-full rounded px-2 py-1.5 text-left text-destructive hover:bg-destructive/10"
+              >
+                Delete
+              </button>
+            </li>
+          )}
         </ul>
       </details>
     </li>
@@ -149,12 +186,16 @@ export default function GuestBoard({ loaderData }: Route.ComponentProps) {
   // Show a move straight away, before the server answers.
   const pendingId = fetcher.formData?.get("id");
   const pendingStage = fetcher.formData?.get("stage");
-  const guests = loaderData.guests.map((g) =>
-    g.id === pendingId && typeof pendingStage === "string" && isStage(pendingStage)
-      ? { ...g, status: pendingStage }
-      : g,
-  );
+  const pendingDelete = fetcher.formData?.get("intent") === "delete";
+  const guests = loaderData.guests
+    .filter((g) => !(pendingDelete && g.id === pendingId))
+    .map((g) =>
+      g.id === pendingId && typeof pendingStage === "string" && isStage(pendingStage)
+        ? { ...g, status: pendingStage }
+        : g,
+    );
   const move = (id: string, stage: Stage) => fetcher.submit({ id, stage }, { method: "post" });
+  const remove = (id: string) => fetcher.submit({ id, intent: "delete" }, { method: "post" });
   const [params] = useSearchParams();
   const showDeclined = params.get("declined") === "1";
   const declinedCount = guests.filter((g) => DECLINED_COLUMN.stages.includes(g.status)).length;
@@ -219,7 +260,13 @@ export default function GuestBoard({ loaderData }: Route.ComponentProps) {
                 </h2>
                 <ul className="flex flex-1 flex-col gap-2 px-2 pb-2">
                   {cards.map((g) => (
-                    <GuestCard key={g.id} g={g} onMove={move} showStage={col.stages.length > 1} />
+                    <GuestCard
+                      key={g.id}
+                      g={g}
+                      onMove={move}
+                      onDelete={remove}
+                      showStage={col.stages.length > 1}
+                    />
                   ))}
                 </ul>
               </section>

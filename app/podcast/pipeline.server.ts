@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { normalizePhone } from "~/common-ground/phone.server";
 import { type Db, schema } from "~/db";
-import { mediaUrl } from "~/lib/media.server";
+import { deleteMedia, mediaUrl } from "~/lib/media.server";
 import { getTemplate } from "~/messages/queue.server";
 import { renderMessage } from "~/messages/render";
 import { uniqueGuestSlug } from "./guests.server";
@@ -42,6 +42,7 @@ export async function boardGuests(db: Db) {
       updatedAt: schema.guests.updatedAt,
       waiting: sql<number>`(SELECT count(*) FROM outbound_messages m
         WHERE m.guest_id = ${schema.guests.id} AND m.status IN ('queued', 'opened'))`,
+      episodes: sql<number>`(SELECT count(*) FROM episodes e WHERE e.guest_id = ${schema.guests.id})`,
     })
     .from(schema.guests)
     .leftJoin(schema.people, eq(schema.people.id, schema.guests.personId))
@@ -50,6 +51,7 @@ export async function boardGuests(db: Db) {
     ...g,
     photo: g.photoKey ? mediaUrl(g.photoKey) : null,
     waiting: Number(g.waiting),
+    canDelete: Number(g.episodes) === 0,
   }));
 }
 
@@ -421,4 +423,29 @@ export async function confirmAttendance(db: Db, id: string) {
     await setStage(db, id, "scheduled", null);
   }
   return true;
+}
+
+/**
+ * Deletes a guest added by mistake, with their history, links, messages and
+ * reviews. A guest with an episode can't be deleted: their episode needs them.
+ */
+export async function deleteGuest(db: Db, id: string) {
+  const [g] = await db
+    .select({ name: schema.guests.name, photoKey: schema.guests.photoKey })
+    .from(schema.guests)
+    .where(eq(schema.guests.id, id))
+    .limit(1);
+  if (!g) return { ok: false as const, reason: "missing" as const };
+  const [ep] = await db
+    .select({ id: schema.episodes.id })
+    .from(schema.episodes)
+    .where(eq(schema.episodes.guestId, id))
+    .limit(1);
+  if (ep) return { ok: false as const, reason: "has_episode" as const };
+  await db
+    .delete(schema.accessLinks)
+    .where(and(eq(schema.accessLinks.scopeType, "guest"), eq(schema.accessLinks.scopeId, id)));
+  await db.delete(schema.guests).where(eq(schema.guests.id, id));
+  await deleteMedia(g.photoKey);
+  return { ok: true as const, name: g.name };
 }

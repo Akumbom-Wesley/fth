@@ -31,6 +31,7 @@ import type { Route } from "./+types/edit";
 export const meta = () => [{ title: "Edit guest | Team" }];
 
 const BLANK_ROWS = 3;
+const linkLabel = "grid gap-1 text-xs font-semibold text-ink-muted";
 const MAX_LINKS = 12;
 
 const MESSAGE_STATUS: Record<string, string> = {
@@ -427,26 +428,27 @@ export default function EditGuest({ loaderData, actionData }: Route.ComponentPro
               key={i}
               className="grid gap-3 rounded-md bg-surface-alt p-4 sm:grid-cols-2"
             >
-              <Input
-                name="linkLabel"
-                defaultValue={l.label}
-                placeholder="Name, e.g. AFRIQ on Instagram"
-                aria-label={`Link ${i + 1} name`}
-              />
-              <Input
-                name="linkUrl"
-                defaultValue={l.url}
-                placeholder="Address, e.g. instagram.com/afriq"
-                aria-label={`Link ${i + 1} address`}
-                aria-invalid={errors[`link${i}`] ? true : undefined}
-              />
-              <Input
-                name="linkDescription"
-                defaultValue={l.description}
-                placeholder="What it is, e.g. Concours preparation and creative services"
-                aria-label={`Link ${i + 1} description`}
-                className="sm:col-span-2"
-              />
+              <label htmlFor={`linkLabel${i}`} className={linkLabel}>
+                Name
+                <Input id={`linkLabel${i}`} name="linkLabel" defaultValue={l.label} />
+              </label>
+              <label htmlFor={`linkUrl${i}`} className={linkLabel}>
+                Web address
+                <Input
+                  id={`linkUrl${i}`}
+                  name="linkUrl"
+                  defaultValue={l.url}
+                  aria-invalid={errors[`link${i}`] ? true : undefined}
+                />
+              </label>
+              <label htmlFor={`linkDescription${i}`} className={`${linkLabel} sm:col-span-2`}>
+                What it is
+                <Input
+                  id={`linkDescription${i}`}
+                  name="linkDescription"
+                  defaultValue={l.description}
+                />
+              </label>
               {errors[`link${i}`] && (
                 <p className="text-sm text-destructive sm:col-span-2">{errors[`link${i}`]}</p>
               )}
