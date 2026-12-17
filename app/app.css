@@ -209,6 +209,22 @@
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
   }
+  /* Big screens: everything is sized in rem, so growing the base size
+     scales the whole site evenly (text, spacing, widths). Percentages keep
+     a reader's own browser font setting. The page column also widens. */
+  @media (min-width: 1536px) {
+    html {
+      font-size: 106.25%; /* 17px */
+    }
+  }
+  @media (min-width: 1800px) {
+    html {
+      font-size: 112.5%; /* 18px */
+    }
+    :root {
+      --container-page: 80rem;
+    }
+  }
   body {
     @apply bg-background text-foreground;
     font-size: 1rem;

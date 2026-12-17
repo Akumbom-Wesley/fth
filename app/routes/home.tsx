@@ -226,6 +226,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             aria-hidden="true"
             className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-stage)_0%,transparent_45%)]"
           />
+          {/* Laptops and up: the words sit on solid stage colour and the wall
+              shows on the right, never behind the text. */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 hidden bg-[linear-gradient(to_right,var(--color-stage)_0%,var(--color-stage)_42%,transparent_72%)] lg:block"
+          />
 
           <div className="relative mx-auto w-full max-w-page px-5 pt-32 pb-14 sm:px-8 sm:pb-20">
             <p className={`${label} animate-rise text-brand-glow`}>{t("home.eyebrow")}</p>
