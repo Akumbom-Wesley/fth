@@ -1,15 +1,9 @@
-import { data, Form, redirect, useNavigation } from "react-router";
+import { data, redirect } from "react-router";
 import { linkKey } from "~/auth/link-key.server";
-import { teamMemberContext } from "~/auth/session.server";
 import { normalizePhone } from "~/common-ground/phone.server";
-import { type GuestAfterData, GuestAfterForm } from "~/components/admin/guest-after-form";
-import { type GuestPageData, GuestPageForm } from "~/components/admin/guest-page-form";
-import { GuestPipeline, type PipelineData } from "~/components/admin/guest-pipeline";
-import { Field } from "~/components/forms/field";
-import { Alert, AlertDescription } from "~/components/ui/alert";
-import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
-import { Textarea } from "~/components/ui/textarea";
+import type { GuestAfterData } from "~/components/admin/guest-after-form";
+import type { GuestPageData } from "~/components/admin/guest-page-form";
+import type { PipelineData } from "~/components/admin/guest-pipeline";
 import { getDb } from "~/db";
 import { logAudit, requestIp } from "~/lib/audit.server";
 import { deleteMedia, maxUploadBytes, mediaUrl, savePhoto } from "~/lib/media.server";
@@ -21,10 +15,10 @@ import {
   moveAsset,
   removeAsset,
   saveAfterSettings,
-} from "~/podcast/assets.server";
-import { cleanUrl } from "~/podcast/guest-profile";
-import { guestForTeam, saveGuestProfile, setGuestPhoto } from "~/podcast/guests.server";
-import { isStage, STAGE_NAME } from "~/podcast/pipeline";
+} from "./assets.server";
+import { cleanUrl } from "./guest-profile";
+import { guestForTeam, saveGuestProfile, setGuestPhoto } from "./guests.server";
+import { isStage, STAGE_NAME } from "./pipeline";
 import {
   guestPipeline,
   guestPrep,
@@ -32,15 +26,15 @@ import {
   savePrep,
   setStage,
   updateContact,
-} from "~/podcast/pipeline.server";
-import { isAssetKind, parsePrepForm, type Visibility } from "~/podcast/portal";
-import { ensureGuestLink } from "~/podcast/reviews.server";
-import type { Route } from "./+types/edit";
+} from "./pipeline.server";
+import { isAssetKind, parsePrepForm, type Visibility } from "./portal";
+import { ensureGuestLink } from "./reviews.server";
 
-export const meta = () => [{ title: "Edit guest | Team" }];
+/**
+ * A guest in the team area (Sprint 7): data and saves for the guest tabs
+ * (Pipeline, Recording, After the recording, Profile).
+ */
 
-const BLANK_ROWS = 3;
-const linkLabel = "grid gap-1 text-xs font-semibold text-ink-muted";
 const MAX_LINKS = 12;
 
 const MESSAGE_STATUS: Record<string, string> = {
@@ -75,15 +69,16 @@ function describeEvent(event: string) {
   return event;
 }
 
-export async function loader({ params, request }: Route.LoaderArgs) {
+/** Everything the guest tabs show. Each tab uses its part. */
+export async function loadGuestAdmin(id: string, origin: string) {
   const db = getDb();
   const [found, pipe, prep, code, assets, episode] = await Promise.all([
-    guestForTeam(db, params.id),
-    guestPipeline(db, params.id),
-    guestPrep(db, params.id),
-    currentLinkCode(db, { type: "guest", id: params.id }, linkKey()),
-    guestAssets(db, params.id),
-    latestEpisodeOf(db, params.id),
+    guestForTeam(db, id),
+    guestPipeline(db, id),
+    guestPrep(db, id),
+    currentLinkCode(db, { type: "guest", id: id }, linkKey()),
+    guestAssets(db, id),
+    latestEpisodeOf(db, id),
   ]);
   if (!found || !pipe || !prep) throw data(null, { status: 404 });
   const { guest: g, links } = found;
@@ -115,9 +110,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     questions: prep.questions,
     shareQuestions: prep.shareQuestions,
     confirmedAt: prep.confirmedAt ? when(prep.confirmedAt) : null,
-    pageUrl: code
-      ? privateLinkUrl(new URL(request.url).origin, pipe.language, code, "guest")
-      : null,
+    pageUrl: code ? privateLinkUrl(origin, pipe.language, code, "guest") : null,
     canSend: Boolean(pipe.phone && prep.recordingDate),
     waiting: pipeline.waiting,
   };
@@ -152,11 +145,10 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
 type Errors = Record<string, string>;
 
-export async function action({ request, params, context }: Route.ActionArgs) {
-  const member = context.get(teamMemberContext);
-  if (!member) throw redirect("/auth/sign-in");
+/** Every save on the guest tabs. The form says which, with "intent". */
+export async function guestAction(request: Request, id: string, member: { id: string }) {
   const db = getDb();
-  const found = await guestForTeam(db, params.id);
+  const found = await guestForTeam(db, id);
   if (!found) throw data(null, { status: 404 });
   const form = await request.formData();
   const intent = form.get("intent");
@@ -379,184 +371,5 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   if (Object.keys(errors).length > 0) return { errors, values, links: rows };
   await saveGuestProfile(db, found.guest.id, { ...values, links });
   await audit("guest.updated");
-  throw redirect("/admin/guests");
-}
-
-export default function EditGuest({ loaderData, actionData }: Route.ComponentProps) {
-  const busy = useNavigation().state !== "idle";
-  const result = actionData as
-    | { errors?: Errors; values?: typeof loaderData.values; links?: typeof loaderData.links }
-    | { notice?: string; photoError?: string }
-    | { pipelineErrors?: Errors }
-    | { prepErrors?: Errors }
-    | { uploadErrors?: string[]; afterErrors?: Errors }
-    | null
-    | undefined;
-  const uploadErrors: string[] = (result && "uploadErrors" in result && result.uploadErrors) || [];
-  const afterErrors: Errors = (result && "afterErrors" in result && result.afterErrors) || {};
-  const prepErrors: Errors = (result && "prepErrors" in result && result.prepErrors) || {};
-  const pipelineErrors: Errors =
-    (result && "pipelineErrors" in result && result.pipelineErrors) || {};
-  const errors: Errors = (result && "errors" in result && result.errors) || {};
-  const values = (result && "values" in result && result.values) || loaderData.values;
-  const savedLinks = (result && "links" in result && result.links) || loaderData.links;
-  const rows = [
-    ...savedLinks,
-    ...Array.from({ length: BLANK_ROWS }, () => ({ label: "", url: "", description: "" })),
-  ];
-
-  return (
-    <div className="max-w-3xl">
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight">{loaderData.values.name}</h1>
-        {loaderData.slug && (
-          <a
-            href={`/guests/${loaderData.slug}`}
-            className="text-sm font-semibold text-brand hover:underline"
-          >
-            See the public page
-          </a>
-        )}
-      </div>
-
-      {result && "notice" in result && result.notice && (
-        <Alert className="mb-6">
-          <AlertDescription>{result.notice}</AlertDescription>
-        </Alert>
-      )}
-
-      <GuestPipeline p={loaderData.pipeline} errors={pipelineErrors} />
-
-      <GuestPageForm p={loaderData.guestPage} errors={prepErrors} />
-
-      <GuestAfterForm p={loaderData.after} errors={afterErrors} uploadErrors={uploadErrors} />
-
-      {/* Photo: its own form, so a big upload never loses profile edits */}
-      <section className="mb-8 grid gap-4 rounded-lg border border-line bg-surface p-6 sm:grid-cols-[8rem_1fr] sm:items-start">
-        {loaderData.photo ? (
-          <img
-            src={loaderData.photo}
-            alt=""
-            className="aspect-square w-32 rounded-sm object-cover"
-          />
-        ) : (
-          <div className="flex aspect-square w-32 items-center justify-center rounded-sm bg-surface-alt text-center text-xs text-ink-muted">
-            No photo yet
-          </div>
-        )}
-        <div>
-          <h2 className="font-semibold">Photo</h2>
-          <p className="mt-1 text-sm text-ink-muted">
-            A clear portrait works best, square or upright. JPG, PNG or WebP, up to{" "}
-            {loaderData.maxMb} MB. Without a photo, the site uses the episode picture.
-          </p>
-          {result && "photoError" in result && result.photoError && (
-            <p className="mt-2 text-sm text-destructive">{result.photoError}</p>
-          )}
-          <Form method="post" encType="multipart/form-data" className="mt-4 flex flex-wrap gap-2">
-            <input
-              type="file"
-              name="photo"
-              accept="image/jpeg,image/png,image/webp"
-              aria-label="Photo"
-              className="max-w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-surface-alt file:px-3 file:py-2 file:font-semibold"
-            />
-            <Button type="submit" name="intent" value="photo" size="sm" disabled={busy}>
-              Upload photo
-            </Button>
-            {loaderData.photo && (
-              <Button
-                type="submit"
-                name="intent"
-                value="removePhoto"
-                size="sm"
-                variant="ghost"
-                disabled={busy}
-              >
-                Remove
-              </Button>
-            )}
-          </Form>
-        </div>
-      </section>
-
-      <Form method="post" className="grid gap-8" noValidate>
-        <fieldset className="grid gap-6 rounded-lg border border-line bg-surface p-6">
-          <legend className="px-1 text-sm font-semibold uppercase tracking-[0.1em] text-ink-muted">
-            Profile
-          </legend>
-          <Field id="name" label="Name" error={errors.name}>
-            {(a) => <Input {...a} name="name" defaultValue={values.name} />}
-          </Field>
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field id="role" label="Role" help="For example: Founder">
-              {(a) => <Input {...a} name="role" defaultValue={values.role} />}
-            </Field>
-            <Field id="organisation" label="Organisation" help="For example: AFRIQ">
-              {(a) => <Input {...a} name="organisation" defaultValue={values.organisation} />}
-            </Field>
-          </div>
-          <Field id="bioEn" label="Bio" help="A few sentences about who they are and their work.">
-            {(a) => <Textarea {...a} name="bioEn" rows={5} defaultValue={values.bioEn} />}
-          </Field>
-          <Field id="bioFr" label="Bio in French (optional)">
-            {(a) => <Textarea {...a} name="bioFr" rows={4} defaultValue={values.bioFr} />}
-          </Field>
-        </fieldset>
-
-        <fieldset className="grid gap-4 rounded-lg border border-line bg-surface p-6">
-          <legend className="px-1 text-sm font-semibold uppercase tracking-[0.1em] text-ink-muted">
-            Links to follow
-          </legend>
-          <p className="-mt-2 text-sm text-ink-muted">
-            Their own accounts and their organisation's. Empty rows are ignored. To remove a link,
-            clear its row.
-          </p>
-          {errors.links && <p className="text-sm text-destructive">{errors.links}</p>}
-          {rows.map((l, i) => (
-            <div
-              // biome-ignore lint/suspicious/noArrayIndexKey: rows are positional form fields
-              key={i}
-              className="grid gap-3 rounded-md bg-surface-alt p-4 sm:grid-cols-2"
-            >
-              <label htmlFor={`linkLabel${i}`} className={linkLabel}>
-                Name
-                <Input id={`linkLabel${i}`} name="linkLabel" defaultValue={l.label} />
-              </label>
-              <label htmlFor={`linkUrl${i}`} className={linkLabel}>
-                Web address
-                <Input
-                  id={`linkUrl${i}`}
-                  name="linkUrl"
-                  defaultValue={l.url}
-                  aria-invalid={errors[`link${i}`] ? true : undefined}
-                />
-              </label>
-              <label htmlFor={`linkDescription${i}`} className={`${linkLabel} sm:col-span-2`}>
-                What it is
-                <Input
-                  id={`linkDescription${i}`}
-                  name="linkDescription"
-                  defaultValue={l.description}
-                />
-              </label>
-              {errors[`link${i}`] && (
-                <p className="text-sm text-destructive sm:col-span-2">{errors[`link${i}`]}</p>
-              )}
-            </div>
-          ))}
-          <p className="text-xs text-ink-muted">
-            Need more rows? Save, then open this guest again: there are always {BLANK_ROWS} empty
-            rows at the end.
-          </p>
-        </fieldset>
-
-        <div>
-          <Button type="submit" size="lg" disabled={busy}>
-            Save profile
-          </Button>
-        </div>
-      </Form>
-    </div>
-  );
+  return { notice: "Profile saved." };
 }

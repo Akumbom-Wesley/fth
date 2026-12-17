@@ -36,7 +36,12 @@ export default [
     route("guests", "routes/admin/guests/index.tsx"),
     route("guests/new", "routes/admin/guests/new.tsx"),
     route("guests/bulk", "routes/admin/guests/bulk.tsx"),
-    route("guests/:id", "routes/admin/guests/edit.tsx"),
+    route("guests/:id", "routes/admin/guests/guest.tsx", [
+      index("routes/admin/guests/pipeline.tsx"),
+      route("recording", "routes/admin/guests/recording.tsx"),
+      route("after", "routes/admin/guests/after.tsx"),
+      route("profile", "routes/admin/guests/profile.tsx"),
+    ]),
     route("queue", "routes/admin/queue.tsx"),
     route("messages", "routes/admin/messages/index.tsx"),
     route("messages/:key", "routes/admin/messages/edit.tsx"),
