@@ -5,13 +5,16 @@ import { cn } from "~/lib/utils";
 /**
  * Team area page layout (Akumbom, 17 Dec 2026: same spacing everywhere).
  *
- *   <Page width="form">          one column of forms (max 48rem)
- *   <Page width="wide">          detail pages, lists and tables (max 64rem)
+ *   <Page width="form">          one column of forms (max 56rem)
+ *   <Page width="wide">          detail pages, lists and tables (max 80rem)
  *   <Page width="full">          boards and dashboards (whole width)
+ *
+ * Pages are centred in the space beside the menu, so a wide screen has
+ * even margins instead of an empty band on the right.
  *
  * Inside: a PageHeader, then Panels, all 24px apart.
  */
-const WIDTH = { form: "max-w-3xl", wide: "max-w-5xl", full: "" } as const;
+const WIDTH = { form: "max-w-4xl", wide: "max-w-7xl", full: "" } as const;
 
 export function Page({
   width = "wide",
@@ -20,7 +23,7 @@ export function Page({
   width?: keyof typeof WIDTH;
   children: ReactNode;
 }) {
-  return <div className={cn("grid min-w-0 gap-6", WIDTH[width])}>{children}</div>;
+  return <div className={cn("mx-auto grid w-full min-w-0 gap-6", WIDTH[width])}>{children}</div>;
 }
 
 /** The top of every team page: small label, title, one line, buttons on the right. */
