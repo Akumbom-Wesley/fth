@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   CalendarDays,
+  ClipboardCheck,
   ClipboardList,
   Clock3,
   ExternalLink,
@@ -84,6 +85,16 @@ const MENU: { title?: string; items: Item[] }[] = [
   {
     title: "Podcast",
     items: [
+      {
+        to: "/admin/production",
+        label: "Production",
+        icon: ClipboardCheck,
+        children: [
+          { to: "/admin/production", label: "This week", end: true },
+          { to: "/admin/production/weeks", label: "Past weeks" },
+          { to: "/admin/production/equipment", label: "Equipment list" },
+        ],
+      },
       {
         to: "/admin/episodes",
         label: "Episodes",
@@ -412,6 +423,8 @@ const SUB_PAGE: Record<string, string> = {
   recording: "Recording",
   after: "After the recording",
   profile: "Profile",
+  weeks: "Past weeks",
+  equipment: "Equipment list",
   brand: "Brand and logo",
   menus: "Menus",
   home: "Home page layout",

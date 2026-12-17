@@ -45,10 +45,13 @@ describe("database schema", () => {
       const sqlColumns = Object.fromEntries(rows.map((r) => [r.name, r]));
       expect(Object.keys(sqlColumns).sort()).toEqual(config.columns.map((c) => c.name).sort());
 
+      // Columns in a two-column primary key (e.g. week + milestone).
+      const composite = new Set(config.primaryKeys.flatMap((k) => k.columns.map((c) => c.name)));
       for (const column of config.columns) {
         const sqlColumn = sqlColumns[column.name];
-        expect(sqlColumn.pk > 0, `${config.name}.${column.name} primary key`).toBe(column.primary);
-        if (!column.primary) {
+        const isKey = column.primary || composite.has(column.name);
+        expect(sqlColumn.pk > 0, `${config.name}.${column.name} primary key`).toBe(isKey);
+        if (!isKey) {
           expect(sqlColumn.notnull === 1, `${config.name}.${column.name} not null`).toBe(
             column.notNull,
           );

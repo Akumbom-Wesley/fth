@@ -86,9 +86,11 @@ type Art = { slug: string; thumb: string; title: string };
 
 /**
  * The hero's wall of episode artwork (after Acquired): three rows drifting
- * slowly in alternating directions behind the headline.
+ * slowly in alternating directions. On phones and tablets it sits behind
+ * the top of the hero ("background"); on laptops and up it is its own panel
+ * beside the words ("panel"), so it never sits behind the text.
  */
-function ArtWall({ art }: { art: Art[] }) {
+function ArtWall({ art, variant }: { art: Art[]; variant: "background" | "panel" }) {
   if (art.length === 0) return null;
   // Enough tiles to fill a wide screen, then doubled for a seamless loop.
   const tiles = Array.from({ length: Math.max(8, art.length) }, (_, i) => art[i % art.length]);
@@ -99,7 +101,11 @@ function ArtWall({ art }: { art: Art[] }) {
   return (
     <div
       aria-hidden="true"
-      className="absolute inset-0 flex flex-col justify-start gap-3 pt-4 opacity-35 grayscale [mask-image:linear-gradient(to_bottom,black_0%,black_18%,transparent_42%)] sm:justify-center sm:gap-4 sm:pt-0 sm:[mask-image:linear-gradient(to_right,transparent_0%,transparent_25%,black_75%)]"
+      className={
+        variant === "background"
+          ? "absolute inset-0 flex flex-col justify-start gap-3 pt-4 opacity-35 grayscale [mask-image:linear-gradient(to_bottom,black_0%,black_18%,transparent_42%)] sm:justify-center sm:gap-4 sm:pt-0 sm:[mask-image:linear-gradient(to_right,transparent_0%,transparent_25%,black_75%)] lg:hidden"
+          : "hidden min-w-0 flex-col gap-4 overflow-hidden opacity-60 grayscale [mask-image:linear-gradient(to_right,transparent_0%,black_14%,black_86%,transparent_100%)] lg:flex"
+      }
     >
       {rows.map((row, r) => (
         <div
@@ -119,7 +125,7 @@ function ArtWall({ art }: { art: Art[] }) {
               alt=""
               width={640}
               height={360}
-              className="shimmer-dark aspect-video w-60 rounded-sm object-cover sm:w-80 lg:w-96"
+              className={`shimmer-dark aspect-video rounded-sm object-cover ${variant === "background" ? "w-60 sm:w-80" : "w-64 xl:w-72"}`}
             />
           ))}
         </div>
@@ -129,8 +135,9 @@ function ArtWall({ art }: { art: Art[] }) {
 }
 
 /**
- * Guests so far: two ribbons crossing the page at a slight angle, moving in
- * opposite directions. The first carries the label and the names on FTH
+ * Guests so far: two ribbons crossing at a slight angle, moving in opposite
+ * directions. They stay inside the page column, under the heading, and fade
+ * out at both ends (Akumbom: not edge to edge). The first carries the label and the names on FTH
  * green; the second repeats them on the dark stage colour.
  */
 function GuestRibbons({
@@ -157,7 +164,7 @@ function GuestRibbons({
         <li
           // biome-ignore lint/suspicious/noArrayIndexKey: names repeat on purpose
           key={`${n}-${i}`}
-          className="flex items-center gap-8 whitespace-nowrap text-xl font-light tracking-tight sm:gap-12 sm:text-3xl"
+          className="flex items-center gap-8 whitespace-nowrap text-xl font-light tracking-tight sm:gap-10 sm:text-2xl"
         >
           {n}
           <span
@@ -173,26 +180,30 @@ function GuestRibbons({
       aria-labelledby="guests"
       className="relative overflow-hidden pt-4 pb-8 sm:pt-6 sm:pb-10"
     >
-      <div className="reveal mx-auto mb-10 w-full max-w-page px-5 sm:mb-14 sm:px-8">
+      <div className="reveal mx-auto mb-4 w-full max-w-page px-5 sm:mb-6 sm:px-8">
         <p className={`${label} text-brand`}>{eyebrow}</p>
         <h2 id="guests" className="mt-3 text-3xl font-light tracking-[-0.03em] sm:text-4xl">
           {title}
         </h2>
       </div>
       <p className="sr-only">{names.join(", ")}</p>
-      <div className="relative z-10 -mx-24 -rotate-2 bg-brand py-5 text-white shadow-xl shadow-stage/20 sm:py-7">
-        <div className="flex w-max animate-marquee" style={{ animationDuration: "60s" }}>
-          {run("green", true)}
-          {run("green", true)}
-        </div>
-      </div>
-      <div className="-mx-24 -mt-3 rotate-2 bg-stage py-5 text-white/90 sm:-mt-4 sm:py-7">
-        <div
-          className="flex w-max animate-marquee"
-          style={{ animationDuration: "75s", animationDirection: "reverse" }}
-        >
-          {run("dark", true)}
-          {run("dark", true)}
+      <div className="mx-auto w-full max-w-page px-5 sm:px-8">
+        <div className="overflow-hidden py-8 [mask-image:linear-gradient(to_right,transparent_0%,black_10%,black_90%,transparent_100%)]">
+          <div className="relative z-10 -mx-16 -rotate-[1.5deg] bg-brand py-4 text-white shadow-lg shadow-stage/20 sm:py-5">
+            <div className="flex w-max animate-marquee" style={{ animationDuration: "60s" }}>
+              {run("green", true)}
+              {run("green", true)}
+            </div>
+          </div>
+          <div className="-mx-16 -mt-2 rotate-[1.5deg] bg-stage py-4 text-white/90 sm:-mt-3 sm:py-5">
+            <div
+              className="flex w-max animate-marquee"
+              style={{ animationDuration: "75s", animationDirection: "reverse" }}
+            >
+              {run("dark", true)}
+              {run("dark", true)}
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -218,34 +229,40 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     hero: (
       <>
         {/* Hero: the artwork wall, the idea, and Play */}
-        <section className="relative isolate flex min-h-[80svh] items-end overflow-hidden bg-stage text-white sm:min-h-[calc(100svh-4rem)]">
-          <ArtWall art={art} />
+        <section className="relative isolate flex min-h-[80svh] items-end overflow-hidden bg-stage text-white sm:min-h-[calc(100svh-4rem)] lg:min-h-0 lg:items-center">
+          <ArtWall art={art} variant="background" />
           {/* Scrims keep the words readable over the artwork (after Acquired) */}
 
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-stage)_0%,transparent_45%)]"
+            className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-stage)_0%,transparent_45%)] lg:hidden"
           />
 
-          <div className="relative mx-auto w-full max-w-page px-5 pt-32 pb-14 sm:px-8 sm:pb-20">
-            <p className={`${label} animate-rise text-brand-glow`}>{t("home.eyebrow")}</p>
-            <h1 className="mt-5 max-w-5xl text-5xl font-extralight leading-[0.95] tracking-[-0.04em] sm:text-6xl lg:text-7xl xl:text-8xl">
-              {["Listen.", "Model.", "Grow."].map((w, i) => (
-                <span
-                  key={w}
-                  className={`mr-[0.22em] inline-block animate-rise ${i === 2 ? "font-semibold" : ""}`}
-                  style={{ animationDelay: `${120 + i * 130}ms` }}
+          <div className="relative mx-auto w-full max-w-page px-5 pt-32 pb-14 sm:px-8 sm:pb-20 lg:py-20 xl:py-24">
+            {/* Laptops and up: words on the left, the moving wall on the right */}
+            <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-12">
+              <div className="min-w-0">
+                <p className={`${label} animate-rise text-brand-glow`}>{t("home.eyebrow")}</p>
+                <h1 className="mt-5 text-5xl font-extralight leading-[0.95] tracking-[-0.04em] sm:text-6xl lg:text-7xl xl:text-8xl">
+                  {["Listen.", "Model.", "Grow."].map((w, i) => (
+                    <span
+                      key={w}
+                      className={`mr-[0.22em] inline-block animate-rise lg:mr-0 lg:block ${i === 2 ? "font-semibold" : ""}`}
+                      style={{ animationDelay: `${120 + i * 130}ms` }}
+                    >
+                      {w}
+                    </span>
+                  ))}
+                </h1>
+                <p
+                  className="mt-6 max-w-xl animate-rise text-base text-white/75 sm:text-lg"
+                  style={{ animationDelay: "560ms" }}
                 >
-                  {w}
-                </span>
-              ))}
-            </h1>
-            <p
-              className="mt-6 max-w-xl animate-rise text-base text-white/75 sm:text-lg"
-              style={{ animationDelay: "560ms" }}
-            >
-              {t("home.intro")}
-            </p>
+                  {t("home.intro")}
+                </p>
+              </div>
+              <ArtWall art={art} variant="panel" />
+            </div>
 
             {latest && (
               <div

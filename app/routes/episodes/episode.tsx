@@ -91,7 +91,7 @@ export default function Episode({ loaderData, actionData }: Route.ComponentProps
   return (
     <article>
       <div className="bg-stage text-white">
-        <div className="mx-auto w-full max-w-5xl px-5 pt-8 pb-12 sm:px-8 sm:pt-12 sm:pb-16">
+        <div className="mx-auto w-full max-w-page px-5 pt-8 pb-12 sm:px-8 sm:pt-12 sm:pb-16">
           <Link
             to={to("/episodes")}
             className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white/80 hover:text-white"
@@ -110,7 +110,8 @@ export default function Episode({ loaderData, actionData }: Route.ComponentProps
             {e.guestName}
             {e.guestRole ? `, ${e.guestRole}` : ""}
           </p>
-          <div className="mt-8">
+          {/* Never taller than the screen on a big monitor */}
+          <div className="mt-8 max-w-5xl">
             <VideoPlayer videoId={e.videoId} title={e.title} thumb={e.thumbLarge} />
           </div>
           <p className="mt-3 text-sm text-white/60">
@@ -119,7 +120,7 @@ export default function Episode({ loaderData, actionData }: Route.ComponentProps
         </div>
       </div>
 
-      <div className="mx-auto grid w-full max-w-5xl gap-12 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[2fr_1fr]">
+      <div className="mx-auto grid w-full max-w-page gap-12 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[2fr_1fr]">
         <div className="reveal max-w-prose">
           {e.summary.map((p) => (
             <p key={p} className="mb-5 text-base leading-relaxed text-ink">
@@ -181,7 +182,7 @@ export default function Episode({ loaderData, actionData }: Route.ComponentProps
       <section
         id="reviews"
         aria-labelledby="reviews-title"
-        className="mx-auto w-full max-w-5xl border-t border-line px-5 py-12 sm:px-8 sm:py-14"
+        className="mx-auto w-full max-w-page border-t border-line px-5 py-12 sm:px-8 sm:py-14"
       >
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionHeading
@@ -228,7 +229,7 @@ export default function Episode({ loaderData, actionData }: Route.ComponentProps
       {(prev || next) && (
         <nav
           aria-label={t("episodes.title")}
-          className="mx-auto grid w-full max-w-5xl gap-4 border-t border-line px-5 py-10 sm:grid-cols-2 sm:px-8"
+          className="mx-auto grid w-full max-w-page gap-4 border-t border-line px-5 py-10 sm:grid-cols-2 sm:px-8"
         >
           {prev ? (
             <Link to={to(`/episodes/${prev.slug}`)} className="group block rounded-lg py-2">

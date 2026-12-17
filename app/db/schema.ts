@@ -3,6 +3,7 @@ import {
   blob,
   index,
   integer,
+  primaryKey,
   sqliteTable,
   text,
   unique,
@@ -468,3 +469,48 @@ export type TeamMember = typeof teamMembers.$inferSelect;
 export type AuditEntry = typeof auditLog.$inferSelect;
 export type Gathering = typeof gatherings.$inferSelect;
 export type Application = typeof applications.$inferSelect;
+
+// ---- Production week (Sprint 8) ---------------------------------------------
+
+export const productionWeeks = sqliteTable("production_weeks", {
+  id: text("id").primaryKey(),
+  weekStart: text("week_start").notNull().unique(),
+  guestId: text("guest_id").references(() => guests.id, { onDelete: "set null" }),
+  notes: text("notes").notNull().default(""),
+  createdAt: text("created_at").notNull().default(now),
+});
+
+export const productionTicks = sqliteTable(
+  "production_ticks",
+  {
+    weekId: text("week_id")
+      .notNull()
+      .references(() => productionWeeks.id, { onDelete: "cascade" }),
+    milestone: text("milestone", { enum: ["record", "edit", "clips", "release"] }).notNull(),
+    doneAt: text("done_at").notNull().default(now),
+    doneBy: text("done_by").references(() => teamMembers.id),
+  },
+  (t) => [primaryKey({ columns: [t.weekId, t.milestone] })],
+);
+
+export const checklistItems = sqliteTable("checklist_items", {
+  id: text("id").primaryKey(),
+  label: text("label").notNull(),
+  sort: integer("sort").notNull().default(0),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+});
+
+export const checklistTicks = sqliteTable(
+  "checklist_ticks",
+  {
+    weekId: text("week_id")
+      .notNull()
+      .references(() => productionWeeks.id, { onDelete: "cascade" }),
+    itemId: text("item_id")
+      .notNull()
+      .references(() => checklistItems.id, { onDelete: "cascade" }),
+    doneAt: text("done_at").notNull().default(now),
+    doneBy: text("done_by").references(() => teamMembers.id),
+  },
+  (t) => [primaryKey({ columns: [t.weekId, t.itemId] })],
+);

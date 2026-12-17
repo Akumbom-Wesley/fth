@@ -1,7 +1,7 @@
 # Sprint 7: Guest portal
 
 - Dates: 17 Dec 2026 to 3 Jan 2027
-- Status: **In progress** (approved 17 Dec 2026)
+- Status: **Closed** (approved 17 Dec 2026, accepted 17 Dec 2026)
 - Goal: **every guest has one private page, on their phone, with everything they need before the recording and everything they get after it.**
 
 ## Backlog
@@ -20,8 +20,8 @@
 - [x] The guest page shows the date, time, venue, what to bring, the brief and (when ticked) the questions, in the guest's language.
 - [x] "I'll be there" marks the guest as confirmed on the board and in their history. Changing the date clears it.
 - [x] After the recording the page thanks the guest and shows the review form.
-- [ ] Posters, cards, photos and the episode link appear for the guest when the team allows it (PR B).
-- [ ] Every team change is in the audit log.
+- [x] Posters, cards, photos and the episode link appear for the guest when the team allows it (PR B).
+- [x] Every team change is in the audit log.
 
 ## Decisions (17 Dec 2026)
 - **No "what to wear"** section (Akumbom).
@@ -33,3 +33,11 @@
 - **Who sees what, when (PR B):** posters and cards default to "when the episode is published", so nothing leaks before release; photos default to "now". The team can change either per guest.
 - **Uploads:** up to 10 images at a time, each up to 8 MB, stored in R2 under `guests/<id>/assets/`. Big photo sets can be a Google Drive link instead.
 - **CI moved to Cloudflare** (17 Dec 2026): GitHub Actions stopped starting because the GitHub account's billing was locked after a coupon expired, and making the repository public did not help. The GitHub workflow is turned off. Every Cloudflare build now runs lint, the type check and the tests first; if any fails, nothing is migrated or deployed.
+
+## Review
+Akumbom merged PR #21 (guest page, recording details, "I'll be there") and PR #22 (promo pack, photos, the episode on the guest page). Testing added: confirmations move the card to Booked from any column, deleting guests from the board, labels on guest links. Two problems found along the way were fixed: new episodes now attach to the guest already on the board instead of creating a duplicate, and the team area got one layout (Page, PageHeader, Panel), guest tabs (Pipeline, Recording, After the recording, Profile) and submenus. Sprint accepted.
+
+## Retro
+- **Went well:** reusing the existing private link meant links already sent kept working. Splitting the guest page into tabs made each page easy to scan.
+- **Didn't go well:** the team area had grown six page widths and three box styles, which only showed once pages got busy. GitHub Actions stopped (billing lock), so checks moved into the Cloudflare build.
+- **What we change:** new team pages start from the shared Page, PageHeader and Panel. Writing the test steps is also a check: walking through them found the duplicate-guest bug.

@@ -93,7 +93,7 @@ export default function Website({ loaderData }: Route.ComponentProps) {
 
       <section className="grid gap-3">
         <h2 className="font-semibold">Look, menus and layout</h2>
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {SETTINGS_AREAS.map((a) => (
             <li key={a.id} className="min-w-0">
               <Link to={`/admin/website/settings/${a.id}`} className={card}>
@@ -107,7 +107,7 @@ export default function Website({ loaderData }: Route.ComponentProps) {
 
       <section className="grid gap-3">
         <h2 className="font-semibold">Texts, page by page</h2>
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {loaderData.groups.map((g) => (
             <li key={g.id} className="min-w-0">
               <Link to={`/admin/website/${g.id}`} className={card}>
