@@ -22,7 +22,7 @@ Maps to the phases in [ARCHITECTURE §14](../ARCHITECTURE.md#14-phased-roadmap).
 | [S3](sprint-03.md) | **Common Ground: confirm** (built; review paused 28 Nov 2026) | Message templates, WhatsApp send queue, confirmation at T−2 days (cron), waitlist promotion, bulk send, sending private links from the team area (one or many) |
 | [S4](sprint-04.md) | **Episodes and the public website** (closed 28 Nov 2026) | Episodes from YouTube, home, episodes, episode pages, About, Common Ground page, guest profiles with photos, search, motion, mobile fixes |
 | [S5](sprint-05.md) | **Guests, requests and reviews** (closed 30 Nov 2026) | Guest pipeline board, single and bulk guest requests through the send queue, reviews from guests and listeners with approval, reviews on the website |
-| [S6](sprint-06.md) | **Website content manager** | Every text and image on the public site editable in the team area (EN/FR), home page choices, image uploads, version history |
+| [S6](sprint-06.md) | **Website content manager** (closed 17 Dec 2026) | Every text and image on the public site editable in the team area (EN/FR), home page choices, image uploads, version history |
 | S7 | **Guest portal** | Secret link per guest, brief and question guide, posters, scripture card, photos |
 | S8 | **Production and dashboard** | This week's episode and milestones, Saturday equipment checklist, YouTube subscriber tracking, dashboard |
 | S9 | **Common Ground: venue** | Offline-tolerant check-in, name tags, Sheets nightly export, backups, break-glass export |
