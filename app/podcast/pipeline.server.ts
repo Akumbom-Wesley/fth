@@ -1,11 +1,12 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { normalizePhone } from "~/common-ground/phone.server";
 import { type Db, schema } from "~/db";
-import { mediaUrl } from "~/lib/media.server";
+import { deleteMedia, mediaUrl } from "~/lib/media.server";
 import { getTemplate } from "~/messages/queue.server";
 import { renderMessage } from "~/messages/render";
 import { uniqueGuestSlug } from "./guests.server";
 import { firstName, OPEN_STAGES, type PastedRow, type Stage } from "./pipeline";
+import { type PrepInput, recordingWhen, stageAfterConfirm } from "./portal";
 
 const nowIso = () => new Date().toISOString();
 
@@ -37,9 +38,11 @@ export async function boardGuests(db: Db) {
       phone: schema.people.phoneE164,
       proposedDate: schema.guests.proposedDate,
       recordingDate: schema.guests.recordingDate,
+      confirmedAt: schema.guests.confirmedAt,
       updatedAt: schema.guests.updatedAt,
       waiting: sql<number>`(SELECT count(*) FROM outbound_messages m
         WHERE m.guest_id = ${schema.guests.id} AND m.status IN ('queued', 'opened'))`,
+      episodes: sql<number>`(SELECT count(*) FROM episodes e WHERE e.guest_id = ${schema.guests.id})`,
     })
     .from(schema.guests)
     .leftJoin(schema.people, eq(schema.people.id, schema.guests.personId))
@@ -48,6 +51,7 @@ export async function boardGuests(db: Db) {
     ...g,
     photo: g.photoKey ? mediaUrl(g.photoKey) : null,
     waiting: Number(g.waiting),
+    canDelete: Number(g.episodes) === 0,
   }));
 }
 
@@ -178,7 +182,6 @@ export async function updateContact(
     language: "en" | "fr";
     notes: string;
     proposedDate: string | null;
-    recordingDate: string | null;
     name: string;
   },
 ) {
@@ -193,7 +196,6 @@ export async function updateContact(
       language: input.language,
       notes: input.notes,
       proposedDate: input.proposedDate,
-      recordingDate: input.recordingDate,
       updatedAt: nowIso(),
     })
     .where(eq(schema.guests.id, id));
@@ -211,8 +213,12 @@ export async function queueGuestRequests(
     templateKey: string;
     createdBy: string;
     batchLabel: string;
-    /** Review requests don't move the guest to "Request sent". */
+    /** Review requests and guest pages don't move the guest to "Request sent". */
     keepStage?: boolean;
+    /** What goes in the guest's history. Default "request_queued". */
+    event?: string;
+    /** {date}: the proposed date (requests) or the recording date (guest page). */
+    dateFrom?: "proposed" | "recording";
   },
 ) {
   const template = await getTemplate(db, opts.templateKey);
@@ -223,6 +229,8 @@ export async function queueGuestRequests(
       name: schema.guests.name,
       language: schema.guests.language,
       proposedDate: schema.guests.proposedDate,
+      recordingDate: schema.guests.recordingDate,
+      recordingTime: schema.guests.recordingTime,
       personId: schema.guests.personId,
     })
     .from(schema.guests)
@@ -255,7 +263,14 @@ export async function queueGuestRequests(
   for (const g of ready) {
     const body = renderMessage(g.language === "fr" ? template.bodyFr : template.bodyEn, {
       name: firstName(g.name),
-      date: g.proposedDate ? formatProposedDate(g.proposedDate, g.language) : undefined,
+      date:
+        opts.dateFrom === "recording"
+          ? g.recordingDate
+            ? recordingWhen(g.recordingDate, g.recordingTime, g.language)
+            : undefined
+          : g.proposedDate
+            ? formatProposedDate(g.proposedDate, g.language)
+            : undefined,
     });
     await db.insert(schema.outboundMessages).values({
       id: crypto.randomUUID(),
@@ -268,12 +283,7 @@ export async function queueGuestRequests(
       batchId,
       createdBy: opts.createdBy,
     });
-    await logEvent(
-      db,
-      g.id,
-      opts.keepStage ? "review_requested" : "request_queued",
-      opts.createdBy,
-    );
+    await logEvent(db, g.id, opts.event ?? "request_queued", opts.createdBy);
     if (!opts.keepStage) await setStage(db, g.id, "request_sent", opts.createdBy);
   }
   return { queued: ready.length, skipped: opts.guestIds.length - ready.length };
@@ -348,4 +358,95 @@ export async function confirmBulk(
     );
   }
   return queueGuestRequests(db, { guestIds: ids, ...opts });
+}
+
+// ---- Recording details and the guest page (Sprint 7) ----------------------
+
+/** What the team fills in for the guest page. */
+export async function guestPrep(db: Db, id: string) {
+  const [g] = await db
+    .select({
+      recordingDate: schema.guests.recordingDate,
+      recordingTime: schema.guests.recordingTime,
+      venue: schema.guests.venue,
+      venueMapUrl: schema.guests.venueMapUrl,
+      bring: schema.guests.bring,
+      brief: schema.guests.brief,
+      questions: schema.guests.questions,
+      shareQuestions: schema.guests.shareQuestions,
+      confirmedAt: schema.guests.confirmedAt,
+    })
+    .from(schema.guests)
+    .where(eq(schema.guests.id, id))
+    .limit(1);
+  return g ?? null;
+}
+
+/**
+ * Saves the recording details. A new date or time clears the guest's
+ * confirmation, so they confirm the new one.
+ */
+export async function savePrep(db: Db, id: string, input: PrepInput, actorId: string) {
+  const before = await guestPrep(db, id);
+  if (!before) return { moved: false };
+  const moved =
+    before.recordingDate !== input.recordingDate || before.recordingTime !== input.recordingTime;
+  await db
+    .update(schema.guests)
+    .set({
+      ...input,
+      ...(moved ? { confirmedAt: null } : {}),
+      updatedAt: nowIso(),
+    })
+    .where(eq(schema.guests.id, id));
+  if (moved && input.recordingDate) await logEvent(db, id, "recording_set", actorId);
+  return { moved };
+}
+
+/**
+ * The guest tapped "I'll be there": their card moves to Booked (Scheduled),
+ * from whichever column it was in. Tapping again only fixes the column.
+ */
+export async function confirmAttendance(db: Db, id: string) {
+  const [g] = await db
+    .select({ status: schema.guests.status, confirmedAt: schema.guests.confirmedAt })
+    .from(schema.guests)
+    .where(eq(schema.guests.id, id))
+    .limit(1);
+  if (!g) return false;
+  if (!g.confirmedAt) {
+    await db
+      .update(schema.guests)
+      .set({ confirmedAt: nowIso(), updatedAt: nowIso() })
+      .where(eq(schema.guests.id, id));
+    await logEvent(db, id, "guest_confirmed", null);
+  }
+  const next = stageAfterConfirm(g.status);
+  if (next) await setStage(db, id, next, null);
+  return true;
+}
+
+/**
+ * Deletes a guest added by mistake, with their history, links, messages and
+ * reviews. A guest with an episode can't be deleted: their episode needs them.
+ */
+export async function deleteGuest(db: Db, id: string) {
+  const [g] = await db
+    .select({ name: schema.guests.name, photoKey: schema.guests.photoKey })
+    .from(schema.guests)
+    .where(eq(schema.guests.id, id))
+    .limit(1);
+  if (!g) return { ok: false as const, reason: "missing" as const };
+  const [ep] = await db
+    .select({ id: schema.episodes.id })
+    .from(schema.episodes)
+    .where(eq(schema.episodes.guestId, id))
+    .limit(1);
+  if (ep) return { ok: false as const, reason: "has_episode" as const };
+  await db
+    .delete(schema.accessLinks)
+    .where(and(eq(schema.accessLinks.scopeType, "guest"), eq(schema.accessLinks.scopeId, id)));
+  await db.delete(schema.guests).where(eq(schema.guests.id, id));
+  await deleteMedia(g.photoKey);
+  return { ok: true as const, name: g.name };
 }

@@ -41,8 +41,11 @@ export async function ensureGuestLink(db: Db, guestId: string, key: string | und
   });
 }
 
-/** The guest behind a review link, with their latest episode and any review. */
-export async function guestByReviewToken(db: Db, token: string) {
+/**
+ * The guest behind a private link (their guest page): recording details,
+ * their latest episode and any review.
+ */
+export async function guestByLinkToken(db: Db, token: string) {
   if (!/^[A-Za-z0-9_-]{20,100}$/.test(token)) return null;
   const [link] = await db
     .select({ id: schema.accessLinks.id, guestId: schema.accessLinks.scopeId })
@@ -62,6 +65,16 @@ export async function guestByReviewToken(db: Db, token: string) {
       name: schema.guests.name,
       photoKey: schema.guests.photoKey,
       language: schema.guests.language,
+      status: schema.guests.status,
+      recordingDate: schema.guests.recordingDate,
+      recordingTime: schema.guests.recordingTime,
+      venue: schema.guests.venue,
+      venueMapUrl: schema.guests.venueMapUrl,
+      bring: schema.guests.bring,
+      brief: schema.guests.brief,
+      questions: schema.guests.questions,
+      shareQuestions: schema.guests.shareQuestions,
+      confirmedAt: schema.guests.confirmedAt,
     })
     .from(schema.guests)
     .where(eq(schema.guests.id, link.guestId))

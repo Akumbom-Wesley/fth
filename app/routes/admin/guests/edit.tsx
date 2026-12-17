@@ -2,6 +2,7 @@ import { data, Form, redirect, useNavigation } from "react-router";
 import { linkKey } from "~/auth/link-key.server";
 import { teamMemberContext } from "~/auth/session.server";
 import { normalizePhone } from "~/common-ground/phone.server";
+import { type GuestPageData, GuestPageForm } from "~/components/admin/guest-page-form";
 import { GuestPipeline, type PipelineData } from "~/components/admin/guest-pipeline";
 import { Field } from "~/components/forms/field";
 import { Alert, AlertDescription } from "~/components/ui/alert";
@@ -11,21 +12,26 @@ import { Textarea } from "~/components/ui/textarea";
 import { getDb } from "~/db";
 import { logAudit, requestIp } from "~/lib/audit.server";
 import { deleteMedia, maxUploadBytes, mediaUrl, savePhoto } from "~/lib/media.server";
+import { currentLinkCode, privateLinkUrl } from "~/messages/queue.server";
 import { cleanUrl } from "~/podcast/guest-profile";
 import { guestForTeam, saveGuestProfile, setGuestPhoto } from "~/podcast/guests.server";
 import { isStage, STAGE_NAME } from "~/podcast/pipeline";
 import {
   guestPipeline,
+  guestPrep,
   queueGuestRequests,
+  savePrep,
   setStage,
   updateContact,
 } from "~/podcast/pipeline.server";
+import { parsePrepForm } from "~/podcast/portal";
 import { ensureGuestLink } from "~/podcast/reviews.server";
 import type { Route } from "./+types/edit";
 
 export const meta = () => [{ title: "Edit guest | Team" }];
 
 const BLANK_ROWS = 3;
+const linkLabel = "grid gap-1 text-xs font-semibold text-ink-muted";
 const MAX_LINKS = 12;
 
 const MESSAGE_STATUS: Record<string, string> = {
@@ -49,6 +55,9 @@ function describeEvent(event: string) {
   if (event === "created") return "Added to the pipeline";
   if (event === "request_queued") return "Request queued";
   if (event === "review_requested") return "Review requested";
+  if (event === "page_sent") return "Guest page sent";
+  if (event === "recording_set") return "Recording date set";
+  if (event === "guest_confirmed") return "Guest confirmed: I'll be there";
   if (event.startsWith("status:")) {
     const s = event.slice(7);
     return `Moved to ${isStage(s) ? STAGE_NAME[s] : s}`;
@@ -56,13 +65,15 @@ function describeEvent(event: string) {
   return event;
 }
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ params, request }: Route.LoaderArgs) {
   const db = getDb();
-  const [found, pipe] = await Promise.all([
+  const [found, pipe, prep, code] = await Promise.all([
     guestForTeam(db, params.id),
     guestPipeline(db, params.id),
+    guestPrep(db, params.id),
+    currentLinkCode(db, { type: "guest", id: params.id }, linkKey()),
   ]);
-  if (!found || !pipe) throw data(null, { status: 404 });
+  if (!found || !pipe || !prep) throw data(null, { status: 404 });
   const { guest: g, links } = found;
   const pipeline: PipelineData = {
     status: pipe.status,
@@ -71,7 +82,6 @@ export async function loader({ params }: Route.LoaderArgs) {
     language: pipe.language,
     notes: pipe.notes,
     proposedDate: pipe.proposedDate,
-    recordingDate: pipe.recordingDate,
     waiting: pipe.messages.some((m) => m.status === "queued" || m.status === "opened"),
     history: pipe.events.map((e) => ({
       at: when(e.at),
@@ -83,8 +93,25 @@ export async function loader({ params }: Route.LoaderArgs) {
       status: MESSAGE_STATUS[m.status] ?? m.status,
     })),
   };
+  const guestPage: GuestPageData = {
+    recordingDate: prep.recordingDate ?? "",
+    recordingTime: prep.recordingTime ?? "",
+    venue: prep.venue,
+    venueMapUrl: prep.venueMapUrl,
+    bring: prep.bring,
+    brief: prep.brief,
+    questions: prep.questions,
+    shareQuestions: prep.shareQuestions,
+    confirmedAt: prep.confirmedAt ? when(prep.confirmedAt) : null,
+    pageUrl: code
+      ? privateLinkUrl(new URL(request.url).origin, pipe.language, code, "guest")
+      : null,
+    canSend: Boolean(pipe.phone && prep.recordingDate),
+    waiting: pipeline.waiting,
+  };
   return {
     pipeline,
+    guestPage,
     id: g.id,
     slug: g.slug,
     photo: g.photoKey ? mediaUrl(g.photoKey) : null,
@@ -145,7 +172,6 @@ export async function action({ request, params, context }: Route.ActionArgs) {
       language: text("language", 2) === "fr" ? "fr" : "en",
       notes: text("notes", 2000),
       proposedDate: day("proposedDate"),
-      recordingDate: day("recordingDate"),
     });
     const stage = text("status", 20);
     if (isStage(stage)) await setStage(db, found.guest.id, stage, member.id);
@@ -160,11 +186,41 @@ export async function action({ request, params, context }: Route.ActionArgs) {
       createdBy: member.id,
       batchLabel: `Review request, ${found.guest.name}`,
       keepStage: true,
+      event: "review_requested",
     });
     if (result.queued === 0) {
       return { notice: "Not queued: add their WhatsApp number, or a message is already waiting." };
     }
     await audit("guest.review_requested");
+    throw redirect("/admin/queue");
+  }
+  if (intent === "prep") {
+    const parsed = parsePrepForm(form);
+    if (!parsed.ok) return { prepErrors: parsed.errors };
+    const { moved } = await savePrep(db, found.guest.id, parsed.data, member.id);
+    await audit("guest.recording_updated");
+    return {
+      notice:
+        moved && parsed.data.recordingDate
+          ? "Recording details saved. The date changed, so send the guest page again for them to confirm."
+          : "Recording details saved. The guest page shows them now.",
+    };
+  }
+  if (intent === "sendPage") {
+    await ensureGuestLink(db, found.guest.id, linkKey());
+    const result = await queueGuestRequests(db, {
+      guestIds: [found.guest.id],
+      templateKey: "guest_page",
+      createdBy: member.id,
+      batchLabel: `Guest page, ${found.guest.name}`,
+      keepStage: true,
+      event: "page_sent",
+      dateFrom: "recording",
+    });
+    if (result.queued === 0) {
+      return { notice: "Not queued: add their WhatsApp number, or a message is already waiting." };
+    }
+    await audit("guest.page_sent");
     throw redirect("/admin/queue");
   }
   if (intent === "request") {
@@ -247,7 +303,9 @@ export default function EditGuest({ loaderData, actionData }: Route.ComponentPro
     | { errors?: Errors; values?: typeof loaderData.values; links?: typeof loaderData.links }
     | { notice?: string; photoError?: string }
     | { pipelineErrors?: Errors }
+    | { prepErrors?: Errors }
     | undefined;
+  const prepErrors: Errors = (result && "prepErrors" in result && result.prepErrors) || {};
   const pipelineErrors: Errors =
     (result && "pipelineErrors" in result && result.pipelineErrors) || {};
   const errors: Errors = (result && "errors" in result && result.errors) || {};
@@ -279,6 +337,8 @@ export default function EditGuest({ loaderData, actionData }: Route.ComponentPro
       )}
 
       <GuestPipeline p={loaderData.pipeline} errors={pipelineErrors} />
+
+      <GuestPageForm p={loaderData.guestPage} errors={prepErrors} />
 
       {/* Photo: its own form, so a big upload never loses profile edits */}
       <section className="mb-8 grid gap-4 rounded-lg border border-line bg-surface p-6 sm:grid-cols-[8rem_1fr] sm:items-start">
@@ -368,26 +428,27 @@ export default function EditGuest({ loaderData, actionData }: Route.ComponentPro
               key={i}
               className="grid gap-3 rounded-md bg-surface-alt p-4 sm:grid-cols-2"
             >
-              <Input
-                name="linkLabel"
-                defaultValue={l.label}
-                placeholder="Name, e.g. AFRIQ on Instagram"
-                aria-label={`Link ${i + 1} name`}
-              />
-              <Input
-                name="linkUrl"
-                defaultValue={l.url}
-                placeholder="Address, e.g. instagram.com/afriq"
-                aria-label={`Link ${i + 1} address`}
-                aria-invalid={errors[`link${i}`] ? true : undefined}
-              />
-              <Input
-                name="linkDescription"
-                defaultValue={l.description}
-                placeholder="What it is, e.g. Concours preparation and creative services"
-                aria-label={`Link ${i + 1} description`}
-                className="sm:col-span-2"
-              />
+              <label htmlFor={`linkLabel${i}`} className={linkLabel}>
+                Name
+                <Input id={`linkLabel${i}`} name="linkLabel" defaultValue={l.label} />
+              </label>
+              <label htmlFor={`linkUrl${i}`} className={linkLabel}>
+                Web address
+                <Input
+                  id={`linkUrl${i}`}
+                  name="linkUrl"
+                  defaultValue={l.url}
+                  aria-invalid={errors[`link${i}`] ? true : undefined}
+                />
+              </label>
+              <label htmlFor={`linkDescription${i}`} className={`${linkLabel} sm:col-span-2`}>
+                What it is
+                <Input
+                  id={`linkDescription${i}`}
+                  name="linkDescription"
+                  defaultValue={l.description}
+                />
+              </label>
               {errors[`link${i}`] && (
                 <p className="text-sm text-destructive sm:col-span-2">{errors[`link${i}`]}</p>
               )}
