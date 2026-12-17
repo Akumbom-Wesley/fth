@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { nameKey } from "./guest-profile";
 import { episodeLabel, episodeSlug, numberFromSlug } from "./slug";
 import { decodeXml, LONG_VIDEOS_FEED, parseFeed, suggestFromVideo, videoIdFrom } from "./youtube";
 
@@ -197,5 +198,14 @@ describe("guest profiles", async () => {
     expect(cleanUrl("javascript:alert(1)")).toBeNull();
     expect(cleanUrl("not a link")).toBeNull();
     expect(cleanUrl("")).toBeNull();
+  });
+});
+
+describe("matching a new episode to a guest on the board", () => {
+  it("ignores case, accents, extra spaces and punctuation", () => {
+    expect(nameKey("  Fonguong  Édrick ")).toBe(nameKey("fonguong edrick"));
+    expect(nameKey("Che Dilan-Achidi")).toBe(nameKey("Che Dilan Achidi"));
+    expect(nameKey("Ryan King")).not.toBe(nameKey("Ryan Kings"));
+    expect(nameKey("   ")).toBe("");
   });
 });

@@ -123,11 +123,22 @@ export function GuestPageForm({ p, errors }: { p: GuestPageData; errors: Record<
           >
             Send the guest page
           </Button>
-          {p.pageUrl && (
+          {p.pageUrl ? (
             <Button asChild size="sm" variant="outline">
               <a href={p.pageUrl} target="_blank" rel="noopener noreferrer">
                 See it as the guest
               </a>
+            </Button>
+          ) : (
+            <Button
+              type="submit"
+              name="intent"
+              value="makeLink"
+              size="sm"
+              variant="outline"
+              disabled={busy}
+            >
+              Create their private link
             </Button>
           )}
           {p.waiting && (

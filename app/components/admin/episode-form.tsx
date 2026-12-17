@@ -63,7 +63,9 @@ export function EpisodeForm({
 
       <Section title="Guest">
         <div className="grid gap-6 sm:grid-cols-2">
-          {text("guestName", "Name")}
+          {text("guestName", "Name", {
+            help: "A new episode is linked to the guest on the board with this name, if there is one.",
+          })}
           {text("guestRole", "Role", { help: "For example: Founder, AFRIQ" })}
         </div>
         {area("guestBioEn", "Short bio (optional)", "Two or three sentences.", 3)}

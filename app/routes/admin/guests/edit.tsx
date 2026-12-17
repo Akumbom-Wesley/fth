@@ -217,6 +217,11 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     await audit("guest.review_requested");
     throw redirect("/admin/queue");
   }
+  if (intent === "makeLink") {
+    await ensureGuestLink(db, found.guest.id, linkKey());
+    await audit("guest.link_created");
+    return { notice: 'Their private link is ready. Use "See it as the guest" to open it.' };
+  }
   if (intent === "upload") {
     const kind = String(form.get("kind") ?? "");
     const files = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);

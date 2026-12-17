@@ -1,6 +1,7 @@
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { type Db, schema } from "~/db";
 import type { EpisodeInput } from "./episode-form.server";
+import { nameKey } from "./guest-profile";
 import { uniqueGuestSlug } from "./guests.server";
 import { episodeSlug } from "./slug";
 import { LONG_VIDEOS_FEED, parseFeed, suggestFromVideo } from "./youtube";
@@ -273,6 +274,29 @@ export async function conflicts(db: Db, data: EpisodeInput, exceptId?: string) {
   return errors;
 }
 
+/**
+ * A guest already on the board (added through the pipeline) with this name
+ * and no episode yet. A new episode is attached to them instead of creating
+ * a second guest with the same name.
+ */
+export async function boardGuestNamed(db: Db, name: string) {
+  const key = nameKey(name);
+  if (!key) return null;
+  const rows = await db
+    .select({
+      id: schema.guests.id,
+      name: schema.guests.name,
+      status: schema.guests.status,
+      role: schema.guests.role,
+      bioEn: schema.guests.bioEn,
+      bioFr: schema.guests.bioFr,
+    })
+    .from(schema.guests)
+    .where(sql`NOT EXISTS (SELECT 1 FROM episodes e WHERE e.guest_id = ${schema.guests.id})`)
+    .orderBy(desc(schema.guests.updatedAt));
+  return rows.find((g) => nameKey(g.name) === key) ?? null;
+}
+
 /** Creates or updates an episode and its guest in one batch. */
 export async function saveEpisode(
   db: Db,
@@ -280,6 +304,10 @@ export async function saveEpisode(
   opts: { id?: string; guestId?: string | null; createdBy: string | null },
 ) {
   const id = opts.id ?? crypto.randomUUID();
+  if (!opts.guestId && !opts.id) {
+    const match = await boardGuestNamed(db, data.guestName);
+    if (match) return insertEpisodeFor(db, data, id, match, opts.createdBy);
+  }
   const guestId = opts.guestId ?? crypto.randomUUID();
   const guest = {
     name: data.guestName,
@@ -316,6 +344,49 @@ export async function saveEpisode(
           .set({ ...episode, updatedAt: nowIso() })
           .where(eq(schema.episodes.id, id))
       : db.insert(schema.episodes).values({ id, ...episode, createdBy: opts.createdBy }),
+  ]);
+  return id;
+}
+
+/**
+ * A new episode for a guest already on the board. Their profile stays as
+ * the team wrote it; empty role or bio is filled from the episode form.
+ */
+async function insertEpisodeFor(
+  db: Db,
+  data: EpisodeInput,
+  id: string,
+  g: { id: string; status: string; role: string; bioEn: string; bioFr: string },
+  createdBy: string | null,
+) {
+  const status = data.status === "published" || g.status === "released" ? "released" : "recorded";
+  await db.batch([
+    db
+      .update(schema.guests)
+      .set({
+        role: g.role || data.guestRole,
+        bioEn: g.bioEn || data.guestBioEn,
+        bioFr: g.bioFr || data.guestBioFr,
+        status,
+        updatedAt: nowIso(),
+      })
+      .where(eq(schema.guests.id, g.id)),
+    db
+      .insert(schema.guestEvents)
+      .values({ guestId: g.id, event: `status:${status}`, actorId: createdBy }),
+    db.insert(schema.episodes).values({
+      id,
+      number: data.number,
+      slug: episodeSlug(data.number, data.title),
+      title: data.title,
+      guestId: g.id,
+      summaryEn: data.summaryEn,
+      summaryFr: data.summaryFr,
+      youtubeVideoId: data.youtube,
+      releasedOn: data.releasedOn,
+      status: data.status,
+      createdBy,
+    }),
   ]);
   return id;
 }
