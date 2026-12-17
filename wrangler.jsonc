@@ -35,7 +35,14 @@
       "migrations_dir": "migrations"
     }
   ],
-  // R2 (images) binding arrives with the gallery work.
+  // R2 storage for uploaded images and files (switched on 17 Dec 2026).
+  // Read and written by app/lib/media.server.ts as MEDIA.
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "fth-media"
+    }
+  ],
 
   /**
    * Branch previews NEVER touch production data (ADR 0012: security).
@@ -53,6 +60,12 @@
         "database_name": "fth-db-preview",
         "database_id": "f4d20cc0-5a7f-4be1-86fe-e7f34564a9aa",
         "migrations_dir": "migrations"
+      }
+    ],
+    "r2_buckets": [
+      {
+        "binding": "MEDIA",
+        "bucket_name": "fth-media-preview"
       }
     ]
   }
