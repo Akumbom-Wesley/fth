@@ -1,6 +1,7 @@
 import { Form, redirect, useNavigation } from "react-router";
 import { teamMemberContext } from "~/auth/session.server";
 import { normalizePhone } from "~/common-ground/phone.server";
+import { FormActions, Page, PageHeader, Panel } from "~/components/admin/panel";
 import { Field } from "~/components/forms/field";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -67,58 +68,56 @@ export default function NewProspect({ actionData }: Route.ComponentProps) {
   const v = actionData?.values;
   const busy = useNavigation().state !== "idle";
   return (
-    <div className="max-w-2xl">
-      <h1 className="mb-8 text-3xl font-semibold tracking-tight">Add a prospect</h1>
-      <Form
-        method="post"
-        className="grid gap-6 rounded-lg border border-line bg-surface p-6"
-        noValidate
-      >
-        <Field id="name" label="Name" error={errors.name}>
-          {(a) => <Input {...a} name="name" defaultValue={v?.name} autoComplete="off" />}
-        </Field>
-        <div className="grid gap-6 sm:grid-cols-2">
+    <Page width="form">
+      <PageHeader title="Add a prospect" />
+      <Panel title="Details">
+        <Form method="post" className="grid gap-6" noValidate>
+          <Field id="name" label="Name" error={errors.name}>
+            {(a) => <Input {...a} name="name" defaultValue={v?.name} autoComplete="off" />}
+          </Field>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <Field
+              id="phone"
+              label="WhatsApp number"
+              help="Cameroon numbers can be typed as 6XX XX XX XX."
+              error={errors.phone}
+            >
+              {(a) => <Input {...a} name="phone" type="tel" defaultValue={v?.phone} />}
+            </Field>
+            <Field id="language" label="Language for messages">
+              {(a) => (
+                <select
+                  {...a}
+                  name="language"
+                  defaultValue={v?.language ?? "en"}
+                  className="h-11 w-full rounded-md border border-input bg-surface px-3 text-base"
+                >
+                  <option value="en">English</option>
+                  <option value="fr">French</option>
+                </select>
+              )}
+            </Field>
+          </div>
+          <Field id="role" label="Role or organisation" help="For example: Founder, AFRIQ">
+            {(a) => <Input {...a} name="role" defaultValue={v?.role} />}
+          </Field>
+          <Field id="email" label="Email (optional)" error={errors.email}>
+            {(a) => <Input {...a} name="email" type="email" defaultValue={v?.email} />}
+          </Field>
           <Field
-            id="phone"
-            label="WhatsApp number"
-            help="Cameroon numbers can be typed as 6XX XX XX XX."
-            error={errors.phone}
+            id="notes"
+            label="Notes for the team (optional)"
+            help="Why them, who knows them, topics."
           >
-            {(a) => <Input {...a} name="phone" type="tel" defaultValue={v?.phone} />}
+            {(a) => <Textarea {...a} name="notes" rows={4} defaultValue={v?.notes} />}
           </Field>
-          <Field id="language" label="Language for messages">
-            {(a) => (
-              <select
-                {...a}
-                name="language"
-                defaultValue={v?.language ?? "en"}
-                className="h-11 w-full rounded-md border border-input bg-surface px-3 text-base"
-              >
-                <option value="en">English</option>
-                <option value="fr">French</option>
-              </select>
-            )}
-          </Field>
-        </div>
-        <Field id="role" label="Role or organisation" help="For example: Founder, AFRIQ">
-          {(a) => <Input {...a} name="role" defaultValue={v?.role} />}
-        </Field>
-        <Field id="email" label="Email (optional)" error={errors.email}>
-          {(a) => <Input {...a} name="email" type="email" defaultValue={v?.email} />}
-        </Field>
-        <Field
-          id="notes"
-          label="Notes for the team (optional)"
-          help="Why them, who knows them, topics."
-        >
-          {(a) => <Textarea {...a} name="notes" rows={4} defaultValue={v?.notes} />}
-        </Field>
-        <div>
-          <Button type="submit" disabled={busy}>
-            Add to the pipeline
-          </Button>
-        </div>
-      </Form>
-    </div>
+          <FormActions>
+            <Button type="submit" disabled={busy}>
+              Add to the pipeline
+            </Button>
+          </FormActions>
+        </Form>
+      </Panel>
+    </Page>
   );
 }

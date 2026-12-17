@@ -3,10 +3,12 @@ import { data, Form, Link, redirect, useFetcher, useNavigation } from "react-rou
 import { linkKey } from "~/auth/link-key.server";
 import { teamMemberContext } from "~/auth/session.server";
 import { reissueApplicationLink } from "~/common-ground/gatherings.server";
+import { Empty, Page, PageHeader, Panel } from "~/components/admin/panel";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { getDb, schema } from "~/db";
 import { logAudit, requestIp } from "~/lib/audit.server";
+import { cn } from "~/lib/utils";
 import {
   currentLinkCode,
   markDone,
@@ -120,110 +122,131 @@ export default function Queue({ loaderData }: Route.ComponentProps) {
   const busy = useNavigation().state !== "idle";
 
   return (
-    <div className="mx-auto max-w-xl">
-      <h1 className="text-3xl font-semibold tracking-tight">Send queue</h1>
-      <p className="mt-2 text-ink-muted">
-        {counts.waiting === 0
-          ? "Nothing waiting."
-          : `${counts.waiting} message${counts.waiting === 1 ? "" : "s"} waiting. Works best on the phone with the FTH WhatsApp.`}
-      </p>
+    <Page width="wide">
+      <PageHeader
+        title="Send queue"
+        description={
+          counts.waiting === 0
+            ? "Nothing waiting."
+            : `${counts.waiting} message${counts.waiting === 1 ? "" : "s"} waiting. Works best on the phone with the FTH WhatsApp.`
+        }
+      />
 
-      {batches.length > 0 && (
-        <ul className="mt-6 grid gap-2">
-          {batches.map((b) => (
-            <li key={b.id} className="rounded-lg border border-line bg-surface p-3 text-sm">
-              <div className="flex items-center justify-between gap-3">
-                <span className="font-semibold">{b.label}</span>
-                <span className="text-ink-muted">
-                  {b.done} of {b.total} done
+      <div
+        className={cn(
+          "grid gap-6",
+          batches.length > 0 && "lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start",
+        )}
+      >
+        {!m ? (
+          <Empty>
+            All done. Queue messages from a{" "}
+            <Link to="/admin/gatherings" className="font-semibold text-brand underline">
+              gathering's page
+            </Link>
+            .
+          </Empty>
+        ) : (
+          <Panel
+            title={
+              <>
+                <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
+                  {m.templateLabel}
+                  {m.batchLabel ? ` · ${m.batchLabel}` : ""}
                 </span>
-              </div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-alt">
-                <div
-                  className="h-full rounded-full bg-brand"
-                  style={{ width: `${Math.round((b.done / b.total) * 100)}%` }}
-                />
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {!m ? (
-        <p className="mt-8 rounded-lg border border-dashed border-line bg-surface p-8 text-center text-ink-muted">
-          All done. Queue messages from a{" "}
-          <Link to="/admin/gatherings" className="font-semibold text-brand underline">
-            gathering's page
-          </Link>
-          .
-        </p>
-      ) : (
-        <section className="mt-8 rounded-xl border border-line bg-surface p-5 sm:p-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
-            {m.templateLabel}
-            {m.batchLabel ? ` · ${m.batchLabel}` : ""}
-          </p>
-          <p className="mt-2 text-xl font-semibold">{m.name}</p>
-          <p className="font-mono text-sm text-ink-muted">
-            {m.phone} {m.language === "fr" ? "· French" : "· English"}
-          </p>
-
-          <p className="mt-4 whitespace-pre-wrap rounded-lg bg-surface-alt p-4 text-sm">{m.text}</p>
-
-          {m.linkMissing ? (
-            <Alert variant="destructive" className="mt-4">
-              <AlertTitle>This person's link can't be resent</AlertTitle>
-              <AlertDescription>
-                <p>
-                  It was made before links could be resent, or it has expired. Make a new one to
-                  send. Their old link will stop working.
-                </p>
-                <Form method="post" className="mt-3">
-                  <input type="hidden" name="id" value={m.id} />
-                  <Button type="submit" name="intent" value="newLink" size="sm" disabled={busy}>
-                    Make a new link
-                  </Button>
-                </Form>
-              </AlertDescription>
-            </Alert>
-          ) : (
-            m.href && (
-              <Button asChild size="lg" className="mt-5 w-full">
-                <a
-                  href={m.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => opened.submit({ intent: "opened", id: m.id }, { method: "post" })}
-                >
-                  Open WhatsApp
-                </a>
-              </Button>
-            )
-          )}
-
-          <div className="mt-6 border-t border-line pt-5">
-            <p className="text-sm font-medium">
-              {m.status === "opened" ? "You opened WhatsApp. What happened?" : "After sending:"}
+                <span className="mt-1 block text-xl wrap-break-word">{m.name}</span>
+              </>
+            }
+            description={
+              <span className="font-mono">
+                {m.phone} {m.language === "fr" ? "· French" : "· English"}
+              </span>
+            }
+          >
+            <p className="whitespace-pre-wrap wrap-break-word rounded-md bg-surface-alt p-4 text-sm">
+              {m.text}
             </p>
-            <Form method="post" className="mt-3 grid grid-cols-3 gap-2">
-              <input type="hidden" name="id" value={m.id} />
-              {RESULTS.map((r) => (
-                <Button
-                  key={r.intent}
-                  type="submit"
-                  name="intent"
-                  value={r.intent}
-                  variant={r.variant}
-                  disabled={busy}
-                  className="px-2"
-                >
-                  {r.label}
+
+            {m.linkMissing ? (
+              <Alert variant="destructive">
+                <AlertTitle>This person's link can't be resent</AlertTitle>
+                <AlertDescription>
+                  <p>
+                    It was made before links could be resent, or it has expired. Make a new one to
+                    send. Their old link will stop working.
+                  </p>
+                  <Form method="post" className="mt-3">
+                    <input type="hidden" name="id" value={m.id} />
+                    <Button type="submit" name="intent" value="newLink" size="sm" disabled={busy}>
+                      Make a new link
+                    </Button>
+                  </Form>
+                </AlertDescription>
+              </Alert>
+            ) : (
+              m.href && (
+                <Button asChild size="lg" className="w-full">
+                  <a
+                    href={m.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() =>
+                      opened.submit({ intent: "opened", id: m.id }, { method: "post" })
+                    }
+                  >
+                    Open WhatsApp
+                  </a>
                 </Button>
+              )
+            )}
+
+            <div className="grid gap-3 border-line border-t pt-5">
+              <p className="text-sm font-medium">
+                {m.status === "opened" ? "You opened WhatsApp. What happened?" : "After sending:"}
+              </p>
+              <Form method="post" className="grid grid-cols-3 gap-2">
+                <input type="hidden" name="id" value={m.id} />
+                {RESULTS.map((r) => (
+                  <Button
+                    key={r.intent}
+                    type="submit"
+                    name="intent"
+                    value={r.intent}
+                    variant={r.variant}
+                    disabled={busy}
+                    className="min-w-0 px-2"
+                  >
+                    <span className="truncate">{r.label}</span>
+                  </Button>
+                ))}
+              </Form>
+            </div>
+          </Panel>
+        )}
+
+        {batches.length > 0 && (
+          <Panel title="Batches" flush>
+            <ul className="divide-y divide-line">
+              {batches.map((b) => (
+                <li key={b.id} className="grid gap-2 px-5 py-4 text-sm sm:px-6">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="min-w-0 font-semibold wrap-break-word">{b.label}</span>
+                    <span className="shrink-0 text-ink-muted">
+                      {b.done} of {b.total} done
+                    </span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-surface-alt">
+                    <div
+                      className="h-full rounded-full bg-brand"
+                      style={{ width: `${Math.round((b.done / b.total) * 100)}%` }}
+                    />
+                  </div>
+                </li>
               ))}
-            </Form>
-          </div>
-        </section>
-      )}
-    </div>
+            </ul>
+          </Panel>
+        )}
+      </div>
+    </Page>
   );
 }

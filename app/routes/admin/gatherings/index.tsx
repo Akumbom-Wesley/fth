@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { listGatherings } from "~/common-ground/gatherings.server";
 import { gatheringState } from "~/common-ground/state";
 import { formatBamendaDateTime } from "~/common-ground/time";
+import { Empty, Page, PageHeader } from "~/components/admin/panel";
 import { StateBadge } from "~/components/admin/state-badge";
 import { Button } from "~/components/ui/button";
 import { getDb } from "~/db";
@@ -27,37 +28,35 @@ export async function loader() {
 export default function Gatherings({ loaderData }: Route.ComponentProps) {
   const { gatherings } = loaderData;
   return (
-    <div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Common Ground gatherings</h1>
-          <p className="mt-2 text-ink-muted">Set up each gathering and follow its applications.</p>
-        </div>
-        <Button asChild>
-          <Link to="/admin/gatherings/new">New gathering</Link>
-        </Button>
-      </div>
+    <Page width="wide">
+      <PageHeader
+        title="Common Ground gatherings"
+        description="Set up each gathering and follow its applications."
+        actions={
+          <Button asChild>
+            <Link to="/admin/gatherings/new">New gathering</Link>
+          </Button>
+        }
+      />
 
       {gatherings.length === 0 ? (
-        <p className="mt-8 rounded-lg border border-dashed border-line bg-surface p-8 text-center text-ink-muted">
-          No gatherings yet. Create the first one.
-        </p>
+        <Empty>No gatherings yet. Create the first one.</Empty>
       ) : (
-        <ul className="mt-8 grid gap-3">
+        <ul className="grid gap-3">
           {gatherings.map((g) => (
             <li key={g.id}>
               <Link
                 to={`/admin/gatherings/${g.id}`}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-surface p-5 transition-colors hover:border-brand"
+                className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-lg border border-line bg-surface px-5 py-4 transition-colors hover:border-brand sm:px-6"
               >
-                <div>
+                <div className="min-w-0">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
                     Common Ground #{g.number}
                   </p>
-                  <p className="mt-1 text-lg font-semibold">{g.title}</p>
+                  <p className="mt-1 truncate font-semibold">{g.title}</p>
                   <p className="text-sm text-ink-muted">{g.when}</p>
                 </div>
-                <div className="flex items-center gap-4 text-sm">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                   <span>
                     <strong>{g.seated}</strong>/{g.capacity} places
                   </span>
@@ -71,6 +70,6 @@ export default function Gatherings({ loaderData }: Route.ComponentProps) {
           ))}
         </ul>
       )}
-    </div>
+    </Page>
   );
 }

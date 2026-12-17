@@ -58,3 +58,12 @@ export function cleanUrl(input: string): string | null {
     return null;
   }
 }
+
+/** A name for comparing: lower case, no accents, single spaces. */
+export const nameKey = (name: string) =>
+  name
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();

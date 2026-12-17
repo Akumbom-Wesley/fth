@@ -15,6 +15,7 @@ import { queueEffects } from "~/common-ground/notify.server";
 import { gatheringState } from "~/common-ground/state";
 import { formatBamendaDateTime } from "~/common-ground/time";
 import { ApplicationStatus } from "~/components/admin/application-status";
+import { ActionStrip, Page, PageHeader, Panel } from "~/components/admin/panel";
 import { StateBadge } from "~/components/admin/state-badge";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
@@ -38,6 +39,10 @@ const OCCUPATION: Record<string, string> = {
   looking: "Looking for work",
   other: "Other",
 };
+
+/** Lines the first and last table columns up with the panel header. */
+const EDGE_CELLS =
+  "[&_tr>*:first-child]:pl-5 [&_tr>*:last-child]:pr-5 sm:[&_tr>*:first-child]:pl-6 sm:[&_tr>*:last-child]:pr-6";
 
 const timeFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -205,38 +210,40 @@ export default function GatheringDetail({ loaderData, actionData }: Route.Compon
   const busy = useNavigation().state === "submitting";
 
   return (
-    <div>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
-            Common Ground #{g.number}
-          </p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight">{g.title}</h1>
-          <p className="mt-2 text-ink-muted">
-            {g.when}
-            {g.venue ? ` · ${g.venue}` : ""}
-          </p>
-          <p className="text-sm text-ink-muted">
-            Applications: {g.opens} to {g.closes}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <StateBadge state={g.state} />
-          <Button asChild variant="outline" size="sm">
-            <Link to={`/admin/gatherings/${g.id}/edit`}>Edit</Link>
-          </Button>
-        </div>
-      </div>
+    <Page width="wide">
+      <PageHeader
+        eyebrow={`Common Ground #${g.number}`}
+        title={g.title}
+        description={
+          <>
+            <span className="block">
+              {g.when}
+              {g.venue ? ` · ${g.venue}` : ""}
+            </span>
+            <span className="block">
+              Applications: {g.opens} to {g.closes}
+            </span>
+          </>
+        }
+        actions={
+          <>
+            <StateBadge state={g.state} />
+            <Button asChild variant="outline" size="sm">
+              <Link to={`/admin/gatherings/${g.id}/edit`}>Edit</Link>
+            </Button>
+          </>
+        }
+      />
 
-      <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           ["Places", `${counts.seated} / ${g.capacity}`],
           ["Confirmed", String(loaderData.confirmedCount)],
           ["Waitlist", `${counts.waitlisted} / ${g.waitlistLimit}`],
           ["Happy to be filmed", String(consentCount)],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-lg border border-line bg-surface p-4">
-            <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-ink-muted">
+          <div key={label} className="min-w-0 rounded-lg border border-line bg-surface p-4">
+            <dt className="truncate text-xs font-semibold uppercase tracking-[0.1em] text-ink-muted">
               {label}
             </dt>
             <dd className="mt-1 text-2xl font-semibold">{value}</dd>
@@ -244,40 +251,8 @@ export default function GatheringDetail({ loaderData, actionData }: Route.Compon
         ))}
       </dl>
 
-      {!g.started && (
-        <section className="mt-6 rounded-lg border border-line bg-surface p-4 text-sm">
-          <p className="text-ink-muted">
-            {g.confirmationsStarted
-              ? `Confirmations started ${g.confirmationsStarted}.`
-              : "Everyone with a place is asked to confirm 48 hours before."}{" "}
-            No answer by the day before at 18:00:{" "}
-            <strong>
-              {g.policy === "release" ? "place goes to the waitlist" : "the team decides"}
-            </strong>
-            .{!g.hasGroup && " No WhatsApp group link yet (add it in Edit)."}
-          </p>
-          <Form method="post" className="mt-3 flex flex-wrap gap-2">
-            {!g.confirmationsStarted && (
-              <Button type="submit" name="intent" value="askConfirm" size="sm" disabled={busy}>
-                Ask everyone to confirm now
-              </Button>
-            )}
-            <Button
-              type="submit"
-              name="intent"
-              value="hourly"
-              variant="outline"
-              size="sm"
-              disabled={busy}
-            >
-              Run the hourly check now
-            </Button>
-          </Form>
-        </section>
-      )}
-
       {actionData && "notice" in actionData && actionData.notice && (
-        <Alert className="mt-8">
+        <Alert>
           <AlertDescription>
             {actionData.notice}{" "}
             <Link to="/admin/queue" className="font-semibold text-brand underline">
@@ -286,9 +261,8 @@ export default function GatheringDetail({ loaderData, actionData }: Route.Compon
           </AlertDescription>
         </Alert>
       )}
-
       {actionData && "link" in actionData && actionData.link && (
-        <Alert className="mt-8">
+        <Alert>
           <AlertTitle>New private link for {actionData.link.name}</AlertTitle>
           <AlertDescription>
             <p>Send this on WhatsApp. Their old link no longer works. It won't be shown again.</p>
@@ -302,7 +276,7 @@ export default function GatheringDetail({ loaderData, actionData }: Route.Compon
         </Alert>
       )}
       {actionData && "queued" in actionData && actionData.queued && (
-        <Alert className="mt-8">
+        <Alert>
           <AlertTitle>
             {actionData.queued.queued === 0
               ? "Nothing new to queue"
@@ -325,45 +299,84 @@ export default function GatheringDetail({ loaderData, actionData }: Route.Compon
         </Alert>
       )}
       {actionData && "error" in actionData && (
-        <Alert variant="destructive" className="mt-8">
+        <Alert variant="destructive">
           <AlertDescription>{actionData.error}</AlertDescription>
         </Alert>
       )}
 
-      <div className="mt-10 flex flex-wrap items-end justify-between gap-3">
-        <h2 className="text-xl font-semibold tracking-tight">Applications</h2>
-        {applications.length > 0 && (
-          <Form method="post" id="bulk" className="flex flex-wrap gap-2">
-            <Button
-              type="submit"
-              name="intent"
-              value="queueSelected"
-              variant="outline"
-              size="sm"
-              disabled={busy}
-            >
-              Send links to ticked
-            </Button>
-            <Button
-              type="submit"
-              name="intent"
-              value="queueAll"
-              variant="outline"
-              size="sm"
-              disabled={busy}
-            >
-              Send links to everyone
-            </Button>
-          </Form>
-        )}
-      </div>
-      {applications.length === 0 ? (
-        <p className="mt-4 rounded-lg border border-dashed border-line bg-surface p-8 text-center text-ink-muted">
-          No applications yet.
-        </p>
-      ) : (
-        <div className="mt-4 overflow-x-auto rounded-lg border border-line bg-surface">
-          <Table>
+      {!g.started && (
+        <Panel title="Confirming places">
+          <ActionStrip
+            title={
+              g.confirmationsStarted
+                ? `Confirmations started ${g.confirmationsStarted}.`
+                : "Everyone with a place is asked to confirm 48 hours before."
+            }
+            text={
+              <>
+                No answer by the day before at 18:00:{" "}
+                <strong className="text-ink">
+                  {g.policy === "release" ? "place goes to the waitlist" : "the team decides"}
+                </strong>
+                .{!g.hasGroup && " No WhatsApp group link yet (add it in Edit)."}
+              </>
+            }
+          >
+            <Form method="post" className="flex flex-wrap gap-2 sm:justify-end">
+              {!g.confirmationsStarted && (
+                <Button type="submit" name="intent" value="askConfirm" size="sm" disabled={busy}>
+                  Ask everyone to confirm now
+                </Button>
+              )}
+              <Button
+                type="submit"
+                name="intent"
+                value="hourly"
+                variant="outline"
+                size="sm"
+                disabled={busy}
+              >
+                Run the hourly check now
+              </Button>
+            </Form>
+          </ActionStrip>
+        </Panel>
+      )}
+
+      <Panel
+        title="Applications"
+        flush
+        aside={
+          applications.length > 0 && (
+            <Form method="post" id="bulk" className="flex flex-wrap gap-2">
+              <Button
+                type="submit"
+                name="intent"
+                value="queueSelected"
+                variant="outline"
+                size="sm"
+                disabled={busy}
+              >
+                Send links to ticked
+              </Button>
+              <Button
+                type="submit"
+                name="intent"
+                value="queueAll"
+                variant="outline"
+                size="sm"
+                disabled={busy}
+              >
+                Send links to everyone
+              </Button>
+            </Form>
+          )
+        }
+      >
+        {applications.length === 0 ? (
+          <p className="p-8 text-center text-sm text-ink-muted">No applications yet.</p>
+        ) : (
+          <Table className={EDGE_CELLS}>
             <TableHeader>
               <TableRow>
                 <TableHead className="w-10">
@@ -390,7 +403,7 @@ export default function GatheringDetail({ loaderData, actionData }: Route.Compon
                       value={a.id}
                       form="bulk"
                       aria-label={`Tick ${a.name}`}
-                      className="size-5 accent-brand"
+                      className="block size-5 accent-brand"
                     />
                   </TableCell>
                   <TableCell className="font-medium">
@@ -409,7 +422,7 @@ export default function GatheringDetail({ loaderData, actionData }: Route.Compon
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-ink-muted">{a.applied}</TableCell>
                   <TableCell>
-                    <Form method="post" className="flex gap-1">
+                    <Form method="post" className="flex justify-end gap-1">
                       <input type="hidden" name="applicationId" value={a.id} />
                       <Button
                         type="submit"
@@ -438,8 +451,8 @@ export default function GatheringDetail({ loaderData, actionData }: Route.Compon
               ))}
             </TableBody>
           </Table>
-        </div>
-      )}
-    </div>
+        )}
+      </Panel>
+    </Page>
   );
 }

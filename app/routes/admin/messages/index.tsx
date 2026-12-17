@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { Page, PageHeader } from "~/components/admin/panel";
 import { getDb } from "~/db";
 import { listTemplates } from "~/messages/queue.server";
 import type { Route } from "./+types/index";
@@ -19,28 +20,29 @@ export async function loader() {
 
 export default function Messages({ loaderData }: Route.ComponentProps) {
   return (
-    <div>
-      <h1 className="text-3xl font-semibold tracking-tight">Messages</h1>
-      <p className="mt-2 max-w-prose text-ink-muted">
-        The WhatsApp messages the send queue uses, in English and French. Each person gets the
-        version in the language they applied in.
-      </p>
-      <ul className="mt-8 grid gap-3">
+    <Page width="wide">
+      <PageHeader
+        title="Messages"
+        description="The WhatsApp messages the send queue uses, in English and French. Each person gets the version in the language they applied in."
+      />
+      <ul className="grid gap-3">
         {loaderData.templates.map((t) => (
           <li key={t.key}>
             <Link
               to={`/admin/messages/${t.key}`}
-              className="block rounded-lg border border-line bg-surface p-5 transition-colors hover:border-brand"
+              className="block rounded-lg border border-line bg-surface px-5 py-4 transition-colors hover:border-brand sm:px-6"
             >
-              <div className="flex items-center justify-between gap-3">
-                <p className="font-semibold">{t.label}</p>
-                <span className="text-xs text-ink-muted">Version {t.version}</span>
+              <div className="flex items-baseline justify-between gap-3">
+                <p className="min-w-0 truncate font-semibold">{t.label}</p>
+                <span className="shrink-0 text-xs text-ink-muted">Version {t.version}</span>
               </div>
-              <p className="mt-2 line-clamp-2 text-sm text-ink-muted">{t.preview}</p>
+              <p className="mt-1 line-clamp-2 wrap-break-word text-sm text-ink-muted">
+                {t.preview}
+              </p>
             </Link>
           </li>
         ))}
       </ul>
-    </div>
+    </Page>
   );
 }

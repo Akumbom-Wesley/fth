@@ -16,10 +16,10 @@
 | 7.6 | **Team side** | Fill in the recording details, upload the promo pack and photos, choose what the guest sees and when |
 
 ## Acceptance criteria (Akumbom checks these on the test address, then production)
-- [ ] The team fills in the recording details and sends the guest page from the guest's admin page.
-- [ ] The guest page shows the date, time, venue, what to bring, the brief and (when ticked) the questions, in the guest's language.
-- [ ] "I'll be there" marks the guest as confirmed on the board and in their history. Changing the date clears it.
-- [ ] After the recording the page thanks the guest and shows the review form.
+- [x] The team fills in the recording details and sends the guest page from the guest's admin page.
+- [x] The guest page shows the date, time, venue, what to bring, the brief and (when ticked) the questions, in the guest's language.
+- [x] "I'll be there" marks the guest as confirmed on the board and in their history. Changing the date clears it.
+- [x] After the recording the page thanks the guest and shows the review form.
 - [ ] Posters, cards, photos and the episode link appear for the guest when the team allows it (PR B).
 - [ ] Every team change is in the audit log.
 
@@ -28,5 +28,8 @@
 - **One link, reused:** the review link becomes the guest page, so there is one link per guest to send, resend or replace.
 - **The recording date moves** from the Pipeline box to the new "Recording and guest page" box, next to the time and venue.
 - **The question guide is hidden by default.** The team ticks "Show the question guide to the guest" when it's ready.
-- **Split:** PR A is 7.1 to 7.3 and 7.5; PR B is 7.4 and the uploads in 7.6.
+- **Split:** PR A (#21, merged 17 Dec 2026) is 7.1 to 7.3 and 7.5; PR B is 7.4 and the uploads in 7.6.
+- **From testing PR A** (17 Dec 2026): "I'll be there" moves the card to Booked from any column; a guest with no episode can be deleted from the board; the guest link rows have labels instead of example text.
+- **Who sees what, when (PR B):** posters and cards default to "when the episode is published", so nothing leaks before release; photos default to "now". The team can change either per guest.
+- **Uploads:** up to 10 images at a time, each up to 8 MB, stored in R2 under `guests/<id>/assets/`. Big photo sets can be a Google Drive link instead.
 - **CI moved to Cloudflare** (17 Dec 2026): GitHub Actions stopped starting because the GitHub account's billing was locked after a coupon expired, and making the repository public did not help. The GitHub workflow is turned off. Every Cloudflare build now runs lint, the type check and the tests first; if any fails, nothing is migrated or deployed.

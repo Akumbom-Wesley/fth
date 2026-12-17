@@ -15,6 +15,7 @@ import { Form, Link, redirect, useNavigation } from "react-router";
 import { teamMemberContext } from "~/auth/session.server";
 import { countsFor, nextPublicGathering } from "~/common-ground/gatherings.server";
 import { formatBamendaDateTime } from "~/common-ground/time";
+import { Page, PageHeader, Panel } from "~/components/admin/panel";
 import { getDb, schema } from "~/db";
 import { actorLabel, LABELS } from "~/lib/audit-labels";
 import { cn } from "~/lib/utils";
@@ -246,6 +247,11 @@ function Stat({
   );
 }
 
+const ACTION =
+  "flex min-w-0 items-center gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm font-semibold transition-colors hover:border-brand hover:text-brand";
+const ACTION_ICON =
+  "flex size-8 shrink-0 items-center justify-center rounded-md bg-brand-tint text-brand";
+
 function Action({
   to,
   icon: Icon,
@@ -257,14 +263,13 @@ function Action({
   label: string;
   external?: boolean;
 }) {
-  const className =
-    "flex items-center gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm font-semibold transition-colors hover:border-brand hover:text-brand";
+  const className = ACTION;
   const inner = (
     <>
-      <span className="flex size-8 items-center justify-center rounded-md bg-brand-tint text-brand">
+      <span className={ACTION_ICON}>
         <Icon className="size-4" aria-hidden="true" />
       </span>
-      {label}
+      <span className="min-w-0 truncate">{label}</span>
     </>
   );
   return external ? (
@@ -286,23 +291,19 @@ export default function Overview({ loaderData, actionData }: Route.ComponentProp
   const maxCol = Math.max(1, ...d.pipeline.columns.map((c) => c.n));
 
   return (
-    <div className="grid gap-8">
-      <div>
-        <p className="text-sm text-ink-muted">
-          {new Intl.DateTimeFormat("en-GB", {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            timeZone: "Africa/Douala",
-          }).format(new Date())}
-        </p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-          {greeting}, {d.firstName}
-        </h1>
-      </div>
+    <Page width="full">
+      <PageHeader
+        eyebrow={new Intl.DateTimeFormat("en-GB", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          timeZone: "Africa/Douala",
+        }).format(new Date())}
+        title={`${greeting}, ${d.firstName}`}
+      />
 
       {/* Statistics */}
-      <section aria-label="Statistics" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <section aria-label="Statistics" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
           tone="green"
           icon={Video}
@@ -344,16 +345,16 @@ export default function Overview({ loaderData, actionData }: Route.ComponentProp
       </section>
 
       {/* Quick actions */}
-      <section aria-labelledby="quick">
-        <h2 id="quick" className="text-sm font-semibold">
+      <section aria-labelledby="quick" className="grid gap-3">
+        <h2 id="quick" className="font-semibold">
           Quick actions
         </h2>
         {actionData?.notice && (
-          <p className="mt-2 rounded-md bg-brand-tint px-3 py-2 text-sm text-brand">
+          <p className="rounded-md bg-brand-tint px-3 py-2 text-sm text-brand">
             {actionData.notice}
           </p>
         )}
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <Action to="/admin/guests/new" icon={UserPlus} label="Add a prospect" />
           <Action to="/admin/guests/bulk" icon={ListPlus} label="Bulk guest requests" />
           <Action
@@ -370,34 +371,33 @@ export default function Overview({ loaderData, actionData }: Route.ComponentProp
             <button
               type="submit"
               disabled={busy}
-              className="flex w-full items-center gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-left text-sm font-semibold transition-colors hover:border-brand hover:text-brand disabled:opacity-60"
+              className={cn(ACTION, "w-full text-left disabled:opacity-60")}
             >
-              <span className="flex size-8 items-center justify-center rounded-md bg-brand-tint text-brand">
+              <span className={ACTION_ICON}>
                 <RefreshCw className={cn("size-4", busy && "animate-spin")} aria-hidden="true" />
               </span>
-              Check YouTube for new episodes
+              <span className="min-w-0 truncate">Check YouTube for new episodes</span>
             </button>
           </Form>
           <Action to="/" icon={ExternalLink} label="View the website" external />
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+      <div className={cn("grid gap-6", d.latest && "lg:grid-cols-[3fr_2fr] lg:items-start")}>
         {/* Pipeline at a glance */}
-        <section aria-labelledby="glance" className="rounded-lg border border-line bg-surface p-5">
-          <div className="flex items-center justify-between">
-            <h2 id="glance" className="text-sm font-semibold">
-              Guest pipeline
-            </h2>
-            <Link to="/admin/guests" className="text-xs font-semibold text-brand hover:underline">
+        <Panel
+          title="Guest pipeline"
+          aside={
+            <Link to="/admin/guests" className="text-sm font-semibold text-brand hover:underline">
               Open the board
             </Link>
-          </div>
-          <ul className="mt-4 grid gap-2.5">
+          }
+        >
+          <ul className="grid gap-2.5">
             {d.pipeline.columns.map((c) => (
               <li
                 key={c.title}
-                className="grid grid-cols-[9rem_1fr_2rem] items-center gap-3 text-sm"
+                className="grid grid-cols-[7rem_minmax(0,1fr)_2rem] items-center gap-3 text-sm sm:grid-cols-[9rem_minmax(0,1fr)_2rem]"
               >
                 <span className="truncate text-ink-muted">{c.title}</span>
                 <span className="h-2 overflow-hidden rounded-full bg-surface-alt">
@@ -411,7 +411,7 @@ export default function Overview({ loaderData, actionData }: Route.ComponentProp
             ))}
           </ul>
           {d.pipeline.next && (
-            <p className="mt-4 text-sm text-ink-muted">
+            <p className="text-sm text-ink-muted">
               Next recording:{" "}
               <Link
                 to={`/admin/guests/${d.pipeline.next.id}`}
@@ -422,65 +422,63 @@ export default function Overview({ loaderData, actionData }: Route.ComponentProp
               , {d.pipeline.next.day}
             </p>
           )}
-        </section>
+        </Panel>
 
         {/* Latest episode */}
         {d.latest && (
-          <section
-            aria-labelledby="latest"
-            className="overflow-hidden rounded-lg border border-line bg-surface"
+          <Panel
+            title={`Latest episode · ${d.latest.label}`}
+            aside={
+              <Link
+                to={`/admin/episodes/${d.latest.id}/edit`}
+                className="text-sm font-semibold text-brand hover:underline"
+              >
+                Edit episode
+              </Link>
+            }
           >
             {d.latest.thumb && (
               <img
                 src={d.latest.thumb}
                 alt=""
-                className="shimmer aspect-video w-full object-cover"
+                className="shimmer aspect-video w-full rounded-md object-cover"
               />
             )}
-            <div className="p-5">
-              <h2
-                id="latest"
-                className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted"
-              >
-                Latest episode · {d.latest.label}
-              </h2>
-              <p className="mt-1 font-semibold">{d.latest.title}</p>
+            <div className="min-w-0">
+              <p className="font-semibold wrap-break-word">{d.latest.title}</p>
               <p className="text-sm text-ink-muted">
                 {d.latest.guest}
                 {d.latest.views !== null ? ` · ${d.latest.views} views` : ""}
               </p>
-              <Link
-                to={`/admin/episodes/${d.latest.id}/edit`}
-                className="mt-3 inline-flex text-xs font-semibold text-brand hover:underline"
-              >
-                Edit episode
-              </Link>
             </div>
-          </section>
+          </Panel>
         )}
       </div>
 
       {/* Recent activity */}
-      <section aria-labelledby="activity" className="rounded-lg border border-line bg-surface p-5">
-        <div className="flex items-center justify-between">
-          <h2 id="activity" className="text-sm font-semibold">
-            Recent activity
-          </h2>
-          <Link to="/admin/audit" className="text-xs font-semibold text-brand hover:underline">
+      <Panel
+        title="Recent activity"
+        flush
+        aside={
+          <Link to="/admin/audit" className="text-sm font-semibold text-brand hover:underline">
             Full audit log
           </Link>
-        </div>
-        <ul className="mt-3 divide-y divide-line">
+        }
+      >
+        <ul className="divide-y divide-line">
           {d.activity.map((a, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: newest first, fixed list
-            <li key={i} className="flex flex-wrap items-baseline gap-x-3 py-2.5 text-sm">
+            <li
+              // biome-ignore lint/suspicious/noArrayIndexKey: newest first, fixed list
+              key={i}
+              className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-5 py-3 text-sm sm:px-6"
+            >
               <span className="w-28 shrink-0 text-ink-muted">{a.at}</span>
-              <span className="font-medium">{a.text}</span>
+              <span className="min-w-0 font-medium wrap-break-word">{a.text}</span>
               <span className="text-ink-muted">{a.who}</span>
             </li>
           ))}
         </ul>
-      </section>
-    </div>
+      </Panel>
+    </Page>
   );
 }

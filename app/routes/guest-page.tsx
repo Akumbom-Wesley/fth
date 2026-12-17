@@ -7,10 +7,21 @@ import { useContact } from "~/content/use-settings";
 import { getDb } from "~/db";
 import { type MessageKey, useT } from "~/i18n";
 import { pageMeta } from "~/lib/meta";
+import { guestAssets } from "~/podcast/assets.server";
 import { confirmAttendance } from "~/podcast/pipeline.server";
-import { formatDay, formatTime, lines, mapLink, portalPhase } from "~/podcast/portal";
+import {
+  type AssetKind,
+  canSee,
+  downloadName,
+  formatDay,
+  formatTime,
+  lines,
+  mapLink,
+  portalPhase,
+} from "~/podcast/portal";
 import { parseReviewForm } from "~/podcast/reviews";
 import { guestByLinkToken, saveGuestReview } from "~/podcast/reviews.server";
+import { thumbnailUrl } from "~/podcast/youtube";
 import type { Route } from "./+types/guest-page";
 
 /**
@@ -22,17 +33,49 @@ export const meta = ({ location }: Route.MetaArgs) =>
   pageMeta(location.pathname, "guestPage.metaTitle", undefined, { noindex: true });
 
 export async function loader({ params }: Route.LoaderArgs) {
-  const found = await guestByLinkToken(getDb(), params.token);
+  const db = getDb();
+  const found = await guestByLinkToken(db, params.token);
   if (!found) return data({ found: false as const }, { status: 404 });
   const lang = localeOf(params.lang);
   const g = found.guest;
   const r = found.review;
+  const ep = found.episode;
   const phase = portalPhase(g.status, g.recordingDate);
+  const published = ep?.status === "published";
+  const assets = phase === "after" ? await guestAssets(db, g.id) : [];
+  const counts: Partial<Record<AssetKind, number>> = {};
+  const files = assets.map((a) => {
+    counts[a.kind] = (counts[a.kind] ?? 0) + 1;
+    return {
+      id: a.id,
+      kind: a.kind,
+      url: a.url,
+      name: downloadName(a.kind, counts[a.kind] ?? 1, ep?.number ?? null, a.key),
+    };
+  });
+  const promoOk = canSee(g.promoVisible, published);
+  const photosOk = canSee(g.photosVisible, published);
+  const promo = files.filter((f) => f.kind !== "photo");
+  const photos = files.filter((f) => f.kind === "photo");
   return {
     found: true as const,
     name: g.name,
     photo: g.photo,
-    episode: found.episode,
+    episode: ep ? { label: ep.label, title: ep.title } : null,
+    video:
+      published && ep?.videoId
+        ? {
+            id: ep.videoId,
+            title: ep.title,
+            thumb: thumbnailUrl(ep.videoId, "large"),
+            href: `${lang === "fr" ? "/fr" : ""}/episodes/${ep.slug}`,
+          }
+        : null,
+    promo: promoOk ? promo : [],
+    promoLater: !promoOk && promo.length > 0,
+    photos: photosOk ? photos : [],
+    drive: photosOk ? g.driveUrl : "",
+    photosLater: !photosOk && (photos.length > 0 || Boolean(g.driveUrl)),
     phase,
     prep: {
       day: g.recordingDate ? formatDay(g.recordingDate, lang) : null,
@@ -199,6 +242,8 @@ export default function GuestPage({ loaderData, actionData }: Route.ComponentPro
           </section>
         )}
 
+        {!before && <AfterRecording d={loaderData} />}
+
         {loaderData.showReview && (
           <ReviewSection loaderData={loaderData} actionData={actionData} busy={busy} />
         )}
@@ -206,6 +251,8 @@ export default function GuestPage({ loaderData, actionData }: Route.ComponentPro
     </>
   );
 }
+
+import { AfterRecording } from "~/components/podcast/guest-after";
 
 type Loaded = Extract<Route.ComponentProps["loaderData"], { found: true }>;
 

@@ -3,6 +3,7 @@ import { teamMemberContext } from "~/auth/session.server";
 import { parseGatheringForm } from "~/common-ground/gathering-form.server";
 import { createGathering, numberTaken } from "~/common-ground/gatherings.server";
 import { GatheringForm } from "~/components/admin/gathering-form";
+import { Page, PageHeader } from "~/components/admin/panel";
 import { getDb, schema } from "~/db";
 import { logAudit, requestIp } from "~/lib/audit.server";
 import type { Route } from "./+types/new";
@@ -42,14 +43,16 @@ export async function action({ request, context }: Route.ActionArgs) {
 
 export default function NewGathering({ loaderData, actionData }: Route.ComponentProps) {
   return (
-    <div>
-      <h1 className="text-3xl font-semibold tracking-tight">New gathering</h1>
-      <p className="mt-2 mb-8 text-ink-muted">Saved as a draft until you choose Published.</p>
+    <Page width="form">
+      <PageHeader
+        title="New gathering"
+        description="Saved as a draft until you choose Published."
+      />
       <GatheringForm
         values={actionData?.values ?? loaderData.defaults}
         errors={actionData?.errors ?? {}}
         submitLabel="Create gathering"
       />
-    </div>
+    </Page>
   );
 }

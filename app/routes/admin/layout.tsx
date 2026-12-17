@@ -21,7 +21,15 @@ import {
   X,
 } from "lucide-react";
 import { type ComponentType, useEffect, useState } from "react";
-import { Form, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from "react-router";
+import {
+  Form,
+  Link,
+  NavLink,
+  Outlet,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router";
 import { requireTeamMember, teamMemberContext } from "~/auth/session.server";
 import { Logo } from "~/components/brand/logo";
 import { getDb } from "~/db";
@@ -59,11 +67,15 @@ export async function loader({ context }: Route.LoaderArgs) {
   };
 }
 
+type SubItem = { to: string; label: string; end?: boolean };
+
 type Item = {
   to: string;
   label: string;
   icon: ComponentType<{ className?: string }>;
   end?: boolean;
+  /** Shown under the item while you are in that section. */
+  children?: SubItem[];
 };
 
 /** The side menu, in groups. */
@@ -72,18 +84,68 @@ const MENU: { title?: string; items: Item[] }[] = [
   {
     title: "Podcast",
     items: [
-      { to: "/admin/episodes", label: "Episodes", icon: Video },
-      { to: "/admin/guests", label: "Guests", icon: UsersRound },
-      { to: "/admin/reviews", label: "Reviews", icon: Star },
+      {
+        to: "/admin/episodes",
+        label: "Episodes",
+        icon: Video,
+        children: [
+          { to: "/admin/episodes", label: "All episodes", end: true },
+          { to: "/admin/episodes/new", label: "New episode" },
+        ],
+      },
+      {
+        to: "/admin/guests",
+        label: "Guests",
+        icon: UsersRound,
+        children: [
+          { to: "/admin/guests", label: "Board", end: true },
+          { to: "/admin/guests/new", label: "Add a prospect" },
+          { to: "/admin/guests/bulk", label: "Bulk requests" },
+        ],
+      },
+      {
+        to: "/admin/reviews",
+        label: "Reviews",
+        icon: Star,
+        children: [
+          { to: "/admin/reviews", label: "Waiting", end: true },
+          { to: "/admin/reviews?tab=approved", label: "Approved" },
+          { to: "/admin/reviews?tab=hidden", label: "Hidden" },
+        ],
+      },
     ],
   },
   {
     title: "Website",
-    items: [{ to: "/admin/website", label: "Website CMS", icon: Globe }],
+    items: [
+      {
+        to: "/admin/website",
+        label: "Website CMS",
+        icon: Globe,
+        children: [
+          { to: "/admin/website", label: "Overview", end: true },
+          { to: "/admin/website/settings/brand", label: "Brand and logo" },
+          { to: "/admin/website/settings/menus", label: "Menus" },
+          { to: "/admin/website/settings/home", label: "Home page layout" },
+          { to: "/admin/website/settings/contact", label: "Contact and social" },
+          { to: "/admin/website/settings/announcement", label: "Announcement bar" },
+        ],
+      },
+    ],
   },
   {
     title: "Common Ground",
-    items: [{ to: "/admin/gatherings", label: "Gatherings", icon: CalendarDays }],
+    items: [
+      {
+        to: "/admin/gatherings",
+        label: "Gatherings",
+        icon: CalendarDays,
+        children: [
+          { to: "/admin/gatherings", label: "All gatherings", end: true },
+          { to: "/admin/gatherings/new", label: "New gathering" },
+        ],
+      },
+    ],
   },
   {
     title: "WhatsApp",
@@ -123,6 +185,12 @@ function BackButton() {
     <button
       type="button"
       onClick={() => {
+        // Guest tabs are one place: Back leaves the guest, to the board.
+        const parts = pathname.split("/");
+        if (parts[2] === "guests" && parts[3] && parts[3] !== "new" && parts[3] !== "bulk") {
+          navigate("/admin/guests");
+          return;
+        }
         const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
         if (idx > 0) navigate(-1);
         else navigate(parentPath(pathname));
@@ -135,6 +203,23 @@ function BackButton() {
   );
 }
 
+/**
+ * Which submenu entry is the current page. Entries with "?tab=..." (Reviews)
+ * compare the query too; the others ignore it.
+ */
+function subActive(siblings: SubItem[], sub: SubItem, pathname: string, search: string) {
+  const [path, query = ""] = sub.to.split("?");
+  const byQuery = siblings.some((s) => s.to.includes("?"));
+  const here = pathname.replace(/\/+$/, "") || "/";
+  const pathOk = sub.end ? here === path : here === path || here.startsWith(`${path}/`);
+  if (!pathOk) return false;
+  if (!byQuery) return true;
+  return new URLSearchParams(search).toString() === new URLSearchParams(query).toString();
+}
+
+const inSection = (pathname: string, to: string) =>
+  pathname === to || pathname.startsWith(`${to}/`);
+
 function SideMenu({
   waiting,
   reviewsPending = 0,
@@ -146,6 +231,7 @@ function SideMenu({
   member: { name: string; email: string } | null;
   onNavigate?: () => void;
 }) {
+  const { pathname, search } = useLocation();
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center gap-3 border-b border-line px-5">
@@ -191,6 +277,31 @@ function SideMenu({
                       </span>
                     )}
                   </NavLink>
+                  {item.children && inSection(pathname, item.to) && (
+                    <ul className="mt-0.5 mb-1 ml-[1.15rem] grid gap-0.5 border-line border-l pl-3">
+                      {item.children.map((sub) => (
+                        <li key={sub.to}>
+                          <Link
+                            to={sub.to}
+                            onClick={onNavigate}
+                            aria-current={
+                              subActive(item.children ?? [], sub, pathname, search)
+                                ? "page"
+                                : undefined
+                            }
+                            className={cn(
+                              "flex min-h-8 items-center rounded-md px-2.5 text-[13px] transition-colors",
+                              subActive(item.children ?? [], sub, pathname, search)
+                                ? "font-semibold text-brand"
+                                : "text-ink-muted hover:bg-surface-alt hover:text-ink",
+                            )}
+                          >
+                            {sub.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ul>
@@ -298,6 +409,14 @@ const SUB_PAGE: Record<string, string> = {
   new: "New",
   bulk: "Bulk requests",
   edit: "Edit",
+  recording: "Recording",
+  after: "After the recording",
+  profile: "Profile",
+  brand: "Brand and logo",
+  menus: "Menus",
+  home: "Home page layout",
+  contact: "Contact and social",
+  announcement: "Announcement bar",
 };
 
 /** "Guests / Bulk requests": the menu section, then the page inside it. */

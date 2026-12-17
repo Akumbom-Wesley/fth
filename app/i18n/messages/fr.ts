@@ -371,6 +371,22 @@ export const fr: Messages = {
   "guestPage.questionsHelp":
     "Un guide, pas un script. La conversation peut aller là où elle doit aller.",
   "guestPage.reviewTitle": "Comment s'est passé votre moment avec nous ?",
+  "guestPage.episodeTitle": "Votre épisode",
+  "guestPage.episodeLink": "Ouvrir la page de l'épisode",
+  "guestPage.promoTitle": "Votre kit de promotion",
+  "guestPage.promoHelp":
+    "Téléchargez-les et partagez-les sur votre statut, vos pages et vos groupes.",
+  "guestPage.promoLater":
+    "Vos affiches et cartes apparaîtront ici dès la publication de votre épisode.",
+  "guestPage.kind.poster": "Affiche",
+  "guestPage.kind.quote": "Carte citation",
+  "guestPage.kind.scripture": "Carte verset",
+  "guestPage.photosTitle": "Photos de la séance",
+  "guestPage.photosLater": "Vos photos apparaîtront ici dès la publication de votre épisode.",
+  "guestPage.drive": "Toutes les photos sur Google Drive",
+  "guestPage.download": "Télécharger",
+  "guestPage.view": "Voir en grand",
+  "guestPage.close": "Fermer",
 
   "error.notFoundTitle": "Page introuvable",
   "error.notFoundBody":

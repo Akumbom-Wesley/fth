@@ -1,5 +1,7 @@
 import { data, Form, redirect, useNavigation } from "react-router";
 import { teamMemberContext } from "~/auth/session.server";
+import { Notice, Page, PageHeader, Panel } from "~/components/admin/panel";
+import { Field } from "~/components/forms/field";
 import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -16,6 +18,7 @@ import {
 import { getDb } from "~/db";
 import { en, fr, type MessageKey } from "~/i18n";
 import { logAudit, requestIp } from "~/lib/audit.server";
+import { cn } from "~/lib/utils";
 import type { Route } from "./+types/group";
 
 export const meta = () => [{ title: "Website CMS | Team" }];
@@ -144,26 +147,23 @@ export default function EditGroup({ loaderData, actionData }: Route.ComponentPro
   const drafts = texts.filter((t) => t.hasDraft).length;
 
   return (
-    <div className="max-w-5xl">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{group.title}</h1>
-          <p className="mt-1 text-sm text-ink-muted">{group.description}</p>
-        </div>
-        {drafts > 0 && (
-          <Badge className="bg-amber-500 text-white hover:bg-amber-500">
-            {drafts} draft{drafts === 1 ? "" : "s"} not published
-          </Badge>
-        )}
-      </div>
+    <Page width="wide">
+      <PageHeader
+        eyebrow="Website CMS"
+        title={group.title}
+        description={group.description}
+        actions={
+          drafts > 0 && (
+            <Badge className="bg-amber-500 text-white hover:bg-amber-500">
+              {drafts} draft{drafts === 1 ? "" : "s"} not published
+            </Badge>
+          )
+        }
+      />
 
-      {actionData && "notice" in actionData && (
-        <Alert className="mt-5">
-          <AlertDescription>{actionData.notice}</AlertDescription>
-        </Alert>
-      )}
+      <Notice result={actionData} />
       {Object.keys(errors).length > 0 && (
-        <Alert variant="destructive" className="mt-5">
+        <Alert variant="destructive">
           <AlertDescription>
             Some texts need a fix. They're marked below. Nothing was saved.
           </AlertDescription>
@@ -171,23 +171,31 @@ export default function EditGroup({ loaderData, actionData }: Route.ComponentPro
       )}
 
       {history && (
-        <section className="mt-5 rounded-lg border border-line bg-surface p-4">
-          <h2 className="text-sm font-semibold">
-            Earlier versions of <span className="font-mono">{history.key}</span>
-          </h2>
+        <Panel
+          title={
+            <>
+              Earlier versions of <span className="break-all font-mono">{history.key}</span>
+            </>
+          }
+        >
           {history.versions.length === 0 ? (
-            <p className="mt-2 text-sm text-ink-muted">Never published yet.</p>
+            <p className="text-sm text-ink-muted">Never published yet.</p>
           ) : (
-            <ul className="mt-3 grid gap-2">
+            <ul className="grid gap-3">
               {history.versions.map((v) => (
-                <li key={v.id} className="rounded-md bg-surface-alt p-3 text-sm">
-                  <p className="text-xs text-ink-muted">
-                    {v.at}
-                    {v.by ? ` · ${v.by}` : ""}
-                  </p>
-                  <p className="mt-1">{v.en ?? "(original wording)"}</p>
-                  <p className="mt-1 text-ink-muted">{v.fr ?? "(texte d'origine)"}</p>
-                  <Form method="post" className="mt-2">
+                <li
+                  key={v.id}
+                  className="grid gap-3 rounded-md bg-surface-alt p-4 text-sm sm:grid-cols-[1fr_auto] sm:items-start"
+                >
+                  <div className="grid min-w-0 gap-1 break-words">
+                    <p className="text-xs text-ink-muted">
+                      {v.at}
+                      {v.by ? ` · ${v.by}` : ""}
+                    </p>
+                    <p>{v.en ?? "(original wording)"}</p>
+                    <p className="text-ink-muted">{v.fr ?? "(texte d'origine)"}</p>
+                  </div>
+                  <Form method="post">
                     <input type="hidden" name="historyId" value={v.id} />
                     <Button
                       type="submit"
@@ -204,23 +212,32 @@ export default function EditGroup({ loaderData, actionData }: Route.ComponentPro
               ))}
             </ul>
           )}
-        </section>
+        </Panel>
       )}
 
-      <Form method="post" className="mt-6 grid gap-3">
+      <Form method="post" className="grid gap-4">
         {texts.map((t) => (
           <fieldset
             key={t.key}
-            className={`rounded-lg border bg-surface p-4 ${errors[t.key] ? "border-destructive" : t.hasDraft ? "border-amber-300" : "border-line"}`}
+            className={cn(
+              "grid min-w-0 gap-4 rounded-lg border bg-surface p-5 sm:p-6",
+              errors[t.key]
+                ? "border-destructive"
+                : t.hasDraft
+                  ? "border-amber-300"
+                  : "border-line",
+            )}
           >
             <legend className="sr-only">{t.key}</legend>
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-mono text-ink-muted">{t.key}</span>
-              {t.hasDraft && (
-                <Badge className="bg-amber-500 text-white hover:bg-amber-500">Draft</Badge>
-              )}
-              {t.edited && !t.hasDraft && <Badge variant="secondary">Edited</Badge>}
-              <span className="ml-auto flex gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <span className="min-w-0 break-all font-mono text-ink-muted">{t.key}</span>
+                {t.hasDraft && (
+                  <Badge className="bg-amber-500 text-white hover:bg-amber-500">Draft</Badge>
+                )}
+                {t.edited && !t.hasDraft && <Badge variant="secondary">Edited</Badge>}
+              </div>
+              <div className="flex shrink-0 items-center gap-4">
                 <a href={`?history=${t.key}`} className="font-semibold text-brand hover:underline">
                   History
                 </a>
@@ -235,41 +252,37 @@ export default function EditGroup({ loaderData, actionData }: Route.ComponentPro
                     Back to original
                   </label>
                 )}
-              </span>
+              </div>
             </div>
-            <div className="mt-2 grid gap-3 md:grid-cols-2">
-              <label
-                htmlFor={`en-${t.key}`}
-                className="grid gap-1 text-xs font-semibold text-ink-muted"
-              >
-                English
-                <Textarea
-                  id={`en-${t.key}`}
-                  name={`en:${t.key}`}
-                  defaultValue={t.en}
-                  rows={Math.min(8, Math.max(1, Math.ceil(t.en.length / 70)))}
-                  className="min-h-0 text-sm font-normal text-ink"
-                />
-              </label>
-              <label
-                htmlFor={`fr-${t.key}`}
-                className="grid gap-1 text-xs font-semibold text-ink-muted"
-              >
-                French
-                <Textarea
-                  id={`fr-${t.key}`}
-                  name={`fr:${t.key}`}
-                  defaultValue={t.fr}
-                  rows={Math.min(8, Math.max(1, Math.ceil(t.fr.length / 70)))}
-                  className="min-h-0 text-sm font-normal text-ink"
-                />
-              </label>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field id={`en-${t.key}`} label="English">
+                {(a) => (
+                  <Textarea
+                    {...a}
+                    name={`en:${t.key}`}
+                    defaultValue={t.en}
+                    rows={Math.min(8, Math.max(1, Math.ceil(t.en.length / 70)))}
+                    className="min-h-0 text-sm"
+                  />
+                )}
+              </Field>
+              <Field id={`fr-${t.key}`} label="French">
+                {(a) => (
+                  <Textarea
+                    {...a}
+                    name={`fr:${t.key}`}
+                    defaultValue={t.fr}
+                    rows={Math.min(8, Math.max(1, Math.ceil(t.fr.length / 70)))}
+                    className="min-h-0 text-sm"
+                  />
+                )}
+              </Field>
             </div>
-            {errors[t.key] && <p className="mt-2 text-sm text-destructive">{errors[t.key]}</p>}
+            {errors[t.key] && <p className="text-sm text-destructive">{errors[t.key]}</p>}
           </fieldset>
         ))}
 
-        <div className="sticky bottom-0 -mx-1 flex flex-wrap gap-2 border-t border-line bg-surface-alt/95 px-1 py-3 backdrop-blur">
+        <div className="sticky bottom-0 z-10 flex flex-wrap gap-2 border-line border-t bg-surface-alt/95 py-4 backdrop-blur">
           <Button type="submit" name="intent" value="save" disabled={busy}>
             Save draft
           </Button>
@@ -295,6 +308,6 @@ export default function EditGroup({ loaderData, actionData }: Route.ComponentPro
           )}
         </div>
       </Form>
-    </div>
+    </Page>
   );
 }

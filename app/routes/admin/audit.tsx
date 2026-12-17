@@ -1,4 +1,5 @@
 import { desc, eq } from "drizzle-orm";
+import { Empty, Page, PageHeader, Panel } from "~/components/admin/panel";
 import { Badge } from "~/components/ui/badge";
 import {
   Table,
@@ -42,6 +43,10 @@ function describe(details: string | null): string {
   }
 }
 
+/** Lines the first and last table columns up with the panel header. */
+const EDGE_CELLS =
+  "[&_tr>*:first-child]:pl-5 [&_tr>*:last-child]:pr-5 sm:[&_tr>*:first-child]:pl-6 sm:[&_tr>*:last-child]:pr-6";
+
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "medium",
   timeStyle: "short",
@@ -51,19 +56,17 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 export default function AuditLog({ loaderData }: Route.ComponentProps) {
   const { rows } = loaderData;
   return (
-    <div>
-      <h1 className="text-3xl font-semibold tracking-tight">Audit log</h1>
-      <p className="mt-2 max-w-prose text-ink-muted">
-        The latest 100 events, newest first. Times are Bamenda time.
-      </p>
+    <Page width="wide">
+      <PageHeader
+        title="Audit log"
+        description="The latest 100 events, newest first. Times are Bamenda time."
+      />
 
       {rows.length === 0 ? (
-        <p className="mt-8 rounded-lg border border-dashed border-line bg-surface p-8 text-center text-ink-muted">
-          Nothing recorded yet.
-        </p>
+        <Empty>Nothing recorded yet.</Empty>
       ) : (
-        <div className="mt-8 overflow-x-auto rounded-lg border border-line bg-surface">
-          <Table>
+        <Panel title="Events" flush>
+          <Table className={EDGE_CELLS}>
             <TableHeader>
               <TableRow>
                 <TableHead>When</TableHead>
@@ -84,13 +87,15 @@ export default function AuditLog({ loaderData }: Route.ComponentProps) {
                     </Badge>
                   </TableCell>
                   <TableCell>{actorLabel(r.actorType, r.memberName)}</TableCell>
-                  <TableCell className="text-ink-muted">{describe(r.details)}</TableCell>
+                  <TableCell className="min-w-64 whitespace-normal wrap-break-word text-ink-muted">
+                    {describe(r.details)}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
-        </div>
+        </Panel>
       )}
-    </div>
+    </Page>
   );
 }

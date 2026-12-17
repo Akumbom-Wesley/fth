@@ -1,5 +1,6 @@
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { teamMemberContext } from "~/auth/session.server";
+import { Notice, Page, PageHeader, Panel } from "~/components/admin/panel";
 import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -81,50 +82,42 @@ export default function Episodes({ loaderData, actionData }: Route.ComponentProp
   const busy = useNavigation().state !== "idle";
 
   return (
-    <div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Episodes</h1>
-          <p className="mt-2 text-ink-muted">
-            Every new full-length YouTube video becomes a published episode on its own, within the
-            hour. Shorts never do. Open an episode to add the guest's role and bio, or set it to
-            Draft to hide it.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Form method="post">
-            <Button type="submit" name="intent" value="sync" variant="outline" disabled={busy}>
-              Check YouTube now
+    <Page width="wide">
+      <PageHeader
+        title="Episodes"
+        description="Every new full-length YouTube video becomes a published episode on its own, within the hour. Shorts never do. Open an episode to add the guest's role and bio, or set it to Draft to hide it."
+        actions={
+          <>
+            <Form method="post">
+              <Button type="submit" name="intent" value="sync" variant="outline" disabled={busy}>
+                Check YouTube now
+              </Button>
+            </Form>
+            <Button asChild>
+              <Link to="/admin/episodes/new">New episode</Link>
             </Button>
-          </Form>
-          <Button asChild>
-            <Link to="/admin/episodes/new">New episode</Link>
-          </Button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
-      {actionData && "notice" in actionData && (
-        <Alert className="mt-6">
-          <AlertDescription>{actionData.notice}</AlertDescription>
-        </Alert>
-      )}
+      <Notice result={actionData} />
       {actionData && "error" in actionData && (
-        <Alert variant="destructive" className="mt-6">
+        <Alert variant="destructive">
           <AlertDescription>{actionData.error}</AlertDescription>
         </Alert>
       )}
 
       {videos.length > 0 && (
-        <section className="mt-8">
-          <h2 className="text-xl font-semibold tracking-tight">Not yet on the website</h2>
-          <p className="mt-1 text-sm text-ink-muted">
-            Turn each one into an episode, or set it aside if it isn't one (a trailer, for example).
-          </p>
-          <ul className="mt-4 grid gap-3">
+        <Panel
+          title="Not yet on the website"
+          description="Turn each one into an episode, or set it aside if it isn't one (a trailer, for example)."
+          flush
+        >
+          <ul className="divide-y divide-line">
             {videos.map((v) => (
               <li
                 key={v.videoId}
-                className="flex flex-wrap items-center gap-4 rounded-lg border border-line bg-surface p-3"
+                className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4 sm:px-6"
               >
                 <img
                   src={v.thumb}
@@ -132,16 +125,16 @@ export default function Episodes({ loaderData, actionData }: Route.ComponentProp
                   width={160}
                   height={90}
                   loading="lazy"
-                  className="shimmer aspect-video w-32 rounded object-cover"
+                  className="shimmer aspect-video w-28 shrink-0 rounded object-cover"
                 />
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold">{v.title}</p>
+                <div className="min-w-0 flex-1 basis-40">
+                  <p className="font-semibold break-words">{v.title}</p>
                   <p className="text-sm text-ink-muted">
                     {v.published}
                     {v.views !== null ? ` · ${v.views} views` : ""}
                   </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Button asChild size="sm">
                     <Link to={`/admin/episodes/new?video=${v.videoId}`}>Make an episode</Link>
                   </Button>
@@ -162,22 +155,21 @@ export default function Episodes({ loaderData, actionData }: Route.ComponentProp
               </li>
             ))}
           </ul>
-        </section>
+        </Panel>
       )}
 
-      <section className="mt-10">
-        <h2 className="text-xl font-semibold tracking-tight">All episodes</h2>
+      <Panel title="All episodes" flush>
         {episodes.length === 0 ? (
-          <p className="mt-4 rounded-lg border border-dashed border-line bg-surface p-8 text-center text-ink-muted">
+          <p className="p-8 text-center text-sm text-ink-muted">
             No episodes yet. Press "Check YouTube now".
           </p>
         ) : (
-          <ul className="mt-4 grid gap-3">
+          <ul className="divide-y divide-line">
             {episodes.map((e) => (
               <li key={e.id}>
                 <Link
                   to={`/admin/episodes/${e.id}/edit`}
-                  className="flex items-center gap-4 rounded-lg border border-line bg-surface p-3 transition-colors hover:border-brand"
+                  className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-surface-alt sm:px-6"
                 >
                   {e.thumb ? (
                     <img
@@ -186,30 +178,32 @@ export default function Episodes({ loaderData, actionData }: Route.ComponentProp
                       width={160}
                       height={90}
                       loading="lazy"
-                      className="shimmer aspect-video w-24 rounded object-cover"
+                      className="shimmer aspect-video w-20 shrink-0 rounded object-cover sm:w-24"
                     />
                   ) : (
-                    <div className="aspect-video w-24 rounded bg-surface-alt" />
+                    <div className="aspect-video w-20 shrink-0 rounded bg-surface-alt sm:w-24" />
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
+                    <p className="truncate text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
                       {e.label}
                       {e.releasedOn ? ` · ${e.releasedOn}` : ""}
                     </p>
-                    <p className="font-semibold">{e.title}</p>
-                    <p className="text-sm text-ink-muted">{e.guestName}</p>
+                    <p className="truncate font-semibold">{e.title}</p>
+                    <p className="truncate text-sm text-ink-muted">{e.guestName}</p>
                   </div>
-                  {e.status === "published" ? (
-                    <Badge>Published</Badge>
-                  ) : (
-                    <Badge variant="outline">Draft</Badge>
-                  )}
+                  <span className="shrink-0">
+                    {e.status === "published" ? (
+                      <Badge>Published</Badge>
+                    ) : (
+                      <Badge variant="outline">Draft</Badge>
+                    )}
+                  </span>
                 </Link>
               </li>
             ))}
           </ul>
         )}
-      </section>
-    </div>
+      </Panel>
+    </Page>
   );
 }

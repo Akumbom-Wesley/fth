@@ -1,5 +1,6 @@
 import { data, Form, redirect, useNavigation } from "react-router";
 import { teamMemberContext } from "~/auth/session.server";
+import { FormActions, Page, PageHeader, Panel } from "~/components/admin/panel";
 import { Field } from "~/components/forms/field";
 import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
@@ -65,31 +66,51 @@ export default function EditMessage({ loaderData, actionData }: Route.ComponentP
   const busy = useNavigation().state === "submitting";
 
   return (
-    <div className="max-w-2xl">
-      <h1 className="text-3xl font-semibold tracking-tight">{t.label}</h1>
+    <Page width="form">
+      <PageHeader title={t.label} />
 
       {(errors.bodyEn || errors.bodyFr) && (
-        <Alert variant="destructive" className="mt-6">
+        <Alert variant="destructive">
           <AlertDescription>Please check the messages below.</AlertDescription>
         </Alert>
       )}
 
-      <Form method="post" className="mt-8 grid gap-6">
-        <Field id="bodyEn" label="English" error={errors.bodyEn}>
-          {(p) => (
-            <Textarea {...p} name="bodyEn" rows={5} maxLength={MAX} defaultValue={values.bodyEn} />
-          )}
-        </Field>
-        <Field id="bodyFr" label="French" error={errors.bodyFr}>
-          {(p) => (
-            <Textarea {...p} name="bodyFr" rows={5} maxLength={MAX} defaultValue={values.bodyFr} />
-          )}
-        </Field>
+      <Form method="post" className="grid gap-6">
+        <Panel
+          title="Message"
+          description="Saving creates a new version. Messages already in the queue keep the text they were queued with."
+        >
+          <Field id="bodyEn" label="English" error={errors.bodyEn}>
+            {(p) => (
+              <Textarea
+                {...p}
+                name="bodyEn"
+                rows={5}
+                maxLength={MAX}
+                defaultValue={values.bodyEn}
+              />
+            )}
+          </Field>
+          <Field id="bodyFr" label="French" error={errors.bodyFr}>
+            {(p) => (
+              <Textarea
+                {...p}
+                name="bodyFr"
+                rows={5}
+                maxLength={MAX}
+                defaultValue={values.bodyFr}
+              />
+            )}
+          </Field>
+          <FormActions>
+            <Button type="submit" disabled={busy}>
+              Save
+            </Button>
+          </FormActions>
+        </Panel>
 
-        <section className="rounded-lg bg-surface p-4 text-sm">
-          <h2 className="font-semibold">Placeholders</h2>
-          <p className="mt-1 text-ink-muted">Type these exactly, with the curly brackets.</p>
-          <dl className="mt-3 grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1">
+        <Panel title="Placeholders" description="Type these exactly, with the curly brackets.">
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
             {Object.entries(PLACEHOLDERS).map(([k, v]) => (
               <div key={k} className="contents">
                 <dt className="font-mono">{`{${k}}`}</dt>
@@ -97,18 +118,8 @@ export default function EditMessage({ loaderData, actionData }: Route.ComponentP
               </div>
             ))}
           </dl>
-        </section>
-
-        <p className="text-sm text-ink-muted">
-          Saving creates a new version. Messages already in the queue keep the text they were queued
-          with.
-        </p>
-        <div>
-          <Button type="submit" disabled={busy}>
-            Save
-          </Button>
-        </div>
+        </Panel>
       </Form>
-    </div>
+    </Page>
   );
 }

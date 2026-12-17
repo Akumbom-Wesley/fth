@@ -2,6 +2,7 @@ import { MoreHorizontal } from "lucide-react";
 import { useState } from "react";
 import { data, Link, redirect, useFetcher, useSearchParams } from "react-router";
 import { teamMemberContext } from "~/auth/session.server";
+import { Page, PageHeader } from "~/components/admin/panel";
 import { Button } from "~/components/ui/button";
 import { getDb } from "~/db";
 import { logAudit, requestIp } from "~/lib/audit.server";
@@ -74,6 +75,27 @@ export async function action({ request, context }: Route.ActionArgs) {
   return { ok: true };
 }
 
+/**
+ * The card menu floats above the board (fixed), so a short column or the
+ * sideways scroll can never cut it off. It opens upwards when there is no
+ * room below, and closes when the page scrolls.
+ */
+function placeMenu(e: React.SyntheticEvent<HTMLDetailsElement>) {
+  const details = e.currentTarget;
+  if (!details.open) return;
+  const summary = details.querySelector("summary");
+  const menu = details.querySelector("ul");
+  if (!summary || !menu) return;
+  const r = summary.getBoundingClientRect();
+  const h = menu.offsetHeight;
+  const below = window.innerHeight - r.bottom;
+  menu.style.top = `${below < h + 8 ? Math.max(8, r.top - h - 4) : r.bottom + 4}px`;
+  menu.style.left = `${Math.max(8, r.right - menu.offsetWidth)}px`;
+  const close = () => details.removeAttribute("open");
+  window.addEventListener("scroll", close, { once: true, capture: true });
+  window.addEventListener("resize", close, { once: true });
+}
+
 type Card = Route.ComponentProps["loaderData"]["guests"][number];
 
 /** One guest: photo, name, one detail line. The ⋯ menu moves it without dragging. */
@@ -130,14 +152,14 @@ function GuestCard({
           {g.waiting > 0 && <p className="mt-1 text-xs font-medium text-sky-700">In send queue</p>}
         </div>
       </div>
-      <details className="absolute top-1.5 right-1.5">
+      <details className="absolute top-1.5 right-1.5" onToggle={placeMenu}>
         <summary
           aria-label={`Move ${g.name}`}
           className="flex size-7 cursor-pointer list-none items-center justify-center rounded-md text-ink-muted opacity-70 hover:bg-surface-alt hover:opacity-100 [&::-webkit-details-marker]:hidden"
         >
           <MoreHorizontal className="size-4" aria-hidden="true" />
         </summary>
-        <ul className="absolute right-0 z-20 mt-1 w-44 rounded-md border border-line bg-surface p-1 text-sm shadow-lg">
+        <ul className="fixed z-50 w-44 rounded-md border border-line bg-surface p-1 text-sm shadow-lg">
           <li className="px-2 py-1 text-xs font-semibold text-ink-muted">Move to</li>
           {STAGES.filter((s) => s !== g.status).map((s) => (
             <li key={s}>
@@ -202,28 +224,31 @@ export default function GuestBoard({ loaderData }: Route.ComponentProps) {
   const columns = showDeclined ? [...COLUMNS, DECLINED_COLUMN] : COLUMNS;
 
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Guests</h1>
-        <div className="flex flex-wrap gap-2">
-          <Button asChild size="sm" variant="ghost">
-            <Link
-              to={showDeclined ? "/admin/guests" : "/admin/guests?declined=1"}
-              preventScrollReset
-            >
-              {showDeclined ? "Hide declined" : `Show declined (${declinedCount})`}
-            </Link>
-          </Button>
-          <Button asChild size="sm" variant="outline">
-            <Link to="/admin/guests/bulk">Bulk requests</Link>
-          </Button>
-          <Button asChild size="sm">
-            <Link to="/admin/guests/new">Add a prospect</Link>
-          </Button>
-        </div>
-      </div>
+    <Page width="full">
+      <PageHeader
+        title="Guests"
+        description="Drag a card to move it, or use its ⋯ menu. Open a guest for contact details, requests and their profile."
+        actions={
+          <>
+            <Button asChild size="sm" variant="ghost">
+              <Link
+                to={showDeclined ? "/admin/guests" : "/admin/guests?declined=1"}
+                preventScrollReset
+              >
+                {showDeclined ? "Hide declined" : `Show declined (${declinedCount})`}
+              </Link>
+            </Button>
+            <Button asChild size="sm" variant="outline">
+              <Link to="/admin/guests/bulk">Bulk requests</Link>
+            </Button>
+            <Button asChild size="sm">
+              <Link to="/admin/guests/new">Add a prospect</Link>
+            </Button>
+          </>
+        }
+      />
 
-      <div className="-mx-5 mt-5 overflow-x-auto px-5 pb-3 sm:-mx-8 sm:px-8">
+      <div className="-mx-5 overflow-x-auto px-5 pb-3 sm:-mx-8 sm:px-8">
         <div className="flex min-h-[calc(100dvh-12rem)] snap-x gap-3">
           {columns.map((col) => {
             const cards = guests.filter((g) => col.stages.includes(g.status));
@@ -250,11 +275,11 @@ export default function GuestBoard({ loaderData }: Route.ComponentProps) {
               >
                 <h2 className="flex min-w-0 items-center gap-2 px-3 pt-3 pb-2 text-sm font-semibold">
                   <span
-                    className={cn("size-2.5 rounded-full", DOT[col.title])}
+                    className={cn("size-2.5 shrink-0 rounded-full", DOT[col.title])}
                     aria-hidden="true"
                   />
-                  {col.title}
-                  <span className="ml-auto rounded-full bg-line/70 px-2 text-xs font-medium text-ink-muted">
+                  <span className="truncate">{col.title}</span>
+                  <span className="ml-auto shrink-0 rounded-full bg-line/70 px-2 text-xs font-medium text-ink-muted">
                     {cards.length}
                   </span>
                 </h2>
@@ -274,10 +299,6 @@ export default function GuestBoard({ loaderData }: Route.ComponentProps) {
           })}
         </div>
       </div>
-      <p className="mt-2 text-xs text-ink-muted">
-        Drag a card to move it, or use its ⋯ menu. Open a guest for contact details, requests and
-        their profile.
-      </p>
-    </div>
+    </Page>
   );
 }

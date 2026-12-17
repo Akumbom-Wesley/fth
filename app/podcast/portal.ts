@@ -122,3 +122,36 @@ export function stageAfterConfirm(status: Stage): Stage | null {
     ? null
     : "scheduled";
 }
+
+// ---- After the recording: promo pack and photos (Sprint 7, part B) -------
+
+export const ASSET_KINDS = ["poster", "quote", "scripture", "photo"] as const;
+export type AssetKind = (typeof ASSET_KINDS)[number];
+export const isAssetKind = (v: string): v is AssetKind =>
+  (ASSET_KINDS as readonly string[]).includes(v);
+
+/** Team names for each kind. */
+export const KIND_NAME: Record<AssetKind, string> = {
+  poster: "Poster",
+  quote: "Quote card",
+  scripture: "Scripture card",
+  photo: "Photo",
+};
+
+export type Visibility = "now" | "published";
+
+/** Whether the guest sees a group yet: now, or once the episode is out. */
+export const canSee = (visible: Visibility, episodePublished: boolean) =>
+  visible === "now" || episodePublished;
+
+/** The file name the guest saves, e.g. "FTH-EP05-poster-2.jpg". */
+export function downloadName(
+  kind: AssetKind,
+  n: number,
+  episodeNumber: number | null,
+  key: string,
+) {
+  const ext = /\.(jpg|png|webp)$/.exec(key)?.[1] ?? "jpg";
+  const ep = episodeNumber === null ? "" : `-EP${String(episodeNumber).padStart(2, "0")}`;
+  return `FTH${ep}-${kind}-${n}.${ext}`;
+}

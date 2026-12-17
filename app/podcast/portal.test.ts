@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   bamendaToday,
+  canSee,
+  downloadName,
   formatTime,
+  isAssetKind,
   lines,
   mapLink,
   parsePrepForm,
@@ -111,5 +114,23 @@ describe("recording details form", () => {
     }
     const noDay = parsePrepForm(form({ recordingTime: "10:00" }));
     expect(!noDay.ok && noDay.errors.recordingTime).toBe("Pick the date too.");
+  });
+});
+
+describe("promo pack and photos", () => {
+  it("shows a group now, or once the episode is published", () => {
+    expect(canSee("now", false)).toBe(true);
+    expect(canSee("published", false)).toBe(false);
+    expect(canSee("published", true)).toBe(true);
+  });
+
+  it("names downloads after the episode and the kind", () => {
+    expect(downloadName("poster", 2, 5, "guests/x/assets/abc.webp")).toBe("FTH-EP05-poster-2.webp");
+    expect(downloadName("photo", 12, null, "db/abc.jpg")).toBe("FTH-photo-12.jpg");
+  });
+
+  it("knows the four kinds", () => {
+    expect(isAssetKind("scripture")).toBe(true);
+    expect(isAssetKind("video")).toBe(false);
   });
 });
