@@ -36,7 +36,7 @@ const TABS = [
 
 export default function GuestLayout({ loaderData: g }: Route.ComponentProps) {
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-5xl">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-4">
           {g.photo ? (

@@ -4,6 +4,7 @@ import { parseGatheringForm } from "~/common-ground/gathering-form.server";
 import { getGathering, numberTaken, updateGathering } from "~/common-ground/gatherings.server";
 import { toBamendaInput } from "~/common-ground/time";
 import { GatheringForm } from "~/components/admin/gathering-form";
+import { Page, PageHeader } from "~/components/admin/panel";
 import { getDb } from "~/db";
 import { logAudit, requestIp } from "~/lib/audit.server";
 import type { Route } from "./+types/edit";
@@ -53,13 +54,13 @@ export async function action({ request, params, context }: Route.ActionArgs) {
 
 export default function EditGathering({ loaderData, actionData }: Route.ComponentProps) {
   return (
-    <div>
-      <h1 className="mb-8 text-3xl font-semibold tracking-tight">Edit gathering</h1>
+    <Page width="form">
+      <PageHeader eyebrow={`Common Ground #${loaderData.number}`} title="Edit gathering" />
       <GatheringForm
         values={actionData?.values ?? loaderData.values}
         errors={actionData?.errors ?? {}}
         submitLabel="Save changes"
       />
-    </div>
+    </Page>
   );
 }

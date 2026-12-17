@@ -2,6 +2,9 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { data, Form, redirect, useNavigation } from "react-router";
 import { teamMemberContext } from "~/auth/session.server";
 import { normalizePhone } from "~/common-ground/phone.server";
+import { fileInput } from "~/components/admin/guest-after-form";
+import { Notice, Page, PageHeader, Panel } from "~/components/admin/panel";
+import { Field } from "~/components/forms/field";
 import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -302,7 +305,20 @@ function OrderList<T extends string>({
   );
 }
 
-const box = "grid gap-4 rounded-lg border border-line bg-surface p-5";
+const CONTACT_FIELDS = (c: SiteSettings["contact"]) =>
+  [
+    ["whatsapp", "WhatsApp number", c.whatsapp, "Used for every WhatsApp button and the footer."],
+    ["email", "Email", c.email, ""],
+  ] as const;
+
+const SOCIAL_FIELDS = (c: SiteSettings["contact"]) =>
+  [
+    ["youtube", "YouTube channel", c.youtube, ""],
+    ["instagram", "Instagram (optional)", c.instagram, "Shown in the footer when filled in."],
+    ["tiktok", "TikTok (optional)", c.tiktok, ""],
+    ["facebook", "Facebook (optional)", c.facebook, ""],
+    ["linkedin", "LinkedIn (optional)", c.linkedin, ""],
+  ] as const;
 
 export default function SettingsArea({ loaderData, actionData }: Route.ComponentProps) {
   const d = loaderData;
@@ -312,36 +328,38 @@ export default function SettingsArea({ loaderData, actionData }: Route.Component
     (actionData && "errors" in actionData && actionData.errors) || {};
   const navLabel = (id: NavId) => en[NAV_ITEMS[id].label];
 
-  return (
-    <div className="max-w-3xl">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">{d.title}</h1>
-        {d.hasDraft && (
-          <Badge className="bg-amber-500 text-white hover:bg-amber-500">Draft not published</Badge>
-        )}
-      </div>
+  const textField = ([name, label, value, help]: readonly [string, string, string, string]) => (
+    <Field key={name} id={`c-${name}`} label={label} help={help || undefined} error={errors[name]}>
+      {(a) => <Input {...a} name={name} defaultValue={value} />}
+    </Field>
+  );
 
-      {actionData && "notice" in actionData && (
-        <Alert className="mt-5">
-          <AlertDescription>{actionData.notice}</AlertDescription>
-        </Alert>
-      )}
+  return (
+    <Page width="form">
+      <PageHeader
+        eyebrow="Website CMS"
+        title={d.title}
+        actions={
+          d.hasDraft && (
+            <Badge className="bg-amber-500 text-white hover:bg-amber-500">
+              Draft not published
+            </Badge>
+          )
+        }
+      />
+
+      <Notice result={actionData} />
       {Object.keys(errors).length > 0 && (
-        <Alert variant="destructive" className="mt-5">
+        <Alert variant="destructive">
           <AlertDescription>Something needs a fix below. Nothing was saved.</AlertDescription>
         </Alert>
       )}
 
-      <Form method="post" encType="multipart/form-data" className="mt-6 grid gap-5">
+      <Form method="post" encType="multipart/form-data" className="grid gap-6">
         {SLOTS_FOR[d.area].map((slot) => (
-          <fieldset key={slot} className={box}>
-            <legend className="sr-only">{IMAGE_SLOTS[slot].label}</legend>
-            <div>
-              <p className="font-semibold">{IMAGE_SLOTS[slot].label}</p>
-              <p className="text-sm text-ink-muted">{IMAGE_SLOTS[slot].help}</p>
-            </div>
+          <Panel key={slot} title={IMAGE_SLOTS[slot].label} description={IMAGE_SLOTS[slot].help}>
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-              <label className="cursor-pointer">
+              <label className="block min-w-0 cursor-pointer">
                 <input
                   type="radio"
                   name={slot}
@@ -349,12 +367,12 @@ export default function SettingsArea({ loaderData, actionData }: Route.Component
                   defaultChecked={!s[slot]}
                   className="peer sr-only"
                 />
-                <span className="flex aspect-square items-center justify-center rounded-md border-2 border-line bg-surface-alt p-2 text-center text-xs font-semibold text-ink-muted peer-checked:border-brand peer-checked:text-brand">
+                <span className="flex aspect-square w-full items-center justify-center rounded-md border-2 border-line bg-surface-alt p-2 text-center text-xs font-semibold text-ink-muted peer-checked:border-brand peer-checked:text-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand">
                   {slot.startsWith("logo") ? "Official FTH logo" : "Automatic"}
                 </span>
               </label>
               {d.media.map((m) => (
-                <label key={m.key} className="cursor-pointer">
+                <label key={m.key} className="block min-w-0 cursor-pointer">
                   <input
                     type="radio"
                     name={slot}
@@ -365,38 +383,38 @@ export default function SettingsArea({ loaderData, actionData }: Route.Component
                   <img
                     src={m.url}
                     alt={m.label || "Uploaded image"}
-                    className="aspect-square w-full rounded-md border-2 border-line bg-surface-alt object-contain p-1 peer-checked:border-brand"
+                    className="block aspect-square w-full rounded-md border-2 border-line bg-surface-alt object-contain p-1 peer-checked:border-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand"
                   />
                 </label>
               ))}
             </div>
-            <label className="grid gap-1 text-sm">
-              <span className="font-medium">Or upload a new one</span>
-              <input
-                type="file"
-                name={`upload:${slot}`}
-                accept="image/jpeg,image/png,image/webp"
-                className="max-w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-surface-alt file:px-3 file:py-2 file:font-semibold"
-              />
-              <span className="text-xs text-ink-muted">
-                JPG, PNG or WebP, up to {d.maxMb} MB. For logos, a PNG with a transparent background
-                works best.
-              </span>
-            </label>
-            {errors[slot] && <p className="text-sm text-destructive">{errors[slot]}</p>}
-          </fieldset>
+            <Field
+              id={`upload-${slot}`}
+              label="Or upload a new one"
+              help={`JPG, PNG or WebP, up to ${d.maxMb} MB. For logos, a PNG with a transparent background works best.`}
+              error={errors[slot]}
+            >
+              {(a) => (
+                <input
+                  {...a}
+                  type="file"
+                  name={`upload:${slot}`}
+                  accept="image/jpeg,image/png,image/webp"
+                  className={fileInput}
+                />
+              )}
+            </Field>
+          </Panel>
         ))}
 
         {d.area === "menus" && (
           <>
-            <fieldset className={box}>
-              <legend className="font-semibold">Header menu</legend>
+            <Panel title="Header menu">
               <OrderList name="headerMenu" items={s.headerMenu} labelOf={navLabel} busy={busy} />
-            </fieldset>
-            <fieldset className={box}>
-              <legend className="font-semibold">Footer links</legend>
+            </Panel>
+            <Panel title="Footer links">
               <OrderList name="footerMenu" items={s.footerMenu} labelOf={navLabel} busy={busy} />
-            </fieldset>
+            </Panel>
             <p className="text-sm text-ink-muted">
               The link names are edited in Website CMS, Menu, footer and site name.
             </p>
@@ -405,22 +423,20 @@ export default function SettingsArea({ loaderData, actionData }: Route.Component
 
         {d.area === "home" && (
           <>
-            <fieldset className={box}>
-              <legend className="font-semibold">Sections, top to bottom</legend>
+            <Panel title="Sections, top to bottom">
               <OrderList
                 name="homeSections"
                 items={s.homeSections}
                 labelOf={(id: SectionId) => HOME_SECTIONS[id]}
                 busy={busy}
               />
-            </fieldset>
-            <fieldset className={box}>
-              <legend className="font-semibold">Featured episode</legend>
+            </Panel>
+            <Panel title="Featured episode">
               <select
                 name="featuredEpisode"
                 defaultValue={s.featuredEpisode}
                 aria-label="Featured episode"
-                className="h-11 w-full rounded-md border border-input bg-surface px-3 text-base"
+                className="h-11 w-full min-w-0 truncate rounded-md border border-input bg-surface px-3 text-base"
               >
                 <option value="latest">Always the latest episode</option>
                 {d.episodes.map((e) => (
@@ -429,103 +445,79 @@ export default function SettingsArea({ loaderData, actionData }: Route.Component
                   </option>
                 ))}
               </select>
-            </fieldset>
+            </Panel>
           </>
         )}
 
         {d.area === "contact" && (
-          <fieldset className={box}>
-            <legend className="sr-only">Contact and social</legend>
-            {(
-              [
-                [
-                  "whatsapp",
-                  "WhatsApp number",
-                  s.contact.whatsapp,
-                  "Used for every WhatsApp button and the footer.",
-                ],
-                ["email", "Email", s.contact.email, ""],
-                ["youtube", "YouTube channel", s.contact.youtube, ""],
-                [
-                  "instagram",
-                  "Instagram (optional)",
-                  s.contact.instagram,
-                  "Shown in the footer when filled in.",
-                ],
-                ["tiktok", "TikTok (optional)", s.contact.tiktok, ""],
-                ["facebook", "Facebook (optional)", s.contact.facebook, ""],
-                ["linkedin", "LinkedIn (optional)", s.contact.linkedin, ""],
-              ] as const
-            ).map(([name, label, value, help]) => (
-              <label key={name} htmlFor={`c-${name}`} className="grid gap-1 text-sm font-medium">
-                {label}
-                <Input
-                  id={`c-${name}`}
-                  name={name}
-                  defaultValue={value}
-                  aria-invalid={errors[name] ? true : undefined}
-                />
-                {help && <span className="text-xs font-normal text-ink-muted">{help}</span>}
-                {errors[name] && (
-                  <span className="font-normal text-destructive">{errors[name]}</span>
-                )}
-              </label>
-            ))}
-          </fieldset>
+          <>
+            <Panel title="Contact">
+              <div className="grid gap-6 sm:grid-cols-2">
+                {CONTACT_FIELDS(s.contact).map(textField)}
+              </div>
+            </Panel>
+            <Panel title="Social media">
+              <div className="grid gap-6 sm:grid-cols-2">
+                {SOCIAL_FIELDS(s.contact).map(textField)}
+              </div>
+            </Panel>
+          </>
         )}
 
         {d.area === "announcement" && (
-          <fieldset className={box}>
-            <legend className="sr-only">Announcement bar</legend>
+          <Panel title="Message and link">
             <label className="flex items-center gap-3 text-sm font-semibold">
               <input
                 type="checkbox"
                 name="enabled"
                 defaultChecked={s.announcement.enabled}
-                className="size-5 accent-brand"
+                className="size-5 shrink-0 accent-brand"
               />
               Show the announcement bar on every page
             </label>
-            <label htmlFor="a-textEn" className="grid gap-1 text-sm font-medium">
-              Text in English
-              <Input
-                id="a-textEn"
-                name="textEn"
-                maxLength={200}
-                defaultValue={s.announcement.textEn}
-                placeholder="Common Ground #1 applications are open"
-              />
-              {errors.textEn && (
-                <span className="font-normal text-destructive">{errors.textEn}</span>
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field id="a-textEn" label="Text in English" error={errors.textEn}>
+                {(a) => (
+                  <Input
+                    {...a}
+                    name="textEn"
+                    maxLength={200}
+                    defaultValue={s.announcement.textEn}
+                    placeholder="Common Ground #1 applications are open"
+                  />
+                )}
+              </Field>
+              <Field id="a-textFr" label="Text in French">
+                {(a) => (
+                  <Input
+                    {...a}
+                    name="textFr"
+                    maxLength={200}
+                    defaultValue={s.announcement.textFr}
+                    placeholder="Les inscriptions à Common Ground #1 sont ouvertes"
+                  />
+                )}
+              </Field>
+            </div>
+            <Field
+              id="a-link"
+              label="Link (optional)"
+              help="A page on this site, like /common-ground, or a full web address."
+              error={errors.link}
+            >
+              {(a) => (
+                <Input
+                  {...a}
+                  name="link"
+                  defaultValue={s.announcement.link}
+                  placeholder="/common-ground"
+                />
               )}
-            </label>
-            <label htmlFor="a-textFr" className="grid gap-1 text-sm font-medium">
-              Text in French
-              <Input
-                id="a-textFr"
-                name="textFr"
-                maxLength={200}
-                defaultValue={s.announcement.textFr}
-                placeholder="Les inscriptions à Common Ground #1 sont ouvertes"
-              />
-            </label>
-            <label htmlFor="a-link" className="grid gap-1 text-sm font-medium">
-              Link (optional)
-              <Input
-                id="a-link"
-                name="link"
-                defaultValue={s.announcement.link}
-                placeholder="/common-ground"
-              />
-              <span className="text-xs font-normal text-ink-muted">
-                A page on this site, like /common-ground, or a full web address.
-              </span>
-              {errors.link && <span className="font-normal text-destructive">{errors.link}</span>}
-            </label>
-          </fieldset>
+            </Field>
+          </Panel>
         )}
 
-        <div className="sticky bottom-0 -mx-1 flex flex-wrap gap-2 border-t border-line bg-surface-alt/95 px-1 py-3 backdrop-blur">
+        <div className="sticky bottom-0 z-10 flex flex-wrap gap-2 border-line border-t bg-surface-alt/95 py-4 backdrop-blur">
           <Button type="submit" name="intent" value="save" disabled={busy}>
             Save draft
           </Button>
@@ -551,12 +543,14 @@ export default function SettingsArea({ loaderData, actionData }: Route.Component
       </Form>
 
       {d.history.length > 0 && (
-        <details className="mt-8 rounded-lg border border-line bg-surface p-4">
-          <summary className="cursor-pointer text-sm font-semibold">History</summary>
-          <ul className="mt-3 grid gap-2">
+        <Panel title="History" flush>
+          <ul className="divide-y divide-line">
             {d.history.map((h) => (
-              <li key={h.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <span className="text-ink-muted">
+              <li
+                key={h.id}
+                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-3 text-sm sm:px-6"
+              >
+                <span className="min-w-0 text-ink-muted">
                   Published {h.at}
                   {h.by ? ` by ${h.by}` : ""}
                 </span>
@@ -576,8 +570,8 @@ export default function SettingsArea({ loaderData, actionData }: Route.Component
               </li>
             ))}
           </ul>
-        </details>
+        </Panel>
       )}
-    </div>
+    </Page>
   );
 }

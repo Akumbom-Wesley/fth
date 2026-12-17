@@ -1,4 +1,5 @@
 import { Form, useNavigation } from "react-router";
+import { FormActions, Panel } from "~/components/admin/panel";
 import { Field } from "~/components/forms/field";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -6,17 +7,6 @@ import { Textarea } from "~/components/ui/textarea";
 
 type Values = Record<string, unknown>;
 type Errors = Record<string, string | undefined>;
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <fieldset className="grid gap-6 rounded-lg border border-line bg-surface p-6">
-      <legend className="px-1 text-sm font-semibold uppercase tracking-[0.1em] text-ink-muted">
-        {title}
-      </legend>
-      {children}
-    </fieldset>
-  );
-}
 
 /** Create and edit form for an episode and its guest. */
 export function EpisodeForm({
@@ -43,8 +33,8 @@ export function EpisodeForm({
   );
 
   return (
-    <Form method="post" className="grid max-w-3xl gap-8" noValidate>
-      <Section title="Episode">
+    <Form method="post" className="grid gap-6" noValidate>
+      <Panel title="Episode">
         <div className="grid gap-6 sm:grid-cols-[8rem_1fr]">
           {text("number", "Number", { type: "number", help: "EP number" })}
           {text("title", "Title", { help: "For example: The Making of a Founder" })}
@@ -59,9 +49,9 @@ export function EpisodeForm({
           "Summary in French (optional)",
           "Shown on the French site if filled in.",
         )}
-      </Section>
+      </Panel>
 
-      <Section title="Guest">
+      <Panel title="Guest">
         <div className="grid gap-6 sm:grid-cols-2">
           {text("guestName", "Name", {
             help: "A new episode is linked to the guest on the board with this name, if there is one.",
@@ -70,9 +60,9 @@ export function EpisodeForm({
         </div>
         {area("guestBioEn", "Short bio (optional)", "Two or three sentences.", 3)}
         {area("guestBioFr", "Short bio in French (optional)", undefined, 3)}
-      </Section>
+      </Panel>
 
-      <Section title="Status">
+      <Panel title="Status">
         <Field
           id="status"
           label="Who can see it"
@@ -91,13 +81,13 @@ export function EpisodeForm({
             </select>
           )}
         </Field>
-      </Section>
+      </Panel>
 
-      <div>
+      <FormActions>
         <Button type="submit" size="lg" disabled={busy}>
           {busy ? "Saving..." : submitLabel}
         </Button>
-      </div>
+      </FormActions>
     </Form>
   );
 }

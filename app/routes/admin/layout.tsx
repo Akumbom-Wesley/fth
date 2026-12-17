@@ -21,7 +21,15 @@ import {
   X,
 } from "lucide-react";
 import { type ComponentType, useEffect, useState } from "react";
-import { Form, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from "react-router";
+import {
+  Form,
+  Link,
+  NavLink,
+  Outlet,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router";
 import { requireTeamMember, teamMemberContext } from "~/auth/session.server";
 import { Logo } from "~/components/brand/logo";
 import { getDb } from "~/db";
@@ -95,7 +103,16 @@ const MENU: { title?: string; items: Item[] }[] = [
           { to: "/admin/guests/bulk", label: "Bulk requests" },
         ],
       },
-      { to: "/admin/reviews", label: "Reviews", icon: Star },
+      {
+        to: "/admin/reviews",
+        label: "Reviews",
+        icon: Star,
+        children: [
+          { to: "/admin/reviews", label: "Waiting", end: true },
+          { to: "/admin/reviews?tab=approved", label: "Approved" },
+          { to: "/admin/reviews?tab=hidden", label: "Hidden" },
+        ],
+      },
     ],
   },
   {
@@ -186,6 +203,20 @@ function BackButton() {
   );
 }
 
+/**
+ * Which submenu entry is the current page. Entries with "?tab=..." (Reviews)
+ * compare the query too; the others ignore it.
+ */
+function subActive(siblings: SubItem[], sub: SubItem, pathname: string, search: string) {
+  const [path, query = ""] = sub.to.split("?");
+  const byQuery = siblings.some((s) => s.to.includes("?"));
+  const here = pathname.replace(/\/+$/, "") || "/";
+  const pathOk = sub.end ? here === path : here === path || here.startsWith(`${path}/`);
+  if (!pathOk) return false;
+  if (!byQuery) return true;
+  return new URLSearchParams(search).toString() === new URLSearchParams(query).toString();
+}
+
 const inSection = (pathname: string, to: string) =>
   pathname === to || pathname.startsWith(`${to}/`);
 
@@ -200,7 +231,7 @@ function SideMenu({
   member: { name: string; email: string } | null;
   onNavigate?: () => void;
 }) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center gap-3 border-b border-line px-5">
@@ -250,21 +281,23 @@ function SideMenu({
                     <ul className="mt-0.5 mb-1 ml-[1.15rem] grid gap-0.5 border-line border-l pl-3">
                       {item.children.map((sub) => (
                         <li key={sub.to}>
-                          <NavLink
+                          <Link
                             to={sub.to}
-                            end={sub.end}
                             onClick={onNavigate}
-                            className={({ isActive }) =>
-                              cn(
-                                "flex min-h-8 items-center rounded-md px-2.5 text-[13px] transition-colors",
-                                isActive
-                                  ? "font-semibold text-brand"
-                                  : "text-ink-muted hover:bg-surface-alt hover:text-ink",
-                              )
+                            aria-current={
+                              subActive(item.children ?? [], sub, pathname, search)
+                                ? "page"
+                                : undefined
                             }
+                            className={cn(
+                              "flex min-h-8 items-center rounded-md px-2.5 text-[13px] transition-colors",
+                              subActive(item.children ?? [], sub, pathname, search)
+                                ? "font-semibold text-brand"
+                                : "text-ink-muted hover:bg-surface-alt hover:text-ink",
+                            )}
                           >
                             {sub.label}
-                          </NavLink>
+                          </Link>
                         </li>
                       ))}
                     </ul>

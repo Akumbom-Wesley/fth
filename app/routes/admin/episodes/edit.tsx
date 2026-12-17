@@ -1,6 +1,7 @@
 import { data, redirect } from "react-router";
 import { teamMemberContext } from "~/auth/session.server";
 import { EpisodeForm } from "~/components/admin/episode-form";
+import { Page, PageHeader } from "~/components/admin/panel";
 import { getDb } from "~/db";
 import { logAudit, requestIp } from "~/lib/audit.server";
 import { parseEpisodeForm } from "~/podcast/episode-form.server";
@@ -65,23 +66,25 @@ export async function action({ request, params, context }: Route.ActionArgs) {
 
 export default function EditEpisode({ loaderData, actionData }: Route.ComponentProps) {
   return (
-    <div>
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight">Edit {loaderData.label}</h1>
-        {loaderData.published && (
-          <a
-            href={`/episodes/${loaderData.slug}`}
-            className="text-sm font-semibold text-brand hover:underline"
-          >
-            See it on the website
-          </a>
-        )}
-      </div>
+    <Page width="form">
+      <PageHeader
+        title={`Edit ${loaderData.label}`}
+        actions={
+          loaderData.published && (
+            <a
+              href={`/episodes/${loaderData.slug}`}
+              className="text-sm font-semibold text-brand hover:underline"
+            >
+              See it on the website
+            </a>
+          )
+        }
+      />
       <EpisodeForm
         values={actionData?.values ?? loaderData.values}
         errors={actionData?.errors ?? {}}
         submitLabel="Save changes"
       />
-    </div>
+    </Page>
   );
 }

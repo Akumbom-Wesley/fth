@@ -1,6 +1,7 @@
 import { Star } from "lucide-react";
 import { data, Form, Link, redirect, useNavigation, useSearchParams } from "react-router";
 import { teamMemberContext } from "~/auth/session.server";
+import { Empty, Page, PageHeader } from "~/components/admin/panel";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { getDb } from "~/db";
@@ -80,28 +81,30 @@ export default function Reviews({ loaderData }: Route.ComponentProps) {
   const [params] = useSearchParams();
 
   return (
-    <div className="max-w-4xl">
-      <h1 className="text-2xl font-semibold tracking-tight">Reviews</h1>
-      <p className="mt-1 text-sm text-ink-muted">
-        From guests (their private link) and listeners (episode pages). Nothing appears on the
-        website until it's approved. Featured reviews move across the home page.
-      </p>
+    <Page width="wide">
+      <PageHeader
+        title="Reviews"
+        description="From guests (their private link) and listeners (episode pages). Nothing appears on the website until it's approved. Featured reviews move across the home page."
+      />
 
-      <nav aria-label="Review lists" className="mt-6 flex gap-1 border-b border-line">
+      <nav
+        aria-label="Review lists"
+        className="-mx-1 flex gap-1 overflow-x-auto border-line border-b px-1"
+      >
         {TABS.map((tab) => (
           <Link
             key={tab.status}
             to={tab.status === "pending" ? "/admin/reviews" : `/admin/reviews?tab=${tab.status}`}
             aria-current={status === tab.status ? "page" : undefined}
             className={cn(
-              "-mb-px inline-flex min-h-10 items-center gap-2 border-b-2 px-3 text-sm font-semibold",
+              "-mb-px inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors",
               status === tab.status
-                ? "border-brand text-ink"
+                ? "border-brand text-brand"
                 : "border-transparent text-ink-muted hover:text-ink",
             )}
           >
             {tab.label}
-            <span className="rounded-full bg-surface px-2 text-xs ring-1 ring-line">
+            <span className="rounded-full bg-surface px-2 text-xs text-ink-muted ring-1 ring-line">
               {counts[tab.status]}
             </span>
           </Link>
@@ -109,47 +112,50 @@ export default function Reviews({ loaderData }: Route.ComponentProps) {
       </nav>
 
       {reviews.length === 0 ? (
-        <p className="mt-6 rounded-lg border border-dashed border-line bg-surface p-8 text-center text-sm text-ink-muted">
-          {status === "pending" ? "Nothing waiting. All caught up." : "None here."}
-        </p>
+        <Empty>{status === "pending" ? "Nothing waiting. All caught up." : "None here."}</Empty>
       ) : (
-        <ul className="mt-6 grid gap-3">
+        <ul className="grid gap-4">
           {reviews.map((r) => (
-            <li key={r.id} className="rounded-lg border border-line bg-surface p-5">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="inline-flex" role="img" aria-label={`${r.rating} out of 5`}>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <Star
-                      key={n}
-                      aria-hidden="true"
-                      className={cn(
-                        "size-4",
-                        n <= r.rating ? "fill-amber-400 text-amber-400" : "text-line",
-                      )}
-                    />
-                  ))}
-                </span>
-                <span className="font-semibold">{r.displayName}</span>
-                <Badge variant={r.source === "guest" ? "default" : "secondary"}>
-                  {r.source === "guest" ? "Guest" : "Listener"}
-                </Badge>
-                {r.featured && <Badge variant="outline">Featured</Badge>}
-                <span className="ml-auto text-xs text-ink-muted">{r.when}</span>
+            <li
+              key={r.id}
+              className="grid gap-3 rounded-lg border border-line bg-surface p-5 sm:p-6"
+            >
+              <div className="grid gap-1">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="inline-flex" role="img" aria-label={`${r.rating} out of 5`}>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <Star
+                        key={n}
+                        aria-hidden="true"
+                        className={cn(
+                          "size-4",
+                          n <= r.rating ? "fill-amber-400 text-amber-400" : "text-line",
+                        )}
+                      />
+                    ))}
+                  </span>
+                  <span className="min-w-0 break-words font-semibold">{r.displayName}</span>
+                  <Badge variant={r.source === "guest" ? "default" : "secondary"}>
+                    {r.source === "guest" ? "Guest" : "Listener"}
+                  </Badge>
+                  {r.featured && <Badge variant="outline">Featured</Badge>}
+                  <span className="ml-auto text-xs text-ink-muted">{r.when}</span>
+                </div>
+                {r.episode && <p className="text-xs text-ink-muted">{r.episode}</p>}
               </div>
-              {r.episode && <p className="mt-1 text-xs text-ink-muted">{r.episode}</p>}
               {r.body ? (
-                <p className="mt-3 whitespace-pre-wrap leading-relaxed">{r.body}</p>
+                <p className="whitespace-pre-wrap break-words leading-relaxed">{r.body}</p>
               ) : (
-                <p className="mt-3 text-sm text-ink-muted">Stars only, no written review.</p>
+                <p className="text-sm text-ink-muted">Stars only, no written review.</p>
               )}
               {r.privateNote && (
-                <p className="mt-3 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
+                <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
                   <span className="font-semibold">For the team only: </span>
                   {r.privateNote}
                 </p>
               )}
               {r.source === "guest" && (
-                <p className="mt-2 text-xs text-ink-muted">
+                <p className="text-xs text-ink-muted">
                   {r.showPhoto ? "Happy for their photo to be shown." : "Photo not shown."}
                   {r.guestId && (
                     <>
@@ -164,7 +170,7 @@ export default function Reviews({ loaderData }: Route.ComponentProps) {
                   )}
                 </p>
               )}
-              <Form method="post" className="mt-4 flex flex-wrap gap-2">
+              <Form method="post" className="flex flex-wrap gap-2 border-line border-t pt-4">
                 <input type="hidden" name="id" value={r.id} />
                 <input type="hidden" name="tab" value={params.get("tab") ?? ""} />
                 {status !== "approved" && (
@@ -201,6 +207,6 @@ export default function Reviews({ loaderData }: Route.ComponentProps) {
           ))}
         </ul>
       )}
-    </div>
+    </Page>
   );
 }

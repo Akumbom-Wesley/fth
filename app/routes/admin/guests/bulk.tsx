@@ -1,5 +1,6 @@
 import { Form, Link, redirect, useNavigation } from "react-router";
 import { teamMemberContext } from "~/auth/session.server";
+import { FormActions, Page, PageHeader, Panel } from "~/components/admin/panel";
 import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Textarea } from "~/components/ui/textarea";
@@ -50,7 +51,7 @@ export async function action({ request, context }: Route.ActionArgs) {
 
 function Row({ r }: { r: CheckedRow }) {
   return (
-    <li className="grid gap-3 rounded-md border border-line bg-surface p-4 sm:grid-cols-[auto_1fr]">
+    <li className="grid grid-cols-[auto_1fr] gap-3 rounded-md border border-line bg-surface p-4">
       <input
         type="checkbox"
         name="include"
@@ -61,12 +62,12 @@ function Row({ r }: { r: CheckedRow }) {
         className="mt-1 size-5 accent-brand"
       />
       <div className="min-w-0">
-        <p className="font-semibold">
-          {r.name || <span className="text-ink-muted">No name</span>}
-          <span className="ml-2 font-mono text-sm font-normal text-ink-muted">
-            {r.e164 ?? r.phone}
+        <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <span className="min-w-0 break-words font-semibold">
+            {r.name || <span className="text-ink-muted">No name</span>}
           </span>
-          <span className="ml-2 text-xs uppercase text-ink-muted">{r.language}</span>
+          <span className="font-mono text-sm text-ink-muted">{r.e164 ?? r.phone}</span>
+          <span className="text-xs uppercase text-ink-muted">{r.language}</span>
         </p>
         {r.role && <p className="text-sm text-ink-muted">{r.role}</p>}
         {r.blocked && (
@@ -80,7 +81,9 @@ function Row({ r }: { r: CheckedRow }) {
         {!r.blocked && (
           <details className="mt-2 text-sm">
             <summary className="cursor-pointer font-semibold text-brand">Preview message</summary>
-            <p className="mt-2 rounded-md bg-surface-alt p-3 whitespace-pre-wrap">{r.preview}</p>
+            <p className="mt-2 rounded-md bg-surface-alt p-3 whitespace-pre-wrap break-words">
+              {r.preview}
+            </p>
           </details>
         )}
       </div>
@@ -94,73 +97,80 @@ export default function BulkRequests({ actionData }: Route.ComponentProps) {
   const sendable = review?.checked.filter((r) => !r.blocked).length ?? 0;
 
   return (
-    <div className="max-w-3xl">
-      <h1 className="text-3xl font-semibold tracking-tight">Bulk requests</h1>
-      <p className="mt-2 text-ink-muted">
-        Send the guest request to many people at once. Each person gets their own message, by name,
-        in their language, through the{" "}
-        <Link to="/admin/queue" className="font-semibold text-brand underline">
-          send queue
-        </Link>
-        . Edit the wording in{" "}
-        <Link
-          to="/admin/messages/guest_request_batch"
-          className="font-semibold text-brand underline"
-        >
-          Messages
-        </Link>
-        .
-      </p>
+    <Page width="form">
+      <PageHeader
+        title="Bulk requests"
+        description={
+          <>
+            Send the guest request to many people at once. Each person gets their own message, by
+            name, in their language, through the{" "}
+            <Link to="/admin/queue" className="font-semibold text-brand underline">
+              send queue
+            </Link>
+            . Edit the wording in{" "}
+            <Link
+              to="/admin/messages/guest_request_batch"
+              className="font-semibold text-brand underline"
+            >
+              Messages
+            </Link>
+            .
+          </>
+        }
+      />
 
       {actionData?.error && (
-        <Alert variant="destructive" className="mt-6">
+        <Alert variant="destructive">
           <AlertDescription>{actionData.error}</AlertDescription>
         </Alert>
       )}
 
-      <Form method="post" className="mt-8 grid gap-4">
-        <label htmlFor="rows" className="text-sm font-semibold">
-          One person per line: name, WhatsApp number, role (optional), language (optional, en or fr)
-        </label>
-        <Textarea
-          id="rows"
-          name="rows"
-          rows={review ? 4 : 10}
-          defaultValue={actionData?.text}
-          placeholder={
-            "Che Dilan Achidi, 677 12 34 56, Founder AFRIQ\nJane Doe, +237 699 00 00 00, , fr"
-          }
-          className="font-mono text-sm"
-        />
-        <p className="text-xs text-ink-muted">
-          You can also paste columns straight from a spreadsheet. Up to {MAX_ROWS} people at a time.
-        </p>
-        <div>
-          <Button
-            type="submit"
-            name="intent"
-            value="check"
-            variant={review ? "outline" : "default"}
-            disabled={busy}
-          >
-            {review ? "Check again" : "Check the list"}
-          </Button>
-        </div>
+      <Form method="post" className="grid gap-6">
+        <Panel title="The list">
+          <div className="grid gap-2">
+            <label htmlFor="rows" className="text-sm font-semibold">
+              One person per line: name, WhatsApp number, role (optional), language (optional, en or
+              fr)
+            </label>
+            <Textarea
+              id="rows"
+              name="rows"
+              rows={review ? 4 : 10}
+              defaultValue={actionData?.text}
+              placeholder={
+                "Che Dilan Achidi, 677 12 34 56, Founder AFRIQ\nJane Doe, +237 699 00 00 00, , fr"
+              }
+              className="font-mono text-sm"
+            />
+            <p className="text-xs text-ink-muted">
+              You can also paste columns straight from a spreadsheet. Up to {MAX_ROWS} people at a
+              time.
+            </p>
+          </div>
+          <FormActions>
+            <Button
+              type="submit"
+              name="intent"
+              value="check"
+              variant={review ? "outline" : "default"}
+              disabled={busy}
+            >
+              {review ? "Check again" : "Check the list"}
+            </Button>
+          </FormActions>
+        </Panel>
 
         {review && (
-          <section className="mt-6 grid gap-3">
-            <h2 className="text-xl font-semibold tracking-tight">
-              {sendable} of {review.checked.length} can be sent
-            </h2>
-            <p className="text-sm text-ink-muted">
-              New people are added to the pipeline as prospects, then move to Request sent.
-            </p>
+          <Panel
+            title={`${sendable} of ${review.checked.length} can be sent`}
+            description="New people are added to the pipeline as prospects, then move to Request sent."
+          >
             <ul className="grid gap-2">
               {review.checked.map((r) => (
                 <Row key={r.line} r={r} />
               ))}
             </ul>
-            <div className="sticky bottom-0 -mx-1 bg-surface-alt/95 px-1 py-3 backdrop-blur">
+            <div className="sticky bottom-0 -mx-5 -mb-5 rounded-b-lg border-line border-t bg-surface/95 px-5 py-4 backdrop-blur sm:-mx-6 sm:-mb-6 sm:px-6">
               <Button
                 type="submit"
                 name="intent"
@@ -171,9 +181,9 @@ export default function BulkRequests({ actionData }: Route.ComponentProps) {
                 Queue the ticked requests
               </Button>
             </div>
-          </section>
+          </Panel>
         )}
       </Form>
-    </div>
+    </Page>
   );
 }

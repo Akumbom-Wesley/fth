@@ -1,6 +1,7 @@
 import { redirect } from "react-router";
 import { teamMemberContext } from "~/auth/session.server";
 import { EpisodeForm } from "~/components/admin/episode-form";
+import { Page, PageHeader } from "~/components/admin/panel";
 import { getDb } from "~/db";
 import { logAudit, requestIp } from "~/lib/audit.server";
 import { parseEpisodeForm } from "~/podcast/episode-form.server";
@@ -49,13 +50,13 @@ export async function action({ request, context }: Route.ActionArgs) {
 
 export default function NewEpisode({ loaderData, actionData }: Route.ComponentProps) {
   return (
-    <div>
-      <h1 className="mb-8 text-3xl font-semibold tracking-tight">New episode</h1>
+    <Page width="form">
+      <PageHeader title="New episode" />
       <EpisodeForm
         values={actionData?.values ?? loaderData.values}
         errors={actionData?.errors ?? {}}
         submitLabel="Save episode"
       />
-    </div>
+    </Page>
   );
 }

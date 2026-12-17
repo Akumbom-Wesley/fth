@@ -6,6 +6,7 @@ import { d1Sql, hasActiveOffer, teamAction } from "~/common-ground/lifecycle.ser
 import { queueEffects } from "~/common-ground/notify.server";
 import { formatBamendaDateTime } from "~/common-ground/time";
 import { ApplicationStatus } from "~/components/admin/application-status";
+import { Page, PageHeader, Panel } from "~/components/admin/panel";
 import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { getDb, schema } from "~/db";
@@ -183,95 +184,104 @@ export default function ApplicationPage({ loaderData, actionData }: Route.Compon
   const busy = useNavigation().state !== "idle";
 
   return (
-    <div className="max-w-3xl">
-      <Link
-        to={`/admin/gatherings/${a.gatheringId}`}
-        className="text-sm font-semibold text-brand hover:underline"
-      >
-        Common Ground #{a.number}
-      </Link>
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight">{a.name}</h1>
-        <ApplicationStatus a={a} />
-      </div>
-      <p className="mt-2 font-mono text-sm text-ink-muted">
-        {a.phone} · {a.language === "fr" ? "French" : "English"} · filming{" "}
-        {a.filmingConsent ? "yes" : "no"}
-      </p>
-      <p className="text-sm text-ink-muted">
-        {a.title}, {a.gatheringWhen}
-      </p>
+    <Page width="wide">
+      <PageHeader
+        eyebrow={
+          <Link to={`/admin/gatherings/${a.gatheringId}`} className="text-brand hover:underline">
+            Common Ground #{a.number}
+          </Link>
+        }
+        title={a.name}
+        description={
+          <>
+            <span className="block wrap-break-word font-mono">
+              {a.phone} · {a.language === "fr" ? "French" : "English"} · filming{" "}
+              {a.filmingConsent ? "yes" : "no"}
+            </span>
+            <span className="block">
+              {a.title}, {a.gatheringWhen}
+            </span>
+          </>
+        }
+        actions={<ApplicationStatus a={a} />}
+      />
 
       {actionData?.error && (
-        <Alert variant="destructive" className="mt-6">
+        <Alert variant="destructive">
           <AlertDescription>{actionData.error}</AlertDescription>
         </Alert>
       )}
 
-      {(can.cancel || can.confirm || can.offer) && (
-        <Form method="post" className="mt-6 flex flex-wrap gap-2">
-          {can.confirm && (
-            <Button type="submit" name="intent" value="confirm" size="sm" disabled={busy}>
-              Mark as confirmed
-            </Button>
-          )}
-          {can.offer && (
-            <Button type="submit" name="intent" value="offer" size="sm" disabled={busy}>
-              Offer a place now
-            </Button>
-          )}
-          {can.cancel && (
-            <Button
-              type="submit"
-              name="intent"
-              value="cancel"
-              variant="outline"
-              size="sm"
-              disabled={busy}
-            >
-              Cancel this application
-            </Button>
-          )}
-        </Form>
-      )}
-      <p className="mt-2 text-xs text-ink-muted">
-        Cancelling someone with a place, or with an offer, offers it to the next person on the
-        waitlist.
-      </p>
+      <Panel title="Actions">
+        {(can.cancel || can.confirm || can.offer) && (
+          <Form method="post" className="flex flex-wrap gap-2">
+            {can.confirm && (
+              <Button type="submit" name="intent" value="confirm" size="sm" disabled={busy}>
+                Mark as confirmed
+              </Button>
+            )}
+            {can.offer && (
+              <Button type="submit" name="intent" value="offer" size="sm" disabled={busy}>
+                Offer a place now
+              </Button>
+            )}
+            {can.cancel && (
+              <Button
+                type="submit"
+                name="intent"
+                value="cancel"
+                variant="outline"
+                size="sm"
+                disabled={busy}
+              >
+                Cancel this application
+              </Button>
+            )}
+          </Form>
+        )}
+        <p className="text-sm text-ink-muted">
+          Cancelling someone with a place, or with an offer, offers it to the next person on the
+          waitlist.
+        </p>
+      </Panel>
 
-      <h2 className="mt-10 text-xl font-semibold tracking-tight">History</h2>
-      <ol className="mt-4 grid gap-2">
-        {history.map((h, i) => (
-          <li
-            // biome-ignore lint/suspicious/noArrayIndexKey: the list never reorders
-            key={i}
-            className="flex gap-4 rounded-lg border border-line bg-surface px-4 py-3 text-sm"
-          >
-            <span className="w-28 shrink-0 text-ink-muted">{h.at}</span>
-            <span>{h.text}</span>
-          </li>
-        ))}
-      </ol>
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        <Panel title="History" flush>
+          <ol className="divide-y divide-line">
+            {history.map((h, i) => (
+              <li
+                // biome-ignore lint/suspicious/noArrayIndexKey: the list never reorders
+                key={i}
+                className="flex gap-4 px-5 py-3 text-sm sm:px-6"
+              >
+                <span className="w-28 shrink-0 text-ink-muted">{h.at}</span>
+                <span className="min-w-0 wrap-break-word">{h.text}</span>
+              </li>
+            ))}
+          </ol>
+        </Panel>
 
-      <h2 className="mt-10 text-xl font-semibold tracking-tight">Messages</h2>
-      {messages.length === 0 ? (
-        <p className="mt-4 text-sm text-ink-muted">No messages yet.</p>
-      ) : (
-        <ul className="mt-4 grid gap-2">
-          {messages.map((m, i) => (
-            <li
-              // biome-ignore lint/suspicious/noArrayIndexKey: the list never reorders
-              key={i}
-              className="flex flex-wrap justify-between gap-2 rounded-lg border border-line bg-surface px-4 py-3 text-sm"
-            >
-              <span>
-                <span className="text-ink-muted">{m.at}</span> · {m.label}
-              </span>
-              <span className="text-ink-muted">{m.status}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+        <Panel title="Messages" flush>
+          {messages.length === 0 ? (
+            <p className="px-5 py-4 text-sm text-ink-muted sm:px-6">No messages yet.</p>
+          ) : (
+            <ul className="divide-y divide-line">
+              {messages.map((m, i) => (
+                <li
+                  // biome-ignore lint/suspicious/noArrayIndexKey: the list never reorders
+                  key={i}
+                  className="flex flex-wrap justify-between gap-x-4 gap-y-1 px-5 py-3 text-sm sm:px-6"
+                >
+                  <span className="min-w-0">
+                    <span className="text-ink-muted">{m.at}</span> · {m.label}
+                  </span>
+                  <span className="text-ink-muted">{m.status}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
+    </Page>
   );
 }

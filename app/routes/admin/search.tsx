@@ -1,6 +1,7 @@
 import { CalendarDays, UserRound, UsersRound, Video } from "lucide-react";
 import type { ComponentType } from "react";
 import { Link } from "react-router";
+import { Page, PageHeader, Panel } from "~/components/admin/panel";
 import { getDb } from "~/db";
 import { type SearchHit, searchTeam } from "~/lib/search.server";
 import type { Route } from "./+types/search";
@@ -23,16 +24,23 @@ function Group({
 }) {
   if (hits.length === 0) return null;
   return (
-    <section className="rounded-lg border border-line bg-surface">
-      <h2 className="flex items-center gap-2 border-b border-line px-4 py-3 text-sm font-semibold">
-        <Icon className="size-4 text-brand" />
-        {title}
-        <span className="ml-auto text-xs font-medium text-ink-muted">{hits.length}</span>
-      </h2>
+    <Panel
+      title={
+        <span className="flex items-center gap-2">
+          <Icon className="size-4 shrink-0 text-brand" />
+          {title}
+        </span>
+      }
+      aside={<span className="text-xs font-medium text-ink-muted">{hits.length}</span>}
+      flush
+    >
       <ul className="divide-y divide-line">
         {hits.map((h) => (
           <li key={h.to}>
-            <Link to={h.to} className="flex items-center gap-3 px-4 py-3 hover:bg-surface-alt">
+            <Link
+              to={h.to}
+              className="flex items-center gap-3 px-5 py-3 hover:bg-surface-alt sm:px-6"
+            >
               {h.photo !== undefined &&
                 (h.photo ? (
                   <img src={h.photo} alt="" className="size-8 shrink-0 rounded-full object-cover" />
@@ -49,7 +57,7 @@ function Group({
           </li>
         ))}
       </ul>
-    </section>
+    </Panel>
   );
 }
 
@@ -62,23 +70,21 @@ export default function Search({ loaderData }: Route.ComponentProps) {
     results.applicants.length;
 
   return (
-    <div className="max-w-3xl">
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {q ? `Results for "${q}"` : "Search"}
-      </h1>
-      <p className="mt-1 text-sm text-ink-muted">
-        {q.trim().length < 2
-          ? "Type at least two letters in the search box above: a name, a title, an organisation, EP03, or part of a phone number."
-          : total === 0
-            ? "Nothing found. Try part of a name, or the last digits of a number."
-            : `${total} found`}
-      </p>
-      <div className="mt-6 grid gap-4">
-        <Group title="Guests" icon={UsersRound} hits={results.guests} />
-        <Group title="Episodes" icon={Video} hits={results.episodes} />
-        <Group title="Gatherings" icon={CalendarDays} hits={results.gatherings} />
-        <Group title="Common Ground applicants" icon={UserRound} hits={results.applicants} />
-      </div>
-    </div>
+    <Page width="wide">
+      <PageHeader
+        title={<span className="break-words">{q ? `Results for "${q}"` : "Search"}</span>}
+        description={
+          q.trim().length < 2
+            ? "Type at least two letters in the search box above: a name, a title, an organisation, EP03, or part of a phone number."
+            : total === 0
+              ? "Nothing found. Try part of a name, or the last digits of a number."
+              : `${total} found`
+        }
+      />
+      <Group title="Guests" icon={UsersRound} hits={results.guests} />
+      <Group title="Episodes" icon={Video} hits={results.episodes} />
+      <Group title="Gatherings" icon={CalendarDays} hits={results.gatherings} />
+      <Group title="Common Ground applicants" icon={UserRound} hits={results.applicants} />
+    </Page>
   );
 }
