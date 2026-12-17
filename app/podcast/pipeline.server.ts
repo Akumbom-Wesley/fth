@@ -6,7 +6,7 @@ import { getTemplate } from "~/messages/queue.server";
 import { renderMessage } from "~/messages/render";
 import { uniqueGuestSlug } from "./guests.server";
 import { firstName, OPEN_STAGES, type PastedRow, type Stage } from "./pipeline";
-import { type PrepInput, recordingWhen } from "./portal";
+import { type PrepInput, recordingWhen, stageAfterConfirm } from "./portal";
 
 const nowIso = () => new Date().toISOString();
 
@@ -404,8 +404,8 @@ export async function savePrep(db: Db, id: string, input: PrepInput, actorId: st
 }
 
 /**
- * The guest tapped "I'll be there". A guest still being asked, or who said
- * yes, is now Scheduled. Tapping again changes nothing.
+ * The guest tapped "I'll be there": their card moves to Booked (Scheduled),
+ * from whichever column it was in. Tapping again only fixes the column.
  */
 export async function confirmAttendance(db: Db, id: string) {
   const [g] = await db
@@ -413,15 +413,16 @@ export async function confirmAttendance(db: Db, id: string) {
     .from(schema.guests)
     .where(eq(schema.guests.id, id))
     .limit(1);
-  if (!g || g.confirmedAt) return false;
-  await db
-    .update(schema.guests)
-    .set({ confirmedAt: nowIso(), updatedAt: nowIso() })
-    .where(eq(schema.guests.id, id));
-  await logEvent(db, id, "guest_confirmed", null);
-  if (["request_sent", "no_reply", "accepted"].includes(g.status)) {
-    await setStage(db, id, "scheduled", null);
+  if (!g) return false;
+  if (!g.confirmedAt) {
+    await db
+      .update(schema.guests)
+      .set({ confirmedAt: nowIso(), updatedAt: nowIso() })
+      .where(eq(schema.guests.id, id));
+    await logEvent(db, id, "guest_confirmed", null);
   }
+  const next = stageAfterConfirm(g.status);
+  if (next) await setStage(db, id, next, null);
   return true;
 }
 

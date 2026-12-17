@@ -7,6 +7,7 @@ import {
   parsePrepForm,
   portalPhase,
   recordingWhen,
+  stageAfterConfirm,
 } from "./portal";
 
 const form = (fields: Record<string, string>) => {
@@ -28,6 +29,20 @@ describe("guest page phase", () => {
   it("uses Bamenda's day, one hour ahead of UTC", () => {
     expect(bamendaToday(new Date("2027-01-08T23:30:00Z"))).toBe("2027-01-09");
     expect(bamendaToday(new Date("2027-01-08T22:30:00Z"))).toBe("2027-01-08");
+  });
+});
+
+describe("I'll be there", () => {
+  it("moves the guest to Booked from any earlier column", () => {
+    for (const s of ["prospect", "request_sent", "no_reply", "accepted", "declined"] as const) {
+      expect(stageAfterConfirm(s)).toBe("scheduled");
+    }
+  });
+
+  it("leaves booked and finished guests where they are", () => {
+    expect(stageAfterConfirm("scheduled")).toBeNull();
+    expect(stageAfterConfirm("recorded")).toBeNull();
+    expect(stageAfterConfirm("released")).toBeNull();
   });
 });
 

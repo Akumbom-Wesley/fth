@@ -112,3 +112,13 @@ export function parsePrepForm(form: FormData):
     },
   };
 }
+
+/**
+ * Where "I'll be there" moves the guest: Scheduled (the Booked column),
+ * from any earlier stage. Null when already there or past the recording.
+ */
+export function stageAfterConfirm(status: Stage): Stage | null {
+  return status === "scheduled" || status === "recorded" || status === "released"
+    ? null
+    : "scheduled";
+}
