@@ -2,6 +2,7 @@ import { data, Form, redirect, useNavigation } from "react-router";
 import { linkKey } from "~/auth/link-key.server";
 import { teamMemberContext } from "~/auth/session.server";
 import { normalizePhone } from "~/common-ground/phone.server";
+import { type GuestAfterData, GuestAfterForm } from "~/components/admin/guest-after-form";
 import { type GuestPageData, GuestPageForm } from "~/components/admin/guest-page-form";
 import { GuestPipeline, type PipelineData } from "~/components/admin/guest-pipeline";
 import { Field } from "~/components/forms/field";
@@ -13,6 +14,14 @@ import { getDb } from "~/db";
 import { logAudit, requestIp } from "~/lib/audit.server";
 import { deleteMedia, maxUploadBytes, mediaUrl, savePhoto } from "~/lib/media.server";
 import { currentLinkCode, privateLinkUrl } from "~/messages/queue.server";
+import {
+  addAssets,
+  guestAssets,
+  latestEpisodeOf,
+  moveAsset,
+  removeAsset,
+  saveAfterSettings,
+} from "~/podcast/assets.server";
 import { cleanUrl } from "~/podcast/guest-profile";
 import { guestForTeam, saveGuestProfile, setGuestPhoto } from "~/podcast/guests.server";
 import { isStage, STAGE_NAME } from "~/podcast/pipeline";
@@ -24,7 +33,7 @@ import {
   setStage,
   updateContact,
 } from "~/podcast/pipeline.server";
-import { parsePrepForm } from "~/podcast/portal";
+import { isAssetKind, parsePrepForm, type Visibility } from "~/podcast/portal";
 import { ensureGuestLink } from "~/podcast/reviews.server";
 import type { Route } from "./+types/edit";
 
@@ -56,6 +65,7 @@ function describeEvent(event: string) {
   if (event === "request_queued") return "Request queued";
   if (event === "review_requested") return "Review requested";
   if (event === "page_sent") return "Guest page sent";
+  if (event === "promo_sent") return "Promo pack sent";
   if (event === "recording_set") return "Recording date set";
   if (event === "guest_confirmed") return "Guest confirmed: I'll be there";
   if (event.startsWith("status:")) {
@@ -67,11 +77,13 @@ function describeEvent(event: string) {
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const db = getDb();
-  const [found, pipe, prep, code] = await Promise.all([
+  const [found, pipe, prep, code, assets, episode] = await Promise.all([
     guestForTeam(db, params.id),
     guestPipeline(db, params.id),
     guestPrep(db, params.id),
     currentLinkCode(db, { type: "guest", id: params.id }, linkKey()),
+    guestAssets(db, params.id),
+    latestEpisodeOf(db, params.id),
   ]);
   if (!found || !pipe || !prep) throw data(null, { status: 404 });
   const { guest: g, links } = found;
@@ -109,9 +121,20 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     canSend: Boolean(pipe.phone && prep.recordingDate),
     waiting: pipeline.waiting,
   };
+  const after: GuestAfterData = {
+    assets: assets.map((a) => ({ id: a.id, kind: a.kind, url: a.url })),
+    promoVisible: g.promoVisible,
+    photosVisible: g.photosVisible,
+    driveUrl: g.driveUrl,
+    episodePublished: episode?.status === "published",
+    maxMb: maxUploadBytes() / 1024 / 1024,
+    canSend: Boolean(pipe.phone),
+    waiting: pipeline.waiting,
+  };
   return {
     pipeline,
     guestPage,
+    after,
     id: g.id,
     slug: g.slug,
     photo: g.photoKey ? mediaUrl(g.photoKey) : null,
@@ -192,6 +215,63 @@ export async function action({ request, params, context }: Route.ActionArgs) {
       return { notice: "Not queued: add their WhatsApp number, or a message is already waiting." };
     }
     await audit("guest.review_requested");
+    throw redirect("/admin/queue");
+  }
+  if (intent === "upload") {
+    const kind = String(form.get("kind") ?? "");
+    const files = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
+    if (!isAssetKind(kind)) return { uploadErrors: ["Pick a type."] };
+    if (files.length === 0) return { uploadErrors: ["Choose at least one image."] };
+    const { added, errors } = await addAssets(db, found.guest, kind, files, member.id);
+    if (added > 0) await audit("guest.assets_uploaded");
+    return {
+      uploadErrors: errors,
+      notice: added > 0 ? `Uploaded ${added} image${added === 1 ? "" : "s"}.` : undefined,
+    };
+  }
+  if (intent === "assetRemove") {
+    if (await removeAsset(db, found.guest.id, String(form.get("assetId") ?? ""))) {
+      await audit("guest.asset_removed");
+    }
+    return { notice: "Image removed." };
+  }
+  if (intent === "assetUp" || intent === "assetDown") {
+    await moveAsset(
+      db,
+      found.guest.id,
+      String(form.get("assetId") ?? ""),
+      intent === "assetUp" ? "up" : "down",
+    );
+    return null;
+  }
+  if (intent === "afterSettings") {
+    const vis = (k: string) => (form.get(k) === "now" ? "now" : "published") as Visibility;
+    const rawDrive = String(form.get("driveUrl") ?? "").trim();
+    const driveUrl = rawDrive ? cleanUrl(rawDrive) : "";
+    if (driveUrl === null)
+      return { afterErrors: { driveUrl: "Paste the full Google Drive link." } };
+    await saveAfterSettings(db, found.guest.id, {
+      promoVisible: vis("promoVisible"),
+      photosVisible: vis("photosVisible"),
+      driveUrl,
+    });
+    await audit("guest.after_settings_updated");
+    return { notice: "Saved. The guest page follows these choices now." };
+  }
+  if (intent === "sendPromo") {
+    await ensureGuestLink(db, found.guest.id, linkKey());
+    const result = await queueGuestRequests(db, {
+      guestIds: [found.guest.id],
+      templateKey: "guest_promo",
+      createdBy: member.id,
+      batchLabel: `Promo pack, ${found.guest.name}`,
+      keepStage: true,
+      event: "promo_sent",
+    });
+    if (result.queued === 0) {
+      return { notice: "Not queued: add their WhatsApp number, or a message is already waiting." };
+    }
+    await audit("guest.promo_sent");
     throw redirect("/admin/queue");
   }
   if (intent === "prep") {
@@ -304,7 +384,11 @@ export default function EditGuest({ loaderData, actionData }: Route.ComponentPro
     | { notice?: string; photoError?: string }
     | { pipelineErrors?: Errors }
     | { prepErrors?: Errors }
+    | { uploadErrors?: string[]; afterErrors?: Errors }
+    | null
     | undefined;
+  const uploadErrors: string[] = (result && "uploadErrors" in result && result.uploadErrors) || [];
+  const afterErrors: Errors = (result && "afterErrors" in result && result.afterErrors) || {};
   const prepErrors: Errors = (result && "prepErrors" in result && result.prepErrors) || {};
   const pipelineErrors: Errors =
     (result && "pipelineErrors" in result && result.pipelineErrors) || {};
@@ -339,6 +423,8 @@ export default function EditGuest({ loaderData, actionData }: Route.ComponentPro
       <GuestPipeline p={loaderData.pipeline} errors={pipelineErrors} />
 
       <GuestPageForm p={loaderData.guestPage} errors={prepErrors} />
+
+      <GuestAfterForm p={loaderData.after} errors={afterErrors} uploadErrors={uploadErrors} />
 
       {/* Photo: its own form, so a big upload never loses profile edits */}
       <section className="mb-8 grid gap-4 rounded-lg border border-line bg-surface p-6 sm:grid-cols-[8rem_1fr] sm:items-start">

@@ -75,6 +75,9 @@ export async function guestByLinkToken(db: Db, token: string) {
       questions: schema.guests.questions,
       shareQuestions: schema.guests.shareQuestions,
       confirmedAt: schema.guests.confirmedAt,
+      promoVisible: schema.guests.promoVisible,
+      photosVisible: schema.guests.photosVisible,
+      driveUrl: schema.guests.driveUrl,
     })
     .from(schema.guests)
     .where(eq(schema.guests.id, link.guestId))
@@ -85,6 +88,9 @@ export async function guestByLinkToken(db: Db, token: string) {
       id: schema.episodes.id,
       number: schema.episodes.number,
       title: schema.episodes.title,
+      slug: schema.episodes.slug,
+      status: schema.episodes.status,
+      videoId: schema.episodes.youtubeVideoId,
     })
     .from(schema.episodes)
     .where(eq(schema.episodes.guestId, g.id))

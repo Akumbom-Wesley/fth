@@ -4,6 +4,7 @@ import { type Db, schema } from "~/db";
 import { deleteMedia, mediaUrl } from "~/lib/media.server";
 import { getTemplate } from "~/messages/queue.server";
 import { renderMessage } from "~/messages/render";
+import { deleteAllAssets } from "./assets.server";
 import { uniqueGuestSlug } from "./guests.server";
 import { firstName, OPEN_STAGES, type PastedRow, type Stage } from "./pipeline";
 import { type PrepInput, recordingWhen, stageAfterConfirm } from "./portal";
@@ -446,6 +447,7 @@ export async function deleteGuest(db: Db, id: string) {
   await db
     .delete(schema.accessLinks)
     .where(and(eq(schema.accessLinks.scopeType, "guest"), eq(schema.accessLinks.scopeId, id)));
+  await deleteAllAssets(db, id);
   await db.delete(schema.guests).where(eq(schema.guests.id, id));
   await deleteMedia(g.photoKey);
   return { ok: true as const, name: g.name };

@@ -277,6 +277,13 @@ export const guests = sqliteTable(
     questions: text("questions").notNull().default(""),
     shareQuestions: integer("share_questions", { mode: "boolean" }).notNull().default(false),
     confirmedAt: text("confirmed_at"),
+    promoVisible: text("promo_visible", { enum: ["now", "published"] })
+      .notNull()
+      .default("published"),
+    photosVisible: text("photos_visible", { enum: ["now", "published"] })
+      .notNull()
+      .default("now"),
+    driveUrl: text("drive_url").notNull().default(""),
   },
   (t) => [
     uniqueIndex("guests_slug_idx").on(t.slug),
@@ -312,6 +319,22 @@ export const guestLinks = sqliteTable(
     createdAt: text("created_at").notNull().default(now),
   },
   (t) => [index("guest_links_guest_idx").on(t.guestId, t.sort)],
+);
+
+export const guestAssets = sqliteTable(
+  "guest_assets",
+  {
+    id: text("id").primaryKey(),
+    guestId: text("guest_id")
+      .notNull()
+      .references(() => guests.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: ["poster", "quote", "scripture", "photo"] }).notNull(),
+    mediaKey: text("media_key").notNull(),
+    sort: integer("sort").notNull().default(0),
+    createdBy: text("created_by").references(() => teamMembers.id),
+    createdAt: text("created_at").notNull().default(now),
+  },
+  (t) => [index("guest_assets_guest_idx").on(t.guestId, t.kind, t.sort)],
 );
 
 export const episodes = sqliteTable(
