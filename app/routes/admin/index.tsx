@@ -21,6 +21,7 @@ import { actorLabel, LABELS } from "~/lib/audit-labels";
 import { cn } from "~/lib/utils";
 import { syncYouTube } from "~/podcast/episodes.server";
 import { COLUMNS } from "~/podcast/pipeline";
+import { weekSummary } from "~/podcast/production.server";
 import { episodeLabel } from "~/podcast/slug";
 import { thumbnailUrl } from "~/podcast/youtube";
 import type { Route } from "./+types/index";
@@ -115,7 +116,9 @@ export async function loader({ context }: Route.LoaderArgs) {
   const g = gathering ? { ...gathering, counts: await countsFor(db, gathering.id) } : null;
   const ep = latest[0];
 
+  const week = await weekSummary(db);
   return {
+    week,
     firstName: member?.name.split(" ")[0] ?? "",
     episodes: { count: Number(episodes[0]?.count ?? 0), views: Number(episodes[0]?.views ?? 0) },
     latest: ep
@@ -283,6 +286,59 @@ function Action({
   );
 }
 
+const STEP_DOT: Record<string, string> = {
+  done: "bg-emerald-500 text-white",
+  today: "bg-sky-500 text-white",
+  overdue: "bg-rose-500 text-white",
+  upcoming: "bg-surface-alt text-ink-muted",
+};
+
+/** This week's five steps at a glance, with a nudge for the checklist. */
+function ThisWeek({ w }: { w: Route.ComponentProps["loaderData"]["week"] }) {
+  const checklistDue =
+    w.steps[0] && (w.steps[0].state === "today" || w.steps[0].state === "overdue");
+  return (
+    <Panel
+      title="This week"
+      description={w.guest ? `Recording: ${w.guest}` : "No guest picked for this week yet."}
+      aside={
+        <Link to="/admin/production" className="text-sm font-semibold text-brand hover:underline">
+          Open this week
+        </Link>
+      }
+    >
+      {checklistDue && (
+        <p className="rounded-md bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800">
+          Saturday equipment checklist: {w.checklist.ticked} of {w.checklist.total} ticked.
+        </p>
+      )}
+      <ol className="grid grid-cols-5 gap-2">
+        {w.steps.map((s) => (
+          <li key={s.label} className="grid min-w-0 justify-items-center gap-1.5 text-center">
+            <span
+              className={cn(
+                "flex size-8 items-center justify-center rounded-full text-xs font-semibold",
+                STEP_DOT[s.state],
+              )}
+            >
+              {s.state === "done"
+                ? "✓"
+                : new Intl.DateTimeFormat("en-GB", { weekday: "narrow", timeZone: "UTC" }).format(
+                    new Date(`${s.day}T00:00:00Z`),
+                  )}
+            </span>
+            <span className="w-full truncate text-xs font-medium">{s.label}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="text-sm text-ink-muted">
+        {w.state.doneCount} of {w.state.total} done
+        {w.state.complete ? ". All done." : w.state.behind ? ", behind schedule." : ", on track."}
+      </p>
+    </Panel>
+  );
+}
+
 export default function Overview({ loaderData, actionData }: Route.ComponentProps) {
   const d = loaderData;
   const busy = useNavigation().state !== "idle";
@@ -343,6 +399,8 @@ export default function Overview({ loaderData, actionData }: Route.ComponentProp
           to={d.gathering ? `/admin/gatherings/${d.gathering.id}` : "/admin/gatherings"}
         />
       </section>
+
+      <ThisWeek w={d.week} />
 
       {/* Quick actions */}
       <section aria-labelledby="quick" className="grid gap-3">

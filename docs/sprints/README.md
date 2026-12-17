@@ -23,8 +23,8 @@ Maps to the phases in [ARCHITECTURE §14](../ARCHITECTURE.md#14-phased-roadmap).
 | [S4](sprint-04.md) | **Episodes and the public website** (closed 28 Nov 2026) | Episodes from YouTube, home, episodes, episode pages, About, Common Ground page, guest profiles with photos, search, motion, mobile fixes |
 | [S5](sprint-05.md) | **Guests, requests and reviews** (closed 30 Nov 2026) | Guest pipeline board, single and bulk guest requests through the send queue, reviews from guests and listeners with approval, reviews on the website |
 | [S6](sprint-06.md) | **Website content manager** (closed 17 Dec 2026) | Every text and image on the public site editable in the team area (EN/FR), home page choices, image uploads, version history |
-| [S7](sprint-07.md) | **Guest portal** (approved 17 Dec 2026) | One private page per guest: recording details, brief and question guide, "I'll be there", then posters, quote and scripture cards, photos and their review |
-| S8 | **Production and dashboard** | This week's episode and milestones, Saturday equipment checklist, YouTube subscriber tracking, dashboard |
+| [S7](sprint-07.md) | **Guest portal** (closed 17 Dec 2026) | One private page per guest: recording details, brief and question guide, "I'll be there", then posters, quote and scripture cards, photos and their review |
+| [S8](sprint-08.md) | **Production and dashboard** (approved 17 Dec 2026) | This week's episode and milestones, Saturday equipment checklist, YouTube subscriber tracking, dashboard |
 | S9 | **Common Ground: venue** | Offline-tolerant check-in, name tags, Sheets nightly export, backups, break-glass export |
 | S10 | **Common Ground: event mode** | Arrival/before-after cards, live polls, moderator view, exit survey, engagement tally |
 | S11 | **Common Ground: after** | 48 h removal requests + publishing gate, per-gathering stats. **Common Ground ready → buy domain (ADR 0011) → open applications** |

@@ -7,7 +7,8 @@ import { renderMessage } from "~/messages/render";
 import { deleteAllAssets } from "./assets.server";
 import { uniqueGuestSlug } from "./guests.server";
 import { firstName, OPEN_STAGES, type PastedRow, type Stage } from "./pipeline";
-import { type PrepInput, recordingWhen, stageAfterConfirm } from "./portal";
+import { bamendaToday, type PrepInput, recordingWhen, stageAfterConfirm } from "./portal";
+import { autoTick } from "./production.server";
 
 const nowIso = () => new Date().toISOString();
 
@@ -161,7 +162,7 @@ export async function createProspect(
 
 export async function setStage(db: Db, id: string, stage: Stage, actorId: string | null) {
   const [current] = await db
-    .select({ status: schema.guests.status })
+    .select({ status: schema.guests.status, recordingDate: schema.guests.recordingDate })
     .from(schema.guests)
     .where(eq(schema.guests.id, id))
     .limit(1);
@@ -171,6 +172,13 @@ export async function setStage(db: Db, id: string, stage: Stage, actorId: string
     .set({ status: stage, updatedAt: nowIso() })
     .where(eq(schema.guests.id, id));
   await logEvent(db, id, `status:${stage}`, actorId);
+  // This week's production: recorded means the Sunday step is done.
+  if (stage === "recorded") {
+    const today = bamendaToday();
+    const day =
+      current.recordingDate && current.recordingDate <= today ? current.recordingDate : today;
+    await autoTick(db, "record", id, day);
+  }
   return true;
 }
 

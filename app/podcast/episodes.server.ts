@@ -3,6 +3,8 @@ import { type Db, schema } from "~/db";
 import type { EpisodeInput } from "./episode-form.server";
 import { nameKey } from "./guest-profile";
 import { uniqueGuestSlug } from "./guests.server";
+import { bamendaToday } from "./portal";
+import { autoTick } from "./production.server";
 import { episodeSlug } from "./slug";
 import { LONG_VIDEOS_FEED, parseFeed, suggestFromVideo } from "./youtube";
 
@@ -306,7 +308,11 @@ export async function saveEpisode(
   const id = opts.id ?? crypto.randomUUID();
   if (!opts.guestId && !opts.id) {
     const match = await boardGuestNamed(db, data.guestName);
-    if (match) return insertEpisodeFor(db, data, id, match, opts.createdBy);
+    if (match) {
+      await insertEpisodeFor(db, data, id, match, opts.createdBy);
+      await tickRelease(db, data, match.id);
+      return id;
+    }
   }
   const guestId = opts.guestId ?? crypto.randomUUID();
   const guest = {
@@ -345,7 +351,16 @@ export async function saveEpisode(
           .where(eq(schema.episodes.id, id))
       : db.insert(schema.episodes).values({ id, ...episode, createdBy: opts.createdBy }),
   ]);
+  await tickRelease(db, data, guestId);
   return id;
+}
+
+/** A published episode means this week's Friday step is done. */
+async function tickRelease(db: Db, data: EpisodeInput, guestId: string) {
+  if (data.status !== "published") return;
+  const today = bamendaToday();
+  const day = data.releasedOn && data.releasedOn <= today ? data.releasedOn : today;
+  await autoTick(db, "release", guestId, day);
 }
 
 /**
