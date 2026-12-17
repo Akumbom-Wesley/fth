@@ -336,9 +336,7 @@ export const fr: Messages = {
   "reviews.guestBadge": "Invité",
   "reviews.listenerBadge": "Auditeur",
   "reviews.moderated": "Les avis apparaissent après lecture par l'équipe.",
-  "guestReview.metaTitle": "Votre avis | Further Than Here",
   "guestReview.hello": "Bonjour {name},",
-  "guestReview.title": "Comment s'est passé votre passage sur Further Than Here ?",
   "guestReview.intro": "Votre avis aide de futurs invités à dire oui. Cela prend une minute.",
   "guestReview.publicHelp": "Cet avis peut apparaître sur notre site avec votre nom.",
   "guestReview.private": "Un mot seulement pour l'équipe ? (facultatif)",
@@ -351,6 +349,28 @@ export const fr: Messages = {
   "guestReview.notFoundTitle": "Nous n'avons pas trouvé ce lien",
   "guestReview.notFoundBody":
     "Le lien est peut-être incomplet ou remplacé par un plus récent. Écrivez à l'équipe sur WhatsApp et nous vous en enverrons un nouveau.",
+
+  "guestPage.metaTitle": "Votre page invité | Further Than Here",
+  "guestPage.titleBefore": "Votre enregistrement avec Further Than Here",
+  "guestPage.titleAfter": "Merci d'avoir été sur Further Than Here",
+  "guestPage.noDate":
+    "Nous allons convenir de la date avec vous très bientôt. Cette page affichera les détails dès qu'ils seront fixés.",
+  "guestPage.when": "Quand",
+  "guestPage.where": "Où",
+  "guestPage.timeAt": "{date} à {time}",
+  "guestPage.timeTbc": "Heure à confirmer",
+  "guestPage.venueTbc": "Lieu à confirmer",
+  "guestPage.map": "Ouvrir dans Maps",
+  "guestPage.confirm": "Je serai là",
+  "guestPage.confirmHelp": "Touchez pour nous dire que vous venez.",
+  "guestPage.confirmed": "C'est confirmé. À bientôt !",
+  "guestPage.change": "Besoin de changer quelque chose ? Écrivez-nous",
+  "guestPage.bring": "À apporter",
+  "guestPage.brief": "De quoi nous allons parler",
+  "guestPage.questions": "Questions pour vous préparer",
+  "guestPage.questionsHelp":
+    "Un guide, pas un script. La conversation peut aller là où elle doit aller.",
+  "guestPage.reviewTitle": "Comment s'est passé votre moment avec nous ?",
 
   "error.notFoundTitle": "Page introuvable",
   "error.notFoundBody":

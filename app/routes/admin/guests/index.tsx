@@ -72,7 +72,7 @@ function GuestCard({
   showStage: boolean;
 }) {
   const detail =
-    g.status === "scheduled" && g.recordingDate
+    (g.status === "scheduled" || g.status === "accepted") && g.recordingDate
       ? `Records ${day(g.recordingDate)}`
       : g.status === "request_sent" && g.proposedDate
         ? `Proposed ${day(g.proposedDate)}`
@@ -106,6 +106,9 @@ function GuestCard({
             <span className="mt-1.5 inline-block rounded bg-surface-alt px-1.5 py-0.5 text-[11px] font-medium text-ink-muted">
               {STAGE_NAME[g.status]}
             </span>
+          )}
+          {g.confirmedAt && (g.status === "accepted" || g.status === "scheduled") && (
+            <p className="mt-1 text-xs font-medium text-emerald-700">Confirmed</p>
           )}
           {g.waiting > 0 && <p className="mt-1 text-xs font-medium text-sky-700">In send queue</p>}
         </div>

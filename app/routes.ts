@@ -53,7 +53,7 @@ export default [
     route("common-ground", "routes/common-ground/index.tsx"),
     route("common-ground/apply", "routes/common-ground/apply.tsx"),
     route("a/:token", "routes/applicant.tsx"),
-    route("r/:token", "routes/guest-review.tsx"),
+    route("r/:token", "routes/guest-page.tsx"),
     route("privacy", "routes/privacy.tsx"),
   ]),
 ] satisfies RouteConfig;

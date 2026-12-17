@@ -38,9 +38,17 @@ export const GROUPS: TextGroup[] = [
   {
     id: "reviews",
     title: "Reviews",
-    description: "Reviews on episode pages and the guest review form.",
-    prefixes: ["reviews.", "guestReview."],
+    description: "Reviews on episode pages and the review form.",
+    prefixes: ["reviews."],
     previewPath: "/episodes",
+  },
+  {
+    id: "guestPage",
+    title: "Guest page",
+    description:
+      "What guests see on their private link: recording details, preparation and their review.",
+    prefixes: ["guestPage.", "guestReview."],
+    previewPath: null,
   },
   {
     id: "about",

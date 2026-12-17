@@ -13,7 +13,6 @@ export type PipelineData = {
   language: "en" | "fr";
   notes: string;
   proposedDate: string | null;
-  recordingDate: string | null;
   waiting: boolean;
   history: { at: string; text: string }[];
   messages: { at: string; label: string; status: string }[];
@@ -78,11 +77,6 @@ export function GuestPipeline({ p, errors }: { p: PipelineData; errors: Record<s
           >
             {(a) => (
               <Input {...a} name="proposedDate" type="date" defaultValue={p.proposedDate ?? ""} />
-            )}
-          </Field>
-          <Field id="recordingDate" label="Recording date" help="Once it's agreed.">
-            {(a) => (
-              <Input {...a} name="recordingDate" type="date" defaultValue={p.recordingDate ?? ""} />
             )}
           </Field>
         </div>
