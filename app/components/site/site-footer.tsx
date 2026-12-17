@@ -1,26 +1,23 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router";
 import { Logo } from "~/components/brand/logo";
-import { localizePath, type MessageKey, useLocale, useT } from "~/i18n";
-import { CONTACT } from "~/lib/contact";
+import { NAV_ITEMS } from "~/content/settings";
+import { useContact, useSiteSettings } from "~/content/use-settings";
+import { localizePath, useLocale, useT } from "~/i18n";
 
 const heading = "text-xs font-semibold uppercase tracking-[0.18em] text-ink";
 const link =
   "inline-flex min-h-10 items-center gap-1 text-sm text-ink-muted transition-colors hover:text-brand";
-
-const EXPLORE: { path: string; label: MessageKey }[] = [
-  { path: "/episodes", label: "nav.episodes" },
-  { path: "/guests", label: "nav.guests" },
-  { path: "/common-ground", label: "nav.commonGround" },
-  { path: "/about", label: "nav.about" },
-  { path: "/privacy", label: "privacy.title" },
-];
 
 /**
  * Footer: the brand on top (full width on phones), then Explore and
  * Contact side by side even on small screens, then a slim bottom bar.
  */
 export function SiteFooter() {
+  const CONTACT = useContact();
+  const explore = useSiteSettings()
+    .footerMenu.filter((m) => m.visible)
+    .map((m) => NAV_ITEMS[m.id]);
   const t = useT();
   const locale = useLocale();
   const year = new Date().getFullYear();
@@ -29,7 +26,7 @@ export function SiteFooter() {
     <footer className="border-t border-line bg-surface-alt">
       <div className="mx-auto grid w-full max-w-page gap-10 px-5 pt-12 pb-10 sm:px-8 lg:grid-cols-[2fr_1fr_1fr] lg:gap-16 lg:pt-16">
         <div className="max-w-sm">
-          <Logo height={28} />
+          <Logo height={28} slot="footer" />
           <p className="mt-4 text-sm leading-relaxed text-ink-muted">{t("footer.about")}</p>
           <a
             href={`${CONTACT.youtube}?sub_confirmation=1`}
@@ -47,7 +44,7 @@ export function SiteFooter() {
               {t("footer.exploreHeading")}
             </h2>
             <ul className="mt-3">
-              {EXPLORE.map((item) => (
+              {explore.map((item) => (
                 <li key={item.path}>
                   <Link to={localizePath(item.path, locale)} className={link}>
                     {t(item.label)}
@@ -75,6 +72,13 @@ export function SiteFooter() {
                   {t("footer.email")}
                 </a>
               </li>
+              {CONTACT.socials.map(([name, url]) => (
+                <li key={name}>
+                  <a href={url} rel="noopener noreferrer" className={link}>
+                    {name}
+                  </a>
+                </li>
+              ))}
               <li className="mt-1 text-sm text-ink-muted">{CONTACT.phoneDisplay}</li>
             </ul>
           </div>

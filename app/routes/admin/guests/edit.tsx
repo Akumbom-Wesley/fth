@@ -10,7 +10,7 @@ import { Input } from "~/components/ui/input";
 import { Textarea } from "~/components/ui/textarea";
 import { getDb } from "~/db";
 import { logAudit, requestIp } from "~/lib/audit.server";
-import { deleteMedia, mediaBucket, mediaUrl, savePhoto } from "~/lib/media.server";
+import { deleteMedia, maxUploadBytes, mediaUrl, savePhoto } from "~/lib/media.server";
 import { cleanUrl } from "~/podcast/guest-profile";
 import { guestForTeam, saveGuestProfile, setGuestPhoto } from "~/podcast/guests.server";
 import { isStage, STAGE_NAME } from "~/podcast/pipeline";
@@ -88,7 +88,7 @@ export async function loader({ params }: Route.LoaderArgs) {
     id: g.id,
     slug: g.slug,
     photo: g.photoKey ? mediaUrl(g.photoKey) : null,
-    uploadsOn: Boolean(mediaBucket()),
+    maxMb: maxUploadBytes() / 1024 / 1024,
     values: {
       name: g.name,
       role: g.role,
@@ -184,7 +184,10 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   if (intent === "photo") {
     const file = form.get("photo");
     if (!(file instanceof File) || file.size === 0) return { photoError: "Choose a photo first." };
-    const saved = await savePhoto(`guests/${found.guest.id}`, file);
+    const saved = await savePhoto(`guests/${found.guest.id}`, file, {
+      label: `Guest photo: ${found.guest.name}`,
+      createdBy: member.id,
+    });
     if (!saved.ok) return { photoError: saved.error };
     await setGuestPhoto(db, found.guest.id, saved.key);
     await deleteMedia(found.guest.photoKey);
@@ -293,14 +296,9 @@ export default function EditGuest({ loaderData, actionData }: Route.ComponentPro
         <div>
           <h2 className="font-semibold">Photo</h2>
           <p className="mt-1 text-sm text-ink-muted">
-            A clear portrait works best, square or upright. JPG, PNG or WebP, up to 8 MB. Without a
-            photo, the site uses the episode picture.
+            A clear portrait works best, square or upright. JPG, PNG or WebP, up to{" "}
+            {loaderData.maxMb} MB. Without a photo, the site uses the episode picture.
           </p>
-          {!loaderData.uploadsOn && (
-            <p className="mt-2 text-sm text-destructive">
-              Uploads aren't switched on for this copy of the site yet (Cloudflare R2).
-            </p>
-          )}
           {result && "photoError" in result && result.photoError && (
             <p className="mt-2 text-sm text-destructive">{result.photoError}</p>
           )}

@@ -2,9 +2,9 @@ import { data, Form, useNavigation } from "react-router";
 import { localeOf } from "~/common-ground/public.server";
 import { StarPicker } from "~/components/podcast/reviews";
 import { labelClass } from "~/components/site/blocks";
+import { useContact } from "~/content/use-settings";
 import { getDb } from "~/db";
 import { type MessageKey, useT } from "~/i18n";
-import { CONTACT } from "~/lib/contact";
 import { pageMeta } from "~/lib/meta";
 import { parseReviewForm } from "~/podcast/reviews";
 import { guestByReviewToken, saveGuestReview } from "~/podcast/reviews.server";
@@ -61,6 +61,7 @@ const input =
   "rounded-sm border border-line bg-surface px-3 text-base outline-none focus:border-brand";
 
 export default function GuestReview({ loaderData, actionData }: Route.ComponentProps) {
+  const CONTACT = useContact();
   const t = useT();
   const busy = useNavigation().state !== "idle";
 

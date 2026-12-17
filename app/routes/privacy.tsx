@@ -1,6 +1,6 @@
 import { PRIVACY_UPDATED } from "~/common-ground/texts";
+import { useContact } from "~/content/use-settings";
 import { useLocale, useT } from "~/i18n";
-import { CONTACT } from "~/lib/contact";
 import { pageMeta, siteBits } from "~/lib/meta";
 import type { Route } from "./+types/privacy";
 
@@ -16,6 +16,7 @@ const SECTIONS = [
 ] as const;
 
 export default function Privacy() {
+  const CONTACT = useContact();
   const t = useT();
   const locale = useLocale();
   const updated = new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", {

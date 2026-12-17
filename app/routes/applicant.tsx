@@ -10,9 +10,9 @@ import { GatheringFacts } from "~/components/common-ground/gathering-facts";
 import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { loadTextOverrides } from "~/content/texts.server";
+import { useContact } from "~/content/use-settings";
 import { getDb } from "~/db";
 import { getTranslator, type MessageKey, useT } from "~/i18n";
-import { CONTACT } from "~/lib/contact";
 import { pageMeta } from "~/lib/meta";
 import type { Route } from "./+types/applicant";
 
@@ -158,6 +158,7 @@ function SureStep({ body }: { body: MessageKey }) {
 }
 
 export default function Applicant({ loaderData, actionData }: Route.ComponentProps) {
+  const CONTACT = useContact();
   const t = useT();
   const [params] = useSearchParams();
   const busy = useNavigation().state !== "idle";

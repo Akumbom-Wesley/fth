@@ -1,18 +1,19 @@
 import { data } from "react-router";
-import { mediaBucket } from "~/lib/media.server";
+import { readMedia } from "~/lib/media.server";
 import type { Route } from "./+types/media";
 
-/** Serves uploaded images from R2. Keys never change, so cache for a year. */
+/** Serves uploaded images (database or R2). Keys never change: cache a year. */
 export async function loader({ params }: Route.LoaderArgs) {
   const key = params["*"] ?? "";
   if (!/^[a-z0-9-]+(\/[a-z0-9-]+)*\.(jpg|png|webp)$/.test(key)) throw data(null, { status: 404 });
-  const object = await mediaBucket()?.get(key);
-  if (!object) throw data(null, { status: 404 });
-  return new Response(object.body, {
+  const file = await readMedia(key);
+  if (!file) throw data(null, { status: 404 });
+  return new Response(file.body, {
     headers: {
-      "Content-Type": object.httpMetadata?.contentType ?? "application/octet-stream",
+      "Content-Type": file.type,
       "Cache-Control": "public, max-age=31536000, immutable",
-      ETag: object.httpEtag,
+      "X-Content-Type-Options": "nosniff",
+      ...(file.etag ? { ETag: file.etag } : {}),
     },
   });
 }

@@ -1,3 +1,5 @@
+import { imageUrl } from "~/content/settings";
+import { useSiteSettings } from "~/content/use-settings";
 import { cn } from "~/lib/utils";
 
 /**
@@ -15,9 +17,24 @@ type LogoProps = {
   /** Rendered height in pixels. Width follows the logo's proportions. */
   height?: number;
   className?: string;
+  /** Where it sits on the public site: a logo uploaded in the Website CMS replaces it there. */
+  slot?: "header" | "footer";
 };
 
-export function Logo({ variant = "mark", height = 28, className }: LogoProps) {
+export function Logo({ variant = "mark", height = 28, className, slot }: LogoProps) {
+  const settings = useSiteSettings();
+  const custom =
+    slot === "header" ? settings.logoHeader : slot === "footer" ? settings.logoFooter : null;
+  if (custom) {
+    return (
+      <img
+        src={imageUrl(custom)}
+        alt="Further Than Here"
+        className={cn("block w-auto", className)}
+        style={{ height }}
+      />
+    );
+  }
   const logo = LOGOS[variant];
   const width = Math.round((logo.width / logo.height) * height);
   return (

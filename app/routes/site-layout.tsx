@@ -1,4 +1,5 @@
 import { data, Outlet } from "react-router";
+import { AnnouncementBar } from "~/components/site/announcement-bar";
 import { PreviewBanner } from "~/components/site/preview-banner";
 import { SiteFooter } from "~/components/site/site-footer";
 import { SiteHeader } from "~/components/site/site-header";
@@ -30,6 +31,7 @@ export default function SiteLayout() {
         {t("site.skipToContent")}
       </a>
       <PreviewBanner />
+      <AnnouncementBar />
       <SiteHeader />
       <main id="main" className="flex flex-1 flex-col">
         <Outlet />

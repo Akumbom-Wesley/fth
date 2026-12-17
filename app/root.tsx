@@ -16,6 +16,8 @@ import { LoadingBar } from "~/components/site/loading-bar";
 import { getSignedInMember } from "./auth/session.server";
 import { SiteFooter } from "./components/site/site-footer";
 import { SiteHeader } from "./components/site/site-header";
+import { DEFAULT_SETTINGS, type SiteSettings } from "./content/settings";
+import { loadSettings } from "./content/settings.server";
 import { loadTextOverrides, wantsPreview } from "./content/texts.server";
 import { getDb } from "./db";
 import type { TextOverrides } from "./i18n";
@@ -37,13 +39,17 @@ export const links: Route.LinksFunction = () => [
 export async function loader({ context, request }: Route.LoaderArgs) {
   const preview = wantsPreview(request) && Boolean(await getSignedInMember(request));
   let texts: TextOverrides = {};
+  let settings: SiteSettings = DEFAULT_SETTINGS;
   try {
-    texts = await loadTextOverrides(getDb(), preview);
+    [texts, settings] = await Promise.all([
+      loadTextOverrides(getDb(), preview),
+      loadSettings(getDb(), preview),
+    ]);
   } catch (error) {
-    // Never let edited texts take the site down: fall back to the shipped wording.
-    console.error("loading website texts failed", error);
+    // Never let the CMS take the site down: fall back to the built-in content.
+    console.error("loading website content failed", error);
   }
-  return { nonce: context.get(nonceContext), texts, preview };
+  return { nonce: context.get(nonceContext), texts, settings, preview };
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {

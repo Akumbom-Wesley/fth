@@ -1,3 +1,4 @@
+import { imageUrl } from "~/content/settings";
 import {
   getTranslator,
   localeFromPath,
@@ -22,10 +23,17 @@ export function siteTexts(matches: readonly Match[]): TextOverrides | undefined 
 }
 
 /** Address and edited texts together, for pageMeta's options. */
-export const siteBits = (matches: readonly Match[]) => ({
-  origin: siteOrigin(matches),
-  texts: siteTexts(matches),
-});
+export const siteBits = (matches: readonly Match[]) => {
+  const origin = siteOrigin(matches);
+  const root = matches.find((m) => m?.id === "root");
+  const share = (root?.data as { settings?: { shareImage?: string | null } } | undefined)?.settings
+    ?.shareImage;
+  return {
+    origin,
+    texts: siteTexts(matches),
+    ...(share ? { image: `${origin}${imageUrl(share)}` } : {}),
+  };
+};
 
 /**
  * Title, description, EN/FR alternate links and share previews (WhatsApp,
