@@ -135,8 +135,9 @@ function ArtWall({ art, variant }: { art: Art[]; variant: "background" | "panel"
 }
 
 /**
- * Guests so far: two ribbons crossing the page at a slight angle, moving in
- * opposite directions. The first carries the label and the names on FTH
+ * Guests so far: two ribbons crossing at a slight angle, moving in opposite
+ * directions. They stay inside the page column, under the heading, and fade
+ * out at both ends (Akumbom: not edge to edge). The first carries the label and the names on FTH
  * green; the second repeats them on the dark stage colour.
  */
 function GuestRibbons({
@@ -163,7 +164,7 @@ function GuestRibbons({
         <li
           // biome-ignore lint/suspicious/noArrayIndexKey: names repeat on purpose
           key={`${n}-${i}`}
-          className="flex items-center gap-8 whitespace-nowrap text-xl font-light tracking-tight sm:gap-12 sm:text-3xl"
+          className="flex items-center gap-8 whitespace-nowrap text-xl font-light tracking-tight sm:gap-10 sm:text-2xl"
         >
           {n}
           <span
@@ -179,26 +180,30 @@ function GuestRibbons({
       aria-labelledby="guests"
       className="relative overflow-hidden pt-4 pb-8 sm:pt-6 sm:pb-10"
     >
-      <div className="reveal mx-auto mb-10 w-full max-w-page px-5 sm:mb-14 sm:px-8">
+      <div className="reveal mx-auto mb-4 w-full max-w-page px-5 sm:mb-6 sm:px-8">
         <p className={`${label} text-brand`}>{eyebrow}</p>
         <h2 id="guests" className="mt-3 text-3xl font-light tracking-[-0.03em] sm:text-4xl">
           {title}
         </h2>
       </div>
       <p className="sr-only">{names.join(", ")}</p>
-      <div className="relative z-10 -mx-24 -rotate-2 bg-brand py-5 text-white shadow-xl shadow-stage/20 sm:py-7">
-        <div className="flex w-max animate-marquee" style={{ animationDuration: "60s" }}>
-          {run("green", true)}
-          {run("green", true)}
-        </div>
-      </div>
-      <div className="-mx-24 -mt-3 rotate-2 bg-stage py-5 text-white/90 sm:-mt-4 sm:py-7">
-        <div
-          className="flex w-max animate-marquee"
-          style={{ animationDuration: "75s", animationDirection: "reverse" }}
-        >
-          {run("dark", true)}
-          {run("dark", true)}
+      <div className="mx-auto w-full max-w-page px-5 sm:px-8">
+        <div className="overflow-hidden py-8 [mask-image:linear-gradient(to_right,transparent_0%,black_10%,black_90%,transparent_100%)]">
+          <div className="relative z-10 -mx-16 -rotate-[1.5deg] bg-brand py-4 text-white shadow-lg shadow-stage/20 sm:py-5">
+            <div className="flex w-max animate-marquee" style={{ animationDuration: "60s" }}>
+              {run("green", true)}
+              {run("green", true)}
+            </div>
+          </div>
+          <div className="-mx-16 -mt-2 rotate-[1.5deg] bg-stage py-4 text-white/90 sm:-mt-3 sm:py-5">
+            <div
+              className="flex w-max animate-marquee"
+              style={{ animationDuration: "75s", animationDirection: "reverse" }}
+            >
+              {run("dark", true)}
+              {run("dark", true)}
+            </div>
+          </div>
         </div>
       </div>
     </section>
