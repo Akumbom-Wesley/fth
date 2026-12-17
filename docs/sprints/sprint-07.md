@@ -29,4 +29,4 @@
 - **The recording date moves** from the Pipeline box to the new "Recording and guest page" box, next to the time and venue.
 - **The question guide is hidden by default.** The team ticks "Show the question guide to the guest" when it's ready.
 - **Split:** PR A is 7.1 to 7.3 and 7.5; PR B is 7.4 and the uploads in 7.6.
-- **CI:** GitHub Actions stopped starting on 17 Dec 2026 because the GitHub account's billing was locked. The repository was made public the same day, so Actions run free.
+- **CI moved to Cloudflare** (17 Dec 2026): GitHub Actions stopped starting because the GitHub account's billing was locked after a coupon expired, and making the repository public did not help. The GitHub workflow is turned off. Every Cloudflare build now runs lint, the type check and the tests first; if any fails, nothing is migrated or deployed.

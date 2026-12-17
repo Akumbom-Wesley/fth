@@ -4,6 +4,10 @@
  * it skips our deploy command, so database migrations happen here too.
  *
  *   On Cloudflare (WORKERS_CI set):
+ *     first         -> lint, type check and tests. Any failure stops the
+ *                      build, so a broken change never migrates or deploys.
+ *                      (GitHub Actions is off since 17 Dec 2026; this is the
+ *                      safety net instead.)
  *     main          -> migrate fth-db (production), then build
  *     other branch  -> migrate fth-db-preview, then build
  *     unknown       -> fail. Production is never the fallback.
@@ -36,7 +40,25 @@ function run(label, bin, args, { optional = false } = {}) {
   }
 }
 
+/** Runs a package.json script (pnpm lint, ...). Stops the build if it fails. */
+function check(script) {
+  console.log(`
+> pnpm ${script}`);
+  const result = spawnSync("pnpm", [script], { stdio: "inherit", shell: true });
+  if (result.status !== 0) {
+    console.error(`
+Check failed: pnpm ${script}. Nothing was migrated or deployed.`);
+    process.exit(result.status ?? 1);
+  }
+}
+
 const branch = process.env.WORKERS_CI_BRANCH?.trim() ?? "";
+
+if (process.env.WORKERS_CI) {
+  check("lint");
+  check("typecheck");
+  check("test");
+}
 
 if (process.env.WORKERS_CI) {
   const plan = planFor(branch);
